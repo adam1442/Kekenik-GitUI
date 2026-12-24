@@ -190,6 +190,9 @@ describe("stash", () => {
     expect(await saveStash(f.repo)).toBe(false);
     f.write("a.txt", "2\n");
     f.write("تازه.txt", "new\n");
+    // A user's own prefix settings must not change the names that are read.
+    f.git("config", "diff.noprefix", "true");
+    f.git("config", "diff.mnemonicPrefix", "true");
     expect(await saveStash(f.repo, { message: "کار نیمه‌تمام" })).toBe(true);
     expect((await status(f.repo)).changes).toEqual([]);
     const [entry] = await listStashes(f.repo);

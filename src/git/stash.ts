@@ -66,5 +66,21 @@ export async function popStash(repo: Repo, selector: string) {
   return { result, recovery };
 }
 
-export const stashDiff = async (repo: Repo, selector: string): Promise<FileDiff[]> =>
-  parsePatch(await output(repo, args.stashShowArgs(selector)));
+/**
+ * Not `git stash show`: some Git builds drop the requested `a/` and `b/`
+ * prefixes there, which cuts the first letters off every file name.
+ */
+export async function stashDiff(repo: Repo, selector: string): Promise<FileDiff[]> {
+  const tracked = await output(
+    repo,
+    args.diffArgs({ from: `${selector}^1`, to: selector }),
+  );
+  // Untracked files are kept in a third parent, which only exists if there are any.
+  const third = await resolve(repo, `${selector}^3`);
+  let untracked = "";
+  if (third) {
+    const empty = await output(repo, args.makeTreeArgs(), { stdin: "" });
+    untracked = await output(repo, args.diffArgs({ from: empty.trim(), to: third }));
+  }
+  return [...parsePatch(tracked), ...parsePatch(untracked)];
+}

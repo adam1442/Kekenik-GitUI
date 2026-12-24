@@ -92,7 +92,7 @@
   ["stash","apply","--quiet","--index","stash@{1}"],
   ["stash","drop","--quiet","stash@{0}"],
   ["stash","store","--message=dropped","0123456789abcdef0123456789abcdef01234567"],
-  ["stash","show","--include-untracked","--patch","--no-ext-diff","--no-textconv","--no-color","--src-prefix=a/","--dst-prefix=b/","stash@{0}"],
+  ["diff","--no-ext-diff","--no-textconv","--no-color","--find-renames","--unified=3","--src-prefix=a/","--dst-prefix=b/","--submodule=short","stash@{0}^1","stash@{0}"],
   ["tag","--annotate","--file=-","v1","HEAD"],
   ["tag","v1","0123456789abcdef0123456789abcdef01234567"],
   ["tag","--delete","v1"],

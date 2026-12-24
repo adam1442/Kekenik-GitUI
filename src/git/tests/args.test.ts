@@ -105,7 +105,7 @@ it("matches the commands the Rust allowlist is tested against", async () => {
     args.stashApplyArgs("stash@{1}", true),
     args.stashDropArgs("stash@{0}"),
     args.stashStoreArgs("dropped", oid),
-    args.stashShowArgs("stash@{0}"),
+    args.diffArgs({ from: "stash@{0}^1", to: "stash@{0}" }),
     args.tagCreateArgs("v1", "HEAD", true),
     args.tagCreateArgs("v1", oid, false),
     args.tagDeleteArgs("v1"),

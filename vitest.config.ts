@@ -12,6 +12,7 @@ export default defineConfig({
     environment: "node",
     include: ["src/**/*.test.{ts,tsx}", "scripts/**/*.test.mjs"],
     // Git processes are slow to start on Windows runners.
+    setupFiles: ["src/test/setup.ts"],
     testTimeout: 60_000,
     hookTimeout: 60_000,
   },

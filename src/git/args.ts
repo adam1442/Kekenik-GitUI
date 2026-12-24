@@ -429,19 +429,6 @@ export const stashDropArgs = (selector: string) => [
   "--quiet",
   safe(selector),
 ];
-export const stashShowArgs = (revision: string) => [
-  "stash",
-  "show",
-  "--include-untracked",
-  "--patch",
-  "--no-ext-diff",
-  "--no-textconv",
-  "--no-color",
-  "--src-prefix=a/",
-  "--dst-prefix=b/",
-  safe(revision),
-];
-
 export const tagCreateArgs = (name: string, target: string, annotated: boolean) => [
   "tag",
   ...(annotated ? ["--annotate", "--file=-"] : []),
