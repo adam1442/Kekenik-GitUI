@@ -16,7 +16,9 @@
 - [x] Restrictive capabilities and CSP; portability and security docs
 - [ ] Portability and translocation checked by hand on real machines
 ## 3. Git engine
-- [ ] Log, diff, show, stash, branch builders and parsers; allowlist extensions
+- [x] Log, diff, show, stash, branch builders and parsers; allowlist extensions
+- [x] All workflows, error classifier, recovery points
+- [x] Real-git tests on Windows, Linux and macOS
 - [x] Cancellation, timeouts, progress, one-operation-per-repository queue
 ## 4. Onboarding
 - [ ] Sign in, clone, create repository, Git identity, full welcome screen

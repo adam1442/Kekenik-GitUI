@@ -258,6 +258,7 @@ export const en = {
     "force-delete": "Delete anyway",
     "publish-branch": "Publish branch",
     "choose-folder": "Choose another folder",
+    "skip-commit": "Skip this commit",
   },
   errors: {
     howToFix: "How to fix",

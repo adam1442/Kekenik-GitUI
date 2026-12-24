@@ -68,7 +68,7 @@ const RULES: [code: string, pattern: RegExp, fixes: FixAction[]][] = [
   [
     "empty-commit",
     /cherry-pick is now empty|previous cherry-pick is now empty/,
-    ["abort-operation"],
+    ["skip-commit", "abort-operation"],
   ],
   ["merge-commit", /is a merge but no -m option/, []],
   ["not-merged", /is not fully merged/, ["force-delete"]],
