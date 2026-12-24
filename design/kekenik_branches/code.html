@@ -1,0 +1,610 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kekenik — Branches</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent-violet': '#2E65D8',
+        'accent-cyan': '#548AF7',
+        'git-added': '#5FAD65',
+        'on-git-added': '#091E0B',
+        'git-modified': '#E0BB65',
+        'on-git-modified': '#261B04',
+        'git-deleted': '#F75464',
+        'on-git-deleted': '#1C0406',
+        'git-renamed': '#6897BB',
+        'on-git-renamed': '#081724',
+        'branch-main': '#548AF7',
+        'branch-develop': '#38BDF8',
+        'branch-feat-a': '#5FAD65',
+        'branch-feat-b': '#E0BB65',
+        'branch-feat-c': '#C77DBB',
+        'light-primary': '#2E65D8',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#3574F0',
+        'light-on-primary-container': '#0E0E0E',
+        'light-secondary': '#00687A',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D4E2FF',
+        'light-on-secondary-container': '#16356B',
+        'light-tertiary': '#7D3D00',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#A15100',
+        'light-on-tertiary-container': '#FFE0CD',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F7F8FA',
+        'light-on-background': '#1E1F22',
+        'light-surface': '#F7F8FA',
+        'light-surface-dim': '#EBECF0',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FFFFFF',
+        'light-surface-container': '#F2F3F5',
+        'light-surface-container-high': '#EBECF0',
+        'light-surface-container-highest': '#DFE1E5',
+        'light-on-surface': '#1E1F22',
+        'light-surface-variant': '#EBECF0',
+        'light-on-surface-variant': '#5A5D65',
+        'light-outline': '#71757E',
+        'light-outline-variant': '#D3D5DB',
+        'dark-primary': '#548AF7',
+        'dark-on-primary': '#0B162C',
+        'dark-primary-container': '#2E65D8',
+        'dark-on-primary-container': '#FFFFFF',
+        'dark-secondary': '#6BA1FF',
+        'dark-on-secondary': '#0B1933',
+        'dark-secondary-container': '#2E436E',
+        'dark-on-secondary-container': '#DFE1E5',
+        'dark-tertiary': '#E0BB65',
+        'dark-on-tertiary': '#261B04',
+        'dark-tertiary-container': '#4D3B14',
+        'dark-on-tertiary-container': '#F7E3AF',
+        'dark-error': '#F75464',
+        'dark-on-error': '#29070B',
+        'dark-error-container': '#402226',
+        'dark-on-error-container': '#FFB4AB',
+        'dark-background': '#18191D',
+        'dark-on-background': '#DFE1E5',
+        'dark-surface': '#18191D',
+        'dark-surface-dim': '#141518',
+        'dark-surface-bright': '#35383E',
+        'dark-surface-container-lowest': '#141518',
+        'dark-surface-container-low': '#1E1F22',
+        'dark-surface-container': '#23252A',
+        'dark-surface-container-high': '#2B2D30',
+        'dark-surface-container-highest': '#35383E',
+        'dark-on-surface': '#DFE1E5',
+        'dark-surface-variant': '#2B2D30',
+        'dark-on-surface-variant': '#9DA0A8',
+        'dark-outline': '#6F737A',
+        'dark-outline-variant': '#393B40',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '10px',
+        'lg': '14px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['12px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'panel-enter': '200ms',
+        'panel-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'panel-enter': '0ms',
+        'panel-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'panel-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'panel-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="min-h-[1024px] bg-dark-surface text-dark-on-surface font-body antialiased selection:bg-dark-secondary-container selection:text-dark-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <div class="min-h-[1024px] flex flex-col bg-dark-surface p-gutter-sm gap-gutter-sm" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- UNIFIED TITLE BAR & MAIN TOOLBAR -->
+    <header class="h-12 shrink-0 px-gutter-md rounded bg-dark-surface-container-low border border-dark-outline-variant/80 flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm min-w-0">
+        <div class="flex items-center gap-gutter-sm pr-gutter-md border-r border-dark-outline-variant/60 shrink-0">
+          <div class="w-7 h-7 rounded-sm bg-dark-primary-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-dark-on-primary-container text-base" aria-hidden="true">account_tree</span>
+          </div>
+          <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Kekenik</span>
+        </div>
+
+        <button type="button" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" title="Switch project folder on your computer" class="inline-flex items-center gap-gutter-sm px-gutter-md py-1 rounded-sm bg-dark-surface-container-high border border-dark-outline-variant/60 text-dark-on-surface hover:bg-dark-surface-container-highest transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-base text-dark-primary" aria-hidden="true">folder_open</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface">kekenik-desktop</span>
+          <span class="material-symbols-outlined text-base text-dark-on-surface-variant" aria-hidden="true">expand_more</span>
+        </button>
+
+        <button type="button" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" title="Switch to another branch or create a new one" class="inline-flex items-center gap-gutter-sm px-gutter-md py-1 rounded-sm bg-dark-surface-container-high border border-dark-outline-variant/60 text-dark-on-surface hover:bg-dark-surface-container-highest transition-colors duration-state-change ease-state-change">
+          <span class="w-2.5 h-2.5 rounded-full bg-branch-feat-a shrink-0" aria-hidden="true"></span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface">feat/commit-graph</span>
+          <span class="material-symbols-outlined text-base text-dark-on-surface-variant" aria-hidden="true">expand_more</span>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-gutter-sm shrink-0">
+        <div class="relative">
+          <button id="sync-dropdown-trigger" type="button" aria-haspopup="menu" aria-expanded="false" class="inline-flex items-center gap-gutter-sm px-gutter-md py-1 rounded-sm bg-dark-surface-container-high border border-dark-primary/50 text-dark-on-surface hover:bg-dark-surface-container-highest transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-base text-dark-primary" aria-hidden="true">sync</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface">Sync origin</span>
+            <span data-design-text-token="mono-sm" class="px-1.5 py-0.5 rounded-sm bg-dark-surface-container-lowest text-dark-primary font-mono text-mono-sm tabular-nums">↑2 ↓1</span>
+            <span class="material-symbols-outlined text-base text-dark-on-surface-variant" aria-hidden="true">expand_more</span>
+          </button>
+
+          <div id="sync-dropdown-menu" role="menu" hidden class="absolute right-0 mt-1.5 w-72 rounded bg-dark-surface-container-high border border-dark-outline-variant shadow-2xl z-50 p-gutter-xs flex flex-col gap-0.5">
+            <button type="button" role="menuitem" class="w-full px-gutter-md py-gutter-sm rounded-sm hover:bg-dark-secondary-container text-left flex items-start justify-between gap-gutter-sm">
+              <div class="flex flex-col">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface">Sync (Pull &amp; Push)</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Download 1 commit &amp; upload 2 commits</span>
+              </div>
+              <span class="font-mono text-mono-sm text-dark-primary shrink-0">↑2 ↓1</span>
+            </button>
+            <button type="button" role="menuitem" class="w-full px-gutter-md py-gutter-sm rounded-sm hover:bg-dark-secondary-container text-left flex items-start justify-between gap-gutter-sm">
+              <div class="flex flex-col">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface">Pull from origin</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Download 1 incoming commit from GitHub</span>
+              </div>
+              <span class="font-mono text-mono-sm text-dark-on-surface-variant shrink-0">↓1</span>
+            </button>
+            <button type="button" role="menuitem" class="w-full px-gutter-md py-gutter-sm rounded-sm hover:bg-dark-secondary-container text-left flex items-start justify-between gap-gutter-sm">
+              <div class="flex flex-col">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface">Push to origin</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Send your 2 local commits to GitHub</span>
+              </div>
+              <span class="font-mono text-mono-sm text-dark-on-surface-variant shrink-0">↑2</span>
+            </button>
+          </div>
+        </div>
+
+        <button type="button" class="inline-flex items-center gap-gutter-sm px-gutter-md py-1 rounded-sm bg-dark-surface-container-lowest border border-dark-outline-variant/70 text-dark-on-surface-variant hover:text-dark-on-surface transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-base" aria-hidden="true">search</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm">Quick actions...</span>
+          <kbd data-design-text-token="mono-sm" class="px-1.5 py-0.5 rounded-sm bg-dark-surface-container-high text-dark-on-surface-variant font-mono text-mono-sm">Ctrl+K</kbd>
+        </button>
+
+        <div class="flex items-center gap-0.5 pl-gutter-sm ml-gutter-xs border-l border-dark-outline-variant/60" aria-label="Window controls">
+          <button type="button" aria-label="Minimize window" class="w-8 h-7 rounded-sm inline-flex items-center justify-center text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-dark-on-surface">
+            <span class="material-symbols-outlined text-base" aria-hidden="true">remove</span>
+          </button>
+          <button type="button" aria-label="Maximize window" class="w-8 h-7 rounded-sm inline-flex items-center justify-center text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-dark-on-surface">
+            <span class="material-symbols-outlined text-sm" aria-hidden="true">crop_square</span>
+          </button>
+          <button type="button" aria-label="Close window" class="w-8 h-7 rounded-sm inline-flex items-center justify-center text-dark-on-surface-variant hover:bg-git-deleted hover:text-on-git-deleted">
+            <span class="material-symbols-outlined text-base" aria-hidden="true">close</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN BODY: FLOATING ISLANDS -->
+    <div class="flex-1 flex min-h-0 gap-gutter-sm">
+
+      <!-- LEFT SIDEBAR ISLAND (224px) -->
+      <aside class="w-[224px] shrink-0 rounded bg-dark-surface-container-low border border-dark-outline-variant/80 p-gutter-sm flex flex-col justify-between gap-gutter-md">
+        <nav aria-label="Workspace views" class="flex flex-col gap-gutter-xs">
+          <a href="../workspace-changes/KekenikChangesWorkspace.html" class="flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-dark-on-surface transition-colors duration-state-change">
+            <div class="flex items-center gap-gutter-sm min-w-0">
+              <span class="material-symbols-outlined text-lg" aria-hidden="true">edit_document</span>
+              <div class="flex flex-col">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Changes</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Review &amp; commit</span>
+              </div>
+            </div>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="inline-flex items-center justify-center min-w-6 px-gutter-sm py-0.5 rounded-full bg-dark-surface-container-highest text-dark-on-surface font-label text-label-sm tabular-nums">
+              <span data-design-text-token="label-sm">4</span>
+            </span>
+          </a>
+
+          <a href="../history-commit-graph/KekenikHistoryCommitGraph.html" class="flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-dark-on-surface transition-colors duration-state-change">
+            <div class="flex items-center gap-gutter-sm min-w-0">
+              <span class="material-symbols-outlined text-lg" aria-hidden="true">timeline</span>
+              <div class="flex flex-col">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">History</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Visual commit graph</span>
+              </div>
+            </div>
+          </a>
+
+          <!-- Active: Branches -->
+          <a href="#branches" aria-current="page" class="flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded-sm bg-dark-secondary-container border border-dark-primary/40 text-dark-on-surface">
+            <div class="flex items-center gap-gutter-sm min-w-0">
+              <span class="material-symbols-outlined text-lg text-dark-primary" aria-hidden="true">call_split</span>
+              <div class="flex flex-col">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface">Branches</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface">Parallel workspaces</span>
+              </div>
+            </div>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="inline-flex items-center justify-center min-w-6 px-gutter-sm py-0.5 rounded-full bg-dark-surface-container-highest text-dark-on-surface font-label text-label-sm tabular-nums">
+              <span data-design-text-token="label-sm">5</span>
+            </span>
+          </a>
+
+          <a href="../stashes/KekenikStashes.html" class="flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-dark-on-surface transition-colors duration-state-change">
+            <div class="flex items-center gap-gutter-sm min-w-0">
+              <span class="material-symbols-outlined text-lg" aria-hidden="true">inventory_2</span>
+              <div class="flex flex-col">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Stashes</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Saved for later</span>
+              </div>
+            </div>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="inline-flex items-center justify-center min-w-6 px-gutter-sm py-0.5 rounded-full bg-dark-surface-container-highest text-dark-on-surface font-label text-label-sm tabular-nums">
+              <span data-design-text-token="label-sm">3</span>
+            </span>
+          </a>
+
+          <a href="#settings" class="flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-dark-on-surface transition-colors duration-state-change">
+            <div class="flex items-center gap-gutter-sm min-w-0">
+              <span class="material-symbols-outlined text-lg" aria-hidden="true">tune</span>
+              <div class="flex flex-col">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Settings</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Git &amp; preferences</span>
+              </div>
+            </div>
+          </a>
+        </nav>
+
+        <div class="p-gutter-md rounded-sm bg-dark-surface-container border border-dark-outline-variant/60 flex flex-col gap-gutter-xs">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-base text-dark-primary" aria-hidden="true">school</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface">Beginner Guides</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">
+            Plain-language labels and next-step hints are turned on.
+          </p>
+        </div>
+      </aside>
+
+      <!-- MAIN WORKSPACE -->
+      <main class="flex-1 min-w-0 flex flex-col gap-gutter-sm">
+
+        <!-- Dismissible Next Step Card -->
+        <article id="next-step-card" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="px-gutter-lg py-gutter-md rounded bg-dark-surface-container-low border border-dark-primary/40 flex items-center justify-between gap-gutter-lg">
+          <div class="flex items-center gap-gutter-md min-w-0">
+            <div class="w-9 h-9 rounded bg-dark-secondary-container border border-dark-primary/40 flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-lg text-dark-primary" aria-hidden="true">assistant_direction</span>
+            </div>
+            <div class="flex flex-col gap-0.5">
+              <div class="flex items-center gap-gutter-sm">
+                <span data-design-text-token="label-sm" class="px-2 py-0.5 rounded-full bg-dark-secondary-container border border-dark-primary/40 text-dark-on-surface font-label text-label-sm">Suggested next step</span>
+                <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Merge feat/beginner-hints or create a new branch</span>
+              </div>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">
+                Branches keep experiments isolated so your main code stays working. Preview any action diagram on the right before running it.
+              </p>
+            </div>
+          </div>
+          <button id="dismiss-hint-btn" type="button" aria-label="Dismiss hint" class="w-8 h-8 rounded-sm inline-flex items-center justify-center text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-dark-on-surface shrink-0">
+            <span class="material-symbols-outlined text-base" aria-hidden="true">close</span>
+          </button>
+        </article>
+
+        <!-- TWO-PANE BRANCHES WORKSPACE -->
+        <div class="flex-1 min-h-0 flex gap-gutter-sm">
+
+          <!-- CENTER ISLAND: BRANCH LIST -->
+          <section class="w-[440px] shrink-0 rounded bg-dark-surface-container-low border border-dark-outline-variant/80 p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <div class="flex flex-col gap-0.5">
+                <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">Branches</h1>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Safe parallel lines of work in kekenik-desktop</span>
+              </div>
+              <span data-design-text-token="mono-sm" class="px-gutter-sm py-0.5 rounded-full bg-dark-surface-container-high text-dark-on-surface-variant font-mono text-mono-sm tabular-nums">5 total</span>
+            </div>
+
+            <!-- Search Branches -->
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined text-base text-dark-outline absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+              <input type="search" placeholder="Filter branches by name..." class="w-full pl-9 pr-gutter-md py-gutter-sm rounded bg-dark-surface-container-lowest border border-dark-outline-variant/70 text-dark-on-surface placeholder-dark-outline font-body text-body-md focus:border-dark-primary focus:ring-1 focus:ring-dark-primary focus:outline-none">
+            </div>
+
+            <!-- Branch List -->
+            <div class="flex-1 min-h-0 overflow-y-auto flex flex-col gap-gutter-xs">
+
+              <!-- Branch 1: Current -->
+              <div class="p-gutter-md rounded-sm bg-dark-surface-container border border-dark-outline-variant/70 flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm min-w-0">
+                  <span class="w-3 h-3 rounded-full bg-branch-feat-a shrink-0" aria-hidden="true"></span>
+                  <div class="flex flex-col min-w-0">
+                    <div class="flex items-center gap-gutter-sm">
+                      <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface truncate">feat/commit-graph</span>
+                      <span data-design-text-token="label-sm" class="px-1.5 py-0.5 rounded-full bg-dark-secondary-container text-dark-on-surface font-label text-label-sm">Current</span>
+                    </div>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Updated 12m ago · ↑2 ↓1</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Branch 2: Selected for inspection -->
+              <div class="p-gutter-md rounded-sm bg-dark-secondary-container border border-dark-primary/50 flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm min-w-0">
+                  <span class="w-3 h-3 rounded-full bg-branch-feat-b shrink-0" aria-hidden="true"></span>
+                  <div class="flex flex-col min-w-0">
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface truncate">feat/beginner-hints</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface">Updated 9h ago · 3 commits ahead</span>
+                  </div>
+                </div>
+                <span class="material-symbols-outlined text-base text-dark-primary shrink-0" aria-hidden="true">chevron_right</span>
+              </div>
+
+              <!-- Branch 3: develop -->
+              <div class="p-gutter-md rounded-sm bg-dark-surface-container/60 border border-dark-outline-variant/50 hover:bg-dark-surface-container flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm min-w-0">
+                  <span class="w-3 h-3 rounded-full bg-branch-develop shrink-0" aria-hidden="true"></span>
+                  <div class="flex flex-col min-w-0">
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface truncate">develop</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Updated 2h ago · Integration branch</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Branch 4: main -->
+              <div class="p-gutter-md rounded-sm bg-dark-surface-container/60 border border-dark-outline-variant/50 hover:bg-dark-surface-container flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm min-w-0">
+                  <span class="w-3 h-3 rounded-full bg-branch-main shrink-0" aria-hidden="true"></span>
+                  <div class="flex flex-col min-w-0">
+                    <div class="flex items-center gap-gutter-sm">
+                      <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface truncate">main</span>
+                      <span data-design-text-token="label-sm" class="px-1.5 py-0.5 rounded-full bg-dark-surface-container-high text-dark-on-surface-variant font-label text-label-sm">Protected</span>
+                    </div>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Updated 4h ago · Stable release</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Branch 5: fix/sync-badge -->
+              <div class="p-gutter-md rounded-sm bg-dark-surface-container/60 border border-dark-outline-variant/50 hover:bg-dark-surface-container flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm min-w-0">
+                  <span class="w-3 h-3 rounded-full bg-branch-feat-c shrink-0" aria-hidden="true"></span>
+                  <div class="flex flex-col min-w-0">
+                    <div class="flex items-center gap-gutter-sm">
+                      <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface truncate">fix/sync-badge</span>
+                      <span data-design-text-token="label-sm" class="px-1.5 py-0.5 rounded-full bg-dark-surface-container-high text-git-added font-label text-label-sm">Merged</span>
+                    </div>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Merged yesterday · Safe to delete</span>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </section>
+
+          <!-- RIGHT ISLAND: 4 BRANCH ACTIONS WITH "WHAT WILL HAPPEN" DIAGRAMS -->
+          <section class="flex-1 min-w-0 rounded bg-dark-surface-container-low border border-dark-outline-variant/80 p-gutter-lg flex flex-col gap-gutter-md overflow-y-auto">
+            <div class="flex items-center justify-between gap-gutter-md pb-gutter-sm border-b border-dark-outline-variant/60">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="w-3 h-3 rounded-full bg-branch-feat-b" aria-hidden="true"></span>
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">
+                  Actions for <span class="font-mono text-branch-feat-b">feat/beginner-hints</span>
+                </h2>
+              </div>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">
+                Each action shows a preview of what will happen
+              </span>
+            </div>
+
+            <!-- 2x2 Grid of Branch Operations with Diagrams -->
+            <div class="grid grid-cols-1 xl:grid-cols-2 gap-gutter-md items-stretch">
+
+              <!-- 1. CREATE BRANCH -->
+              <article class="rounded bg-dark-surface-container border border-dark-outline-variant/80 p-gutter-lg flex flex-col justify-between gap-gutter-md">
+                <div class="flex flex-col gap-gutter-xs">
+                  <div class="flex items-center justify-between">
+                    <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">1. Create a new branch</span>
+                    <span class="material-symbols-outlined text-lg text-git-added" aria-hidden="true">add_circle</span>
+                  </div>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">
+                    Start a fresh parallel workspace from your current commit without affecting other branches.
+                  </p>
+                </div>
+
+                <!-- Mini Diagram: Create -->
+                <div class="rounded-sm bg-dark-surface-container-lowest border border-dark-outline-variant/60 p-gutter-md flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">What will happen</span>
+                  <svg viewBox="0 0 280 56" class="w-full h-14" aria-label="Create branch diagram">
+                    <line x1="20" y1="38" x2="250" y2="38" stroke="#5FAD65" stroke-width="2.5" stroke-linecap="round"></line>
+                    <path d="M 100 38 C 125 38, 125 16, 150 16 L 235 16" fill="none" stroke="#38BDF8" stroke-width="2.5" stroke-dasharray="4 3" stroke-linecap="round"></path>
+                    <circle cx="45" cy="38" r="5" fill="#5FAD65"></circle>
+                    <circle cx="100" cy="38" r="5.5" fill="#141518" stroke="#5FAD65" stroke-width="2.5"></circle>
+                    <circle cx="185" cy="16" r="5.5" fill="#38BDF8"></circle>
+                    <text x="20" y="52" fill="#9DA0A8" font-size="10" font-family="JetBrains Mono">feat/commit-graph</text>
+                    <text x="155" y="10" fill="#38BDF8" font-size="10" font-family="JetBrains Mono">new-branch (you)</text>
+                  </svg>
+                </div>
+
+                <div class="flex items-center gap-gutter-sm">
+                  <input type="text" placeholder="e.g. feat/dark-scrollbars" class="flex-1 min-w-0 px-gutter-md py-1.5 rounded-sm bg-dark-surface-container-lowest border border-dark-outline-variant/70 text-dark-on-surface placeholder-dark-outline font-mono text-mono-sm focus:border-dark-primary focus:ring-1 focus:ring-dark-primary focus:outline-none">
+                  <button type="button" class="px-gutter-md py-1.5 rounded-sm bg-dark-primary-container text-dark-on-primary-container font-label text-label-md hover:opacity-90 shrink-0">
+                    <span data-design-text-token="label-md">Create</span>
+                  </button>
+                </div>
+              </article>
+
+              <!-- 2. SWITCH BRANCH -->
+              <article class="rounded bg-dark-surface-container border border-dark-outline-variant/80 p-gutter-lg flex flex-col justify-between gap-gutter-md">
+                <div class="flex flex-col gap-gutter-xs">
+                  <div class="flex items-center justify-between">
+                    <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">2. Switch to this branch</span>
+                    <span class="material-symbols-outlined text-lg text-dark-primary" aria-hidden="true">swap_horiz</span>
+                  </div>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant text-balance">
+                    Update your local files to match <span class="font-mono text-dark-on-surface">feat/beginner-hints</span> so you can work there.
+                  </p>
+                </div>
+
+                <!-- Mini Diagram: Switch -->
+                <div class="rounded-sm bg-dark-surface-container-lowest border border-dark-outline-variant/60 p-gutter-md flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">What will happen</span>
+                  <svg viewBox="0 0 280 56" class="w-full h-14" aria-label="Switch branch diagram">
+                    <line x1="20" y1="18" x2="120" y2="18" stroke="#5FAD65" stroke-width="2.5" stroke-linecap="round"></line>
+                    <line x1="160" y1="40" x2="260" y2="40" stroke="#E0BB65" stroke-width="2.5" stroke-linecap="round"></line>
+                    <circle cx="85" cy="18" r="5" fill="#5FAD65"></circle>
+                    <circle cx="205" cy="40" r="6" fill="#E0BB65"></circle>
+                    <path d="M 94 21 Q 140 28 194 38" fill="none" stroke="#548AF7" stroke-width="2" stroke-dasharray="3 3"></path>
+                    <text x="20" y="10" fill="#9DA0A8" font-size="10" font-family="JetBrains Mono">HEAD (now)</text>
+                    <text x="160" y="53" fill="#E0BB65" font-size="10" font-family="JetBrains Mono">HEAD (after switch)</text>
+                  </svg>
+                </div>
+
+                <button type="button" class="w-full px-gutter-md py-1.5 rounded-sm bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface hover:bg-dark-surface-container-highest font-label text-label-md">
+                  <span data-design-text-token="label-md">Switch to feat/beginner-hints</span>
+                </button>
+              </article>
+
+              <!-- 3. MERGE BRANCH -->
+              <article class="rounded bg-dark-surface-container border border-dark-primary/40 p-gutter-lg flex flex-col justify-between gap-gutter-md">
+                <div class="flex flex-col gap-gutter-xs">
+                  <div class="flex items-center justify-between">
+                    <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">3. Merge into current</span>
+                    <span class="material-symbols-outlined text-lg text-branch-develop" aria-hidden="true">merge</span>
+                  </div>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">
+                    Combine 3 commits from <span class="font-mono text-dark-on-surface">feat/beginner-hints</span> into <span class="font-mono text-dark-on-surface">feat/commit-graph</span>.
+                  </p>
+                </div>
+
+                <!-- Mini Diagram: Merge -->
+                <div class="rounded-sm bg-dark-surface-container-lowest border border-dark-outline-variant/60 p-gutter-md flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">What will happen</span>
+                  <svg viewBox="0 0 280 56" class="w-full h-14" aria-label="Merge branch diagram">
+                    <line x1="20" y1="16" x2="255" y2="16" stroke="#5FAD65" stroke-width="2.5" stroke-linecap="round"></line>
+                    <path d="M 35 42 L 135 42 C 165 42, 165 16, 195 16" fill="none" stroke="#E0BB65" stroke-width="2.5" stroke-linecap="round"></path>
+                    <circle cx="85" cy="42" r="4.5" fill="#E0BB65"></circle>
+                    <circle cx="135" cy="42" r="4.5" fill="#E0BB65"></circle>
+                    <circle cx="195" cy="16" r="6.5" fill="#141518" stroke="#5FAD65" stroke-width="3"></circle>
+                    <text x="20" y="10" fill="#5FAD65" font-size="10" font-family="JetBrains Mono">feat/commit-graph</text>
+                    <text x="175" y="34" fill="#DFE1E5" font-size="10" font-family="Inter">New merge commit</text>
+                  </svg>
+                </div>
+
+                <button type="button" class="w-full px-gutter-md py-1.5 rounded-sm bg-dark-primary-container text-dark-on-primary-container font-label text-label-md hover:opacity-90">
+                  <span data-design-text-token="label-md">Merge into feat/commit-graph</span>
+                </button>
+              </article>
+
+              <!-- 4. DELETE BRANCH (DESTRUCTIVE) -->
+              <article class="rounded bg-dark-error-container/40 border border-git-deleted/60 p-gutter-lg flex flex-col justify-between gap-gutter-md">
+                <div class="flex flex-col gap-gutter-xs">
+                  <div class="flex items-center justify-between">
+                    <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-error-container">4. Delete branch</span>
+                    <span class="material-symbols-outlined text-lg text-git-deleted" aria-hidden="true">delete_forever</span>
+                  </div>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-error-container">
+                    Destructive: removes the branch label. Unmerged commits on this branch will no longer be reachable.
+                  </p>
+                </div>
+
+                <!-- Mini Diagram: Delete -->
+                <div class="rounded-sm bg-dark-surface-container-lowest border border-git-deleted/40 p-gutter-md flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-git-deleted">What will happen</span>
+                  <svg viewBox="0 0 280 56" class="w-full h-14" aria-label="Delete branch diagram">
+                    <line x1="20" y1="18" x2="255" y2="18" stroke="#548AF7" stroke-width="2.5" stroke-linecap="round"></line>
+                    <path d="M 65 18 C 90 18, 90 40, 115 40 L 210 40" fill="none" stroke="#F75464" stroke-width="2" stroke-dasharray="4 4" stroke-linecap="round"></path>
+                    <circle cx="155" cy="40" r="4.5" fill="#F75464" opacity="0.5"></circle>
+                    <circle cx="205" cy="40" r="4.5" fill="#F75464" opacity="0.5"></circle>
+                    <text x="20" y="12" fill="#548AF7" font-size="10" font-family="JetBrains Mono">main (kept safe)</text>
+                    <text x="115" y="54" fill="#F75464" font-size="10" font-family="JetBrains Mono">branch pointer removed</text>
+                  </svg>
+                </div>
+
+                <button type="button" class="w-full px-gutter-md py-1.5 rounded-sm bg-dark-error-container border border-git-deleted text-dark-on-error-container font-label text-label-md hover:opacity-90">
+                  <span data-design-text-token="label-md">Delete feat/beginner-hints</span>
+                </button>
+              </article>
+
+            </div>
+          </section>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const syncTrigger = document.getElementById('sync-dropdown-trigger');
+      const syncMenu = document.getElementById('sync-dropdown-menu');
+      if (syncTrigger && syncMenu) {
+        syncTrigger.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const isHidden = syncMenu.hasAttribute('hidden');
+          if (isHidden) {
+            syncMenu.removeAttribute('hidden');
+            syncTrigger.setAttribute('aria-expanded', 'true');
+          } else {
+            syncMenu.setAttribute('hidden', '');
+            syncTrigger.setAttribute('aria-expanded', 'false');
+          }
+        });
+        document.addEventListener('click', () => {
+          syncMenu.setAttribute('hidden', '');
+          syncTrigger.setAttribute('aria-expanded', 'false');
+        });
+      }
+      const dismissBtn = document.getElementById('dismiss-hint-btn');
+      const hintCard = document.getElementById('next-step-card');
+      if (dismissBtn && hintCard) {
+        dismissBtn.addEventListener('click', () => hintCard.setAttribute('hidden', ''));
+      }
+    })();
+  </script>
+
+
+</body></html>

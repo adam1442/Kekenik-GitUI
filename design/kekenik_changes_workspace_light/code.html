@@ -1,0 +1,625 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kekenik — Changes Workspace (Light)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent-violet': '#2E65D8',
+        'accent-cyan': '#548AF7',
+        'git-added': '#5FAD65',
+        'on-git-added': '#091E0B',
+        'git-modified': '#E0BB65',
+        'on-git-modified': '#261B04',
+        'git-deleted': '#F75464',
+        'on-git-deleted': '#1C0406',
+        'git-renamed': '#6897BB',
+        'on-git-renamed': '#081724',
+        'branch-main': '#548AF7',
+        'branch-develop': '#38BDF8',
+        'branch-feat-a': '#5FAD65',
+        'branch-feat-b': '#E0BB65',
+        'branch-feat-c': '#C77DBB',
+        'light-primary': '#2E65D8',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#3574F0',
+        'light-on-primary-container': '#0E0E0E',
+        'light-secondary': '#00687A',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D4E2FF',
+        'light-on-secondary-container': '#16356B',
+        'light-tertiary': '#7D3D00',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#A15100',
+        'light-on-tertiary-container': '#FFE0CD',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F7F8FA',
+        'light-on-background': '#1E1F22',
+        'light-surface': '#F7F8FA',
+        'light-surface-dim': '#EBECF0',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FFFFFF',
+        'light-surface-container': '#F2F3F5',
+        'light-surface-container-high': '#EBECF0',
+        'light-surface-container-highest': '#DFE1E5',
+        'light-on-surface': '#1E1F22',
+        'light-surface-variant': '#EBECF0',
+        'light-on-surface-variant': '#5A5D65',
+        'light-outline': '#71757E',
+        'light-outline-variant': '#D3D5DB',
+        'dark-primary': '#548AF7',
+        'dark-on-primary': '#0B162C',
+        'dark-primary-container': '#2E65D8',
+        'dark-on-primary-container': '#FFFFFF',
+        'dark-secondary': '#6BA1FF',
+        'dark-on-secondary': '#0B1933',
+        'dark-secondary-container': '#2E436E',
+        'dark-on-secondary-container': '#DFE1E5',
+        'dark-tertiary': '#E0BB65',
+        'dark-on-tertiary': '#261B04',
+        'dark-tertiary-container': '#4D3B14',
+        'dark-on-tertiary-container': '#F7E3AF',
+        'dark-error': '#F75464',
+        'dark-on-error': '#29070B',
+        'dark-error-container': '#402226',
+        'dark-on-error-container': '#FFB4AB',
+        'dark-background': '#18191D',
+        'dark-on-background': '#DFE1E5',
+        'dark-surface': '#18191D',
+        'dark-surface-dim': '#141518',
+        'dark-surface-bright': '#35383E',
+        'dark-surface-container-lowest': '#141518',
+        'dark-surface-container-low': '#1E1F22',
+        'dark-surface-container': '#23252A',
+        'dark-surface-container-high': '#2B2D30',
+        'dark-surface-container-highest': '#35383E',
+        'dark-on-surface': '#DFE1E5',
+        'dark-surface-variant': '#2B2D30',
+        'dark-on-surface-variant': '#9DA0A8',
+        'dark-outline': '#6F737A',
+        'dark-outline-variant': '#393B40',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '10px',
+        'lg': '14px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['12px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'panel-enter': '200ms',
+        'panel-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'panel-enter': '0ms',
+        'panel-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'panel-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'panel-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="min-h-[1024px] bg-light-surface-dim text-light-on-surface font-body antialiased selection:bg-light-secondary-container selection:text-light-on-secondary-container" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <div class="min-h-[1024px] flex flex-col bg-light-surface-dim p-gutter-sm gap-gutter-sm" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- UNIFIED TITLE BAR & MAIN TOOLBAR (Islands Light) -->
+    <header class="h-12 shrink-0 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant flex items-center justify-between gap-gutter-md">
+      <!-- Left: App Title + Repo & Branch Switchers -->
+      <div class="flex items-center gap-gutter-sm min-w-0">
+        <div class="flex items-center gap-gutter-sm pr-gutter-md border-r border-light-outline-variant shrink-0">
+          <div class="w-7 h-7 rounded-sm bg-light-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-light-on-primary text-base" aria-hidden="true">account_tree</span>
+          </div>
+          <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Kekenik</span>
+        </div>
+
+        <!-- Repository Switcher -->
+        <button type="button" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" title="Switch project folder on your computer" class="inline-flex items-center gap-gutter-sm px-gutter-md py-1 rounded-sm bg-light-surface-container border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-high transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span class="material-symbols-outlined text-base text-light-primary" aria-hidden="true">folder_open</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">kekenik-desktop</span>
+          <span class="material-symbols-outlined text-base text-light-on-surface-variant" aria-hidden="true">expand_more</span>
+        </button>
+
+        <!-- Branch Switcher -->
+        <button type="button" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" title="Switch to another branch or create a new one" class="inline-flex items-center gap-gutter-sm px-gutter-md py-1 rounded-sm bg-light-surface-container border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-high transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span class="w-2.5 h-2.5 rounded-full bg-branch-feat-a shrink-0" aria-hidden="true"></span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface">feat/commit-graph</span>
+          <span class="material-symbols-outlined text-base text-light-on-surface-variant" aria-hidden="true">expand_more</span>
+        </button>
+      </div>
+
+      <!-- Right: Sync Origin Dropdown + Command Palette + Desktop Window Controls -->
+      <div class="flex items-center gap-gutter-sm shrink-0">
+        <div class="relative">
+          <button id="sync-dropdown-trigger" type="button" aria-haspopup="menu" aria-expanded="false" title="Choose Pull, Push, or Sync with GitHub" class="inline-flex items-center gap-gutter-sm px-gutter-md py-1 rounded-sm bg-light-surface-container border border-light-primary/60 text-light-on-surface hover:bg-light-surface-container-high transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span class="material-symbols-outlined text-base text-light-primary" aria-hidden="true">sync</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Sync origin</span>
+            <span data-design-text-token="mono-sm" class="px-1.5 py-0.5 rounded-sm bg-light-secondary-container text-light-on-secondary-container font-mono text-mono-sm tabular-nums">↑2 ↓1</span>
+            <span class="material-symbols-outlined text-base text-light-on-surface-variant" aria-hidden="true">expand_more</span>
+          </button>
+
+          <div id="sync-dropdown-menu" role="menu" hidden class="absolute right-0 mt-1.5 w-72 rounded bg-light-surface-container-low border border-light-outline-variant shadow-xl z-50 p-gutter-xs flex flex-col gap-0.5">
+            <button type="button" role="menuitem" class="w-full px-gutter-md py-gutter-sm rounded-sm hover:bg-light-secondary-container text-left flex items-start justify-between gap-gutter-sm">
+              <div class="flex flex-col">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Sync (Pull &amp; Push)</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Download 1 commit &amp; upload 2 commits</span>
+              </div>
+              <span class="font-mono text-mono-sm text-light-primary shrink-0">↑2 ↓1</span>
+            </button>
+            <button type="button" role="menuitem" class="w-full px-gutter-md py-gutter-sm rounded-sm hover:bg-light-secondary-container text-left flex items-start justify-between gap-gutter-sm">
+              <div class="flex flex-col">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Pull from origin</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Download 1 incoming commit from GitHub</span>
+              </div>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant shrink-0">↓1</span>
+            </button>
+            <button type="button" role="menuitem" class="w-full px-gutter-md py-gutter-sm rounded-sm hover:bg-light-secondary-container text-left flex items-start justify-between gap-gutter-sm">
+              <div class="flex flex-col">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Push to origin</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Send your 2 local commits to GitHub</span>
+              </div>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant shrink-0">↑2</span>
+            </button>
+            <div class="my-0.5 border-t border-light-outline-variant"></div>
+            <button type="button" role="menuitem" class="w-full px-gutter-md py-gutter-sm rounded-sm hover:bg-light-secondary-container text-left flex flex-col">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Fetch origin</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Check GitHub for updates without merging</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Command Palette Trigger -->
+        <button id="cmd-palette-trigger" type="button" class="inline-flex items-center gap-gutter-sm px-gutter-md py-1 rounded-sm bg-light-surface-container border border-light-outline-variant text-light-on-surface-variant hover:text-light-on-surface hover:border-light-outline transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-base" aria-hidden="true">search</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm">Quick actions...</span>
+          <kbd data-design-text-token="mono-sm" class="px-1.5 py-0.5 rounded-sm bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant font-mono text-mono-sm">Ctrl+K</kbd>
+        </button>
+
+        <!-- Window Controls -->
+        <div class="flex items-center gap-0.5 pl-gutter-sm ml-gutter-xs border-l border-light-outline-variant" aria-label="Window controls">
+          <button type="button" aria-label="Minimize window" class="w-8 h-7 rounded-sm inline-flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container-high hover:text-light-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-base" aria-hidden="true">remove</span>
+          </button>
+          <button type="button" aria-label="Maximize window" class="w-8 h-7 rounded-sm inline-flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container-high hover:text-light-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-sm" aria-hidden="true">crop_square</span>
+          </button>
+          <button type="button" aria-label="Close window" class="w-8 h-7 rounded-sm inline-flex items-center justify-center text-light-on-surface-variant hover:bg-light-error hover:text-light-on-error transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-base" aria-hidden="true">close</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN BODY: FLOATING ISLANDS -->
+    <div class="flex-1 flex min-h-0 gap-gutter-sm">
+
+      <!-- LEFT SIDEBAR ISLAND (224px) -->
+      <aside class="w-[224px] shrink-0 rounded bg-light-surface-container-low border border-light-outline-variant p-gutter-sm flex flex-col justify-between gap-gutter-md">
+        <nav aria-label="Workspace views" class="flex flex-col gap-gutter-xs">
+          <!-- Active: Changes -->
+          <a href="#changes" aria-current="page" class="flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded-sm bg-light-secondary-container border border-light-primary/40 text-light-on-secondary-container">
+            <div class="flex items-center gap-gutter-sm min-w-0">
+              <span class="material-symbols-outlined text-lg text-light-primary" aria-hidden="true">edit_document</span>
+              <div class="flex flex-col">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-secondary-container">Changes</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-secondary-container">Review &amp; commit</span>
+              </div>
+            </div>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="inline-flex items-center justify-center min-w-6 px-gutter-sm py-0.5 rounded-full bg-light-surface-container-high text-light-on-surface font-label text-label-sm tabular-nums">
+              <span data-design-text-token="label-sm">4</span>
+            </span>
+          </a>
+
+          <!-- History -->
+          <a href="../history-commit-graph-light/KekenikHistoryCommitGraphLight.html" class="flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded-sm text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+            <div class="flex items-center gap-gutter-sm min-w-0">
+              <span class="material-symbols-outlined text-lg" aria-hidden="true">timeline</span>
+              <div class="flex flex-col">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">History</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Visual commit graph</span>
+              </div>
+            </div>
+          </a>
+
+          <!-- Branches -->
+          <a href="../branches/KekenikBranches.html" class="flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded-sm text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+            <div class="flex items-center gap-gutter-sm min-w-0">
+              <span class="material-symbols-outlined text-lg" aria-hidden="true">call_split</span>
+              <div class="flex flex-col">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Branches</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Parallel workspaces</span>
+              </div>
+            </div>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="inline-flex items-center justify-center min-w-6 px-gutter-sm py-0.5 rounded-full bg-light-surface-container-high text-light-on-surface font-label text-label-sm tabular-nums">
+              <span data-design-text-token="label-sm">5</span>
+            </span>
+          </a>
+
+          <!-- Stashes -->
+          <a href="../stashes/KekenikStashes.html" class="flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded-sm text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+            <div class="flex items-center gap-gutter-sm min-w-0">
+              <span class="material-symbols-outlined text-lg" aria-hidden="true">inventory_2</span>
+              <div class="flex flex-col">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Stashes</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Shelved for later</span>
+              </div>
+            </div>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="inline-flex items-center justify-center min-w-6 px-gutter-sm py-0.5 rounded-full bg-light-surface-container-high text-light-on-surface font-label text-label-sm tabular-nums">
+              <span data-design-text-token="label-sm">1</span>
+            </span>
+          </a>
+
+          <!-- Settings -->
+          <a href="../settings/KekenikSettings.html" class="flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded-sm text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+            <div class="flex items-center gap-gutter-sm min-w-0">
+              <span class="material-symbols-outlined text-lg" aria-hidden="true">tune</span>
+              <div class="flex flex-col">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Settings</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Git &amp; preferences</span>
+              </div>
+            </div>
+          </a>
+        </nav>
+
+        <!-- Sidebar Footer -->
+        <div class="p-gutter-md rounded-sm bg-light-surface-container border border-light-outline-variant flex flex-col gap-gutter-xs">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-base text-light-primary" aria-hidden="true">school</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Beginner Guides</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+            Plain-language labels and next-step hints are turned on.
+          </p>
+        </div>
+      </aside>
+
+      <!-- MAIN WORKSPACE AREA -->
+      <main class="flex-1 min-w-0 flex flex-col gap-gutter-sm">
+
+        <!-- DISMISSIBLE "NEXT STEP" HINT CARD -->
+        <article id="next-step-card" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="px-gutter-lg py-gutter-md rounded bg-light-surface-container-low border border-light-primary/40 flex items-center justify-between gap-gutter-lg">
+          <div class="flex items-start gap-gutter-md min-w-0">
+            <div class="w-9 h-9 rounded bg-light-secondary-container border border-light-primary/30 flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-lg text-light-primary" aria-hidden="true">assistant_direction</span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center gap-gutter-sm">
+                <span data-design-text-token="label-sm" class="px-2 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">Suggested next step</span>
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Review your 4 edits, then save a snapshot (Commit)</h2>
+              </div>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                Check the boxes next to files you want to include, write a short summary below, and click <strong class="text-light-on-surface font-medium">Commit</strong>. Afterward, open <strong class="text-light-on-surface font-medium">Sync origin</strong> to pull or push with GitHub.
+              </p>
+            </div>
+          </div>
+          <div class="flex items-center gap-gutter-sm shrink-0">
+            <button id="focus-commit-btn" type="button" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="px-gutter-md py-gutter-sm rounded-sm bg-light-surface-container border border-light-outline-variant text-light-on-surface font-label text-label-md hover:bg-light-surface-container-high transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-md">Go to Commit</span>
+            </button>
+            <button id="dismiss-hint-btn" type="button" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Dismiss next step hint" class="inline-flex items-center justify-center w-8 h-8 rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-high hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-base" aria-hidden="true">close</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- TWO-PANE WORKSPACE ISLANDS -->
+        <div class="flex-1 min-h-0 grid grid-cols-12 gap-gutter-sm items-stretch">
+
+          <!-- LEFT PANE (col-span-4): CHANGED FILES + COMMIT BOX -->
+          <section class="col-span-4 flex flex-col gap-gutter-sm min-h-0">
+
+            <!-- Changed Files Island -->
+            <div class="flex-1 min-h-0 rounded bg-light-surface-container-low border border-light-outline-variant flex flex-col overflow-hidden">
+              <div class="px-gutter-lg py-gutter-md border-b border-light-outline-variant flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <input id="select-all-files" type="checkbox" checked aria-label="Select all changed files" class="w-4 h-4 rounded-sm bg-light-surface-container-lowest border-light-outline text-light-primary focus:ring-light-primary">
+                  <div class="flex flex-col">
+                    <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Changed files (4)</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Stage: check files to include in your snapshot</span>
+                  </div>
+                </div>
+                <span data-design-text-token="label-sm" id="staged-count-pill" class="px-2 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm tabular-nums shrink-0 whitespace-nowrap">3 staged</span>
+              </div>
+
+              <ul id="changed-files-list" class="flex-1 overflow-y-auto p-gutter-sm flex flex-col gap-gutter-xs">
+                <!-- File 1 (Selected) -->
+                <li>
+                  <div role="button" tabindex="0" data-file-id="commit-graph" class="file-row w-full p-gutter-md rounded-sm bg-light-secondary-container border border-light-primary/50 flex items-center justify-between gap-gutter-sm cursor-pointer transition-colors duration-state-change ease-state-change">
+                    <div class="flex items-center gap-gutter-md min-w-0">
+                      <input type="checkbox" checked class="file-checkbox w-4 h-4 rounded-sm bg-light-surface-container-lowest border-light-outline text-light-primary focus:ring-light-primary shrink-0" aria-label="Stage CommitGraph.tsx">
+                      <div class="flex flex-col min-w-0">
+                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-secondary-container truncate">src/components/CommitGraph.tsx</span>
+                        <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-secondary-container tabular-nums">+42 added, -8 removed</span>
+                      </div>
+                    </div>
+                    <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" class="px-gutter-sm py-0.5 rounded-sm bg-git-modified text-on-git-modified font-label text-label-sm shrink-0">
+                      <span data-design-text-token="label-sm">Modified</span>
+                    </span>
+                  </div>
+                </li>
+
+                <!-- File 2 -->
+                <li>
+                  <div role="button" tabindex="0" data-file-id="branch-colors" class="file-row w-full p-gutter-md rounded-sm bg-transparent border border-transparent hover:bg-light-surface-container flex items-center justify-between gap-gutter-sm cursor-pointer transition-colors duration-state-change ease-state-change">
+                    <div class="flex items-center gap-gutter-md min-w-0">
+                      <input type="checkbox" checked class="file-checkbox w-4 h-4 rounded-sm bg-light-surface-container-lowest border-light-outline text-light-primary focus:ring-light-primary shrink-0" aria-label="Stage branchColors.ts">
+                      <div class="flex flex-col min-w-0">
+                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface truncate">src/utils/branchColors.ts</span>
+                        <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">+28 added (new file)</span>
+                      </div>
+                    </div>
+                    <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" class="px-gutter-sm py-0.5 rounded-sm bg-git-added text-on-git-added font-label text-label-sm shrink-0">
+                      <span data-design-text-token="label-sm">Added</span>
+                    </span>
+                  </div>
+                </li>
+
+                <!-- File 3 -->
+                <li>
+                  <div role="button" tabindex="0" data-file-id="legacy-theme" class="file-row w-full p-gutter-md rounded-sm bg-transparent border border-transparent hover:bg-light-surface-container flex items-center justify-between gap-gutter-sm cursor-pointer transition-colors duration-state-change ease-state-change">
+                    <div class="flex items-center gap-gutter-md min-w-0">
+                      <input type="checkbox" checked class="file-checkbox w-4 h-4 rounded-sm bg-light-surface-container-lowest border-light-outline text-light-primary focus:ring-light-primary shrink-0" aria-label="Stage legacy-theme.css">
+                      <div class="flex flex-col min-w-0">
+                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface truncate">src/styles/legacy-theme.css</span>
+                        <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">-19 removed (file deleted)</span>
+                      </div>
+                    </div>
+                    <span data-component-id="badge-error" data-component-type="badge" data-component-variant="error" class="px-gutter-sm py-0.5 rounded-sm bg-git-deleted text-on-git-deleted font-label text-label-sm shrink-0">
+                      <span data-design-text-token="label-sm">Deleted</span>
+                    </span>
+                  </div>
+                </li>
+
+                <!-- File 4 -->
+                <li>
+                  <div role="button" tabindex="0" data-file-id="git-sync" class="file-row w-full p-gutter-md rounded-sm bg-transparent border border-transparent hover:bg-light-surface-container flex items-center justify-between gap-gutter-sm cursor-pointer transition-colors duration-state-change ease-state-change">
+                    <div class="flex items-center gap-gutter-md min-w-0">
+                      <input type="checkbox" class="file-checkbox w-4 h-4 rounded-sm bg-light-surface-container-lowest border-light-outline text-light-primary focus:ring-light-primary shrink-0" aria-label="Stage useGitSync.ts">
+                      <div class="flex flex-col min-w-0">
+                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface truncate">src/hooks/useGitSync.ts</span>
+                        <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">+14 added, -3 removed</span>
+                      </div>
+                    </div>
+                    <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" class="px-gutter-sm py-0.5 rounded-sm bg-git-modified text-on-git-modified font-label text-label-sm shrink-0">
+                      <span data-design-text-token="label-sm">Modified</span>
+                    </span>
+                  </div>
+                </li>
+              </ul>
+            </div>
+
+            <!-- Commit Box Island -->
+            <div id="commit-box" class="p-gutter-lg rounded bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Create a snapshot (Commit)</h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Saves checked files to your local branch history.</p>
+              </div>
+
+              <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Summary (required)</span>
+                <input id="commit-summary" type="text" value="Add smooth bezier curves to commit graph" placeholder="Describe what you changed in one line" class="w-full px-gutter-md py-gutter-sm rounded-sm bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface placeholder-light-outline font-body text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+              </label>
+
+              <label class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Description (optional)</span>
+                <textarea rows="3" placeholder="Add extra context for your future self or teammates..." class="w-full px-gutter-md py-gutter-sm rounded-sm bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface placeholder-light-outline font-body text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none resize-none">Replaces straight connector lines with cubic curves and assigns distinct colors to main, develop, and feature branches.</textarea>
+              </label>
+
+              <div class="flex flex-col gap-gutter-xs pt-gutter-xs">
+                <button id="commit-submit-btn" type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-sm bg-light-primary text-light-on-primary font-label text-label-lg transition-opacity duration-state-change ease-state-change hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                  <span class="material-symbols-outlined text-lg" aria-hidden="true">check_circle</span>
+                  <span id="commit-btn-label" data-design-text-token="label-lg">Commit 3 files to feat/commit-graph</span>
+                </button>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant text-center">
+                  Commit: save a permanent snapshot on this computer
+                </p>
+              </div>
+            </div>
+
+          </section>
+
+          <!-- RIGHT PANE (col-span-8): DIFF VIEWER ISLAND -->
+          <section class="col-span-8 rounded bg-light-surface-container-low border border-light-outline-variant flex flex-col overflow-hidden">
+            <div class="px-gutter-lg py-gutter-md border-b border-light-outline-variant flex items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <span id="diff-file-badge" class="px-gutter-sm py-0.5 rounded-sm bg-git-modified text-on-git-modified font-label text-label-sm shrink-0">Modified</span>
+                <div class="flex flex-col min-w-0">
+                  <span id="diff-file-path" data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface truncate">src/components/CommitGraph.tsx</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Green lines were added · Red lines were removed</span>
+                </div>
+              </div>
+
+              <button type="button" data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" title="Permanently undo your local edits to this file" class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded-sm bg-light-error-container border border-light-error text-light-on-error-container font-label text-label-md hover:opacity-90 transition-opacity duration-state-change ease-state-change shrink-0">
+                <span class="material-symbols-outlined text-base" aria-hidden="true">delete_forever</span>
+                <span data-design-text-token="label-md">Discard changes</span>
+              </button>
+            </div>
+
+            <!-- Diff Code Canvas -->
+            <div id="diff-viewer-body" class="flex-1 overflow-y-auto bg-light-surface-container-lowest p-gutter-lg font-mono text-mono-md">
+              <div class="rounded-sm border border-light-outline-variant overflow-hidden">
+                <div class="px-gutter-md py-gutter-xs bg-light-surface-container text-light-primary font-mono text-mono-sm border-b border-light-outline-variant">
+                  @@ -24,10 +24,18 @@ export function CommitGraph({ commits, onSelect }: CommitGraphProps) {
+                </div>
+                <div class="divide-y divide-light-outline-variant/40 tabular-nums">
+                  <div class="grid grid-cols-[44px_44px_24px_1fr] px-gutter-sm py-0.5 text-light-on-surface-variant">
+                    <span class="text-right pr-2 select-none">24</span><span class="text-right pr-2 select-none">24</span><span></span><span>  const laneWidth = 28;</span>
+                  </div>
+                  <div class="grid grid-cols-[44px_44px_24px_1fr] px-gutter-sm py-0.5 text-light-on-surface-variant">
+                    <span class="text-right pr-2 select-none">25</span><span class="text-right pr-2 select-none">25</span><span></span><span>  const rowHeight = 52;</span>
+                  </div>
+                  <div class="grid grid-cols-[44px_44px_24px_1fr] px-gutter-sm py-0.5 bg-light-error-container/70 text-light-on-error-container">
+                    <span class="text-right pr-2 select-none">26</span><span class="text-right pr-2 select-none"></span><span class="font-semibold">-</span><span>  return &lt;line x1={x1} y1={y1} x2={x2} y2={y2} stroke=&#34;#64748b&#34; strokeWidth={1.5} /&gt;;</span>
+                  </div>
+                  <div class="grid grid-cols-[44px_44px_24px_1fr] px-gutter-sm py-0.5 bg-git-added/20 text-on-git-added">
+                    <span class="text-right pr-2 select-none"></span><span class="text-right pr-2 select-none">26</span><span class="font-semibold">+</span><span>  const midY = (y1 + y2) / 2;</span>
+                  </div>
+                  <div class="grid grid-cols-[44px_44px_24px_1fr] px-gutter-sm py-0.5 bg-git-added/20 text-on-git-added">
+                    <span class="text-right pr-2 select-none"></span><span class="text-right pr-2 select-none">27</span><span class="font-semibold">+</span><span>  const curvePath = `M ${x1} ${y1} C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2}`;</span>
+                  </div>
+                  <div class="grid grid-cols-[44px_44px_24px_1fr] px-gutter-sm py-0.5 bg-git-added/20 text-on-git-added">
+                    <span class="text-right pr-2 select-none"></span><span class="text-right pr-2 select-none">28</span><span class="font-semibold">+</span><span>  const strokeColor = getBranchColor(commit.branch);</span>
+                  </div>
+                  <div class="grid grid-cols-[44px_44px_24px_1fr] px-gutter-sm py-0.5 bg-git-added/20 text-on-git-added">
+                    <span class="text-right pr-2 select-none"></span><span class="text-right pr-2 select-none">29</span><span class="font-semibold">+</span><span>  return (</span>
+                  </div>
+                  <div class="grid grid-cols-[44px_44px_24px_1fr] px-gutter-sm py-0.5 bg-git-added/20 text-on-git-added">
+                    <span class="text-right pr-2 select-none"></span><span class="text-right pr-2 select-none">30</span><span class="font-semibold">+</span><span>    &lt;path d={curvePath} fill=&#34;none&#34; stroke={strokeColor} strokeWidth={3.5} strokeLinecap=&#34;round&#34; /&gt;</span>
+                  </div>
+                  <div class="grid grid-cols-[44px_44px_24px_1fr] px-gutter-sm py-0.5 bg-git-added/20 text-on-git-added">
+                    <span class="text-right pr-2 select-none"></span><span class="text-right pr-2 select-none">31</span><span class="font-semibold">+</span><span>  );</span>
+                  </div>
+                  <div class="grid grid-cols-[44px_44px_24px_1fr] px-gutter-sm py-0.5 text-light-on-surface-variant">
+                    <span class="text-right pr-2 select-none">27</span><span class="text-right pr-2 select-none">32</span><span></span><span>}</span>
+                  </div>
+                  <div class="grid grid-cols-[44px_44px_24px_1fr] px-gutter-sm py-0.5 text-light-on-surface-variant">
+                    <span class="text-right pr-2 select-none">28</span><span class="text-right pr-2 select-none">33</span><span></span><span></span>
+                  </div>
+                  <div class="grid grid-cols-[44px_44px_24px_1fr] px-gutter-sm py-0.5 text-light-on-surface-variant">
+                    <span class="text-right pr-2 select-none">29</span><span class="text-right pr-2 select-none">34</span><span></span><span>export function CommitNode({ isMerge, color }: CommitNodeProps) {</span>
+                  </div>
+                  <div class="grid grid-cols-[44px_44px_24px_1fr] px-gutter-sm py-0.5 bg-light-error-container/70 text-light-on-error-container">
+                    <span class="text-right pr-2 select-none">30</span><span class="text-right pr-2 select-none"></span><span class="font-semibold">-</span><span>  return &lt;circle r={4} fill={color} /&gt;;</span>
+                  </div>
+                  <div class="grid grid-cols-[44px_44px_24px_1fr] px-gutter-sm py-0.5 bg-git-added/20 text-on-git-added">
+                    <span class="text-right pr-2 select-none"></span><span class="text-right pr-2 select-none">35</span><span class="font-semibold">+</span><span>  return (</span>
+                  </div>
+                  <div class="grid grid-cols-[44px_44px_24px_1fr] px-gutter-sm py-0.5 bg-git-added/20 text-on-git-added">
+                    <span class="text-right pr-2 select-none"></span><span class="text-right pr-2 select-none">36</span><span class="font-semibold">+</span><span>    &lt;g&gt;</span>
+                  </div>
+                  <div class="grid grid-cols-[44px_44px_24px_1fr] px-gutter-sm py-0.5 bg-git-added/20 text-on-git-added">
+                    <span class="text-right pr-2 select-none"></span><span class="text-right pr-2 select-none">37</span><span class="font-semibold">+</span><span>      &lt;circle r={isMerge ? 8 : 6.5} fill={color} stroke=&#34;#FFFFFF&#34; strokeWidth={2.5} /&gt;</span>
+                  </div>
+                  <div class="grid grid-cols-[44px_44px_24px_1fr] px-gutter-sm py-0.5 bg-git-added/20 text-on-git-added">
+                    <span class="text-right pr-2 select-none"></span><span class="text-right pr-2 select-none">38</span><span class="font-semibold">+</span><span>      {isMerge &amp;&amp; &lt;circle r={3} fill=&#34;#FFFFFF&#34; /&gt;}</span>
+                  </div>
+                  <div class="grid grid-cols-[44px_44px_24px_1fr] px-gutter-sm py-0.5 bg-git-added/20 text-on-git-added">
+                    <span class="text-right pr-2 select-none"></span><span class="text-right pr-2 select-none">39</span><span class="font-semibold">+</span><span>    &lt;/g&gt;</span>
+                  </div>
+                  <div class="grid grid-cols-[44px_44px_24px_1fr] px-gutter-sm py-0.5 bg-git-added/20 text-on-git-added">
+                    <span class="text-right pr-2 select-none"></span><span class="text-right pr-2 select-none">40</span><span class="font-semibold">+</span><span>  );</span>
+                  </div>
+                  <div class="grid grid-cols-[44px_44px_24px_1fr] px-gutter-sm py-0.5 text-light-on-surface-variant">
+                    <span class="text-right pr-2 select-none">31</span><span class="text-right pr-2 select-none">41</span><span></span><span>}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const hintCard = document.getElementById('next-step-card');
+      const dismissBtn = document.getElementById('dismiss-hint-btn');
+      const focusCommitBtn = document.getElementById('focus-commit-btn');
+      const commitSummary = document.getElementById('commit-summary');
+
+      if (dismissBtn && hintCard) {
+        dismissBtn.addEventListener('click', () => { hintCard.hidden = true; });
+      }
+      if (focusCommitBtn && commitSummary) {
+        focusCommitBtn.addEventListener('click', () => { commitSummary.focus(); });
+      }
+
+      const syncTrigger = document.getElementById('sync-dropdown-trigger');
+      const syncMenu = document.getElementById('sync-dropdown-menu');
+      if (syncTrigger && syncMenu) {
+        syncTrigger.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const isOpen = !syncMenu.hidden;
+          syncMenu.hidden = isOpen;
+          syncTrigger.setAttribute('aria-expanded', String(!isOpen));
+        });
+        document.addEventListener('click', () => {
+          syncMenu.hidden = true;
+          syncTrigger.setAttribute('aria-expanded', 'false');
+        });
+      }
+
+      const checkboxes = Array.from(document.querySelectorAll('.file-checkbox'));
+      const stagedPill = document.getElementById('staged-count-pill');
+      const commitBtnLabel = document.getElementById('commit-btn-label');
+      const selectAll = document.getElementById('select-all-files');
+
+      function updateStagedCount() {
+        const count = checkboxes.filter(cb => cb.checked).length;
+        if (stagedPill) stagedPill.textContent = count + ' staged';
+        if (commitBtnLabel) commitBtnLabel.textContent = 'Commit ' + count + ' ' + (count === 1 ? 'file' : 'files') + ' to feat/commit-graph';
+      }
+
+      checkboxes.forEach(cb => {
+        cb.addEventListener('click', e => e.stopPropagation());
+        cb.addEventListener('change', updateStagedCount);
+      });
+
+      if (selectAll) {
+        selectAll.addEventListener('change', () => {
+          checkboxes.forEach(cb => { cb.checked = selectAll.checked; });
+          updateStagedCount();
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>
