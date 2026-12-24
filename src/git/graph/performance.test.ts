@@ -13,7 +13,6 @@ const COUNT = 20_000;
 function history(count: number): string {
   let stream = "";
   let mark = 0;
-  let main = 0;
   const sides: number[] = Array.from({ length: 8 }, () => 0);
   const commit = (ref: string, message: string, from: number, merge = 0) => {
     mark++;
@@ -25,7 +24,7 @@ function history(count: number): string {
       (merge ? `merge :${merge}\n` : "");
     return mark;
   };
-  main = commit("main", "start", 0);
+  let main = commit("main", "start", 0);
   for (let step = 0; mark < count; step++) {
     const k = step % sides.length;
     // Merge the branch that has been open longest, then start it again.
