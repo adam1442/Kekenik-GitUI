@@ -45,7 +45,8 @@
 - [x] GitHub pull requests with checks
 - [ ] Stage 8 checked by hand on Windows 10 with a real GitHub account
 ## 9. Release and updater
-- [ ] Add MinGit as `git/` to the Windows package
-- [ ] Portable packages, signing, in-app updater
+- [x] Add MinGit as `git/` to the Windows package
+- [x] Portable packages, signing, in-app updater (release dry run green)
+- [ ] First real release and an update between two releases checked by hand
 ## 10. QA
 - [ ] Manual test passes on all systems, accessibility, performance, RTL check

@@ -1,7 +1,41 @@
 # Handoff
 
-## State: stage 8 (palette, settings, advanced tools) built, partly seen on CI pictures, not yet tried by a person
-Next: **stage 9, release and updater**. See ROADMAP.
+## State: stage 9 (release, portable packages, updater) built; no release published yet
+Next: **the owner adds the signing secrets and tries two releases by hand**
+(below), then stage 10, QA.
+
+## Done in stage 9
+- `.github/workflows/release.yml` (version, notes, prerelease, dry_run) and
+  `scripts/release/` (version writer, MinGit fetch with pinned SHA-256,
+  licences, packaging, manifest and signing). Guide: `docs/RELEASING.md`.
+- Updater: `core/src/update.rs` (+ tests, `examples/verify_release.rs`),
+  `src-tauri/src/update.rs`, `src/stores/update.ts`, `AboutCard.tsx`.
+- WebView2 check with a native message before any window.
+- External programs no longer inherit AppImage library paths
+  (`core/src/appimage.rs`).
+- A release dry run passed on GitHub: all three packages built, started on the
+  runner (data beside the program; Windows used the bundled git), signed with a
+  throwaway key and verified.
+
+### Secrets needed
+`TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` (the private
+half of `src-tauri/updater.pub`; given to the owner once, never in the repo).
+
+### Not tested (needs a person and published releases)
+- A real release run with the real secrets, including tag and publishing.
+- Update from one published version to the next on Windows, Linux and macOS
+  (download progress, swap, restart, `.old` cleanup). The swap is unit-tested,
+  including a running `.exe` and a locked file on Windows.
+- The About card's looks in both themes; the WebView2 message; SmartScreen and
+  Gatekeeper steps; MinGit for everyday work (clone, push over HTTPS and SSH).
+- The AppImage on a newer distribution with its system git.
+
+### Known limits
+- No automatic rollback if a new version installs but then fails to start.
+- A download cannot resume; updates are checked only on request.
+- Linux and macOS packages do not include git.
+- GitHub's macOS runners can be slow to start; use "Re-run failed jobs".
+- `branches.test.tsx` was timing-flaky on Windows runners (timeouts raised).
 
 ## Done in stage 8
 - Action registry `src/app/actions.ts`; palette with groups, fuzzy search,
@@ -40,7 +74,6 @@ Tidy and Inspect a file, Time machine with reflog rows.
 - Submodules and LFS only explain; commands are run in the terminal.
 - Settings is one column; the design puts Theme and Account side by side.
 - A custom editor gets only the file path as its argument.
-- Release notes are a list in `en.ts` (`settings.notes`); update per release.
 
 ## Done in stage 7
 - Branches screen `src/features/branches/`: local/server list with ahead/behind,
