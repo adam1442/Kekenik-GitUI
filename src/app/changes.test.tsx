@@ -6,12 +6,24 @@ import { commitStaged, discardFiles, ignore } from "@/features/changes/operation
 import { pushChanges } from "@/features/sync/operations";
 import { temporaryRepositories } from "@/git/tests/helpers";
 import { createMemoryPlatform } from "@/platform/memory";
+import type { GitRunner } from "@/platform/types";
 import { useApp } from "@/stores/app";
 import { useChanges } from "@/stores/changes";
 import { useSettings } from "@/stores/settings";
 import { nodeFiles, nodeGitRunner } from "@/test/git-runner";
 
 const temp = temporaryRepositories();
+
+/** Git processes still working in a test folder, which Windows cannot delete. */
+const running = new Set<Promise<unknown>>();
+const git: GitRunner = {
+  run(...args) {
+    const result = nodeGitRunner.run(...args);
+    running.add(result);
+    void result.finally(() => running.delete(result)).catch(() => {});
+    return result;
+  },
+};
 
 beforeAll(() => {
   window.matchMedia = vi.fn().mockReturnValue({
@@ -36,8 +48,13 @@ beforeAll(() => {
   });
 });
 
-afterEach(() => {
+afterEach(async () => {
   cleanup();
+  // Includes commands started by the ones that just finished.
+  while (running.size) {
+    await Promise.allSettled(running);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
   useApp.setState(useApp.getInitialState());
   useChanges.setState(useChanges.getInitialState());
   useSettings.setState(useSettings.getInitialState());
@@ -52,7 +69,7 @@ async function openProject() {
     gitVersion: "git 2",
     pick: project.root,
   });
-  render(<App platform={{ ...memory, git: nodeGitRunner, files: nodeFiles }} />);
+  render(<App platform={{ ...memory, git, files: nodeFiles }} />);
   await waitFor(() => expect(useApp.getState().platform).not.toBeNull());
   await useApp.getState().pickRepository();
   return project;
