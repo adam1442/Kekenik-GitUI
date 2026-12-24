@@ -34,6 +34,8 @@ interface HistoryState {
   error: PlatformError | null;
   signature: string;
   selected: string | null;
+  /** Chosen by the user, so its lane is emphasised. */
+  picked: boolean;
   /** Asks the table to scroll to a commit. */
   reveal: { oid: string; request: number } | null;
   results: Results | null;
@@ -85,6 +87,7 @@ export const useHistory = create<HistoryState>()((set, get) => ({
   error: null,
   signature: "",
   selected: null,
+  picked: false,
   reveal: null,
   results: null,
   searching: false,
@@ -100,6 +103,7 @@ export const useHistory = create<HistoryState>()((set, get) => ({
         refs: [],
         layout: null,
         selected: null,
+        picked: false,
         results: null,
         signature: "",
         error: null,
@@ -147,7 +151,9 @@ export const useHistory = create<HistoryState>()((set, get) => ({
         if (repository.head && primary.has(repository.head)) primary.add(WORKING);
         commits.unshift(workingCommit(repository));
       }
-      const selected = get().selected;
+      // On opening, the checked-out commit is described.
+      const initial = get().layout ? null : (repository.head ?? null);
+      const selected = get().selected ?? initial;
       set({
         refs,
         layout: appendCommits(createLayout<Commit>(primary), commits),
@@ -195,7 +201,7 @@ export const useHistory = create<HistoryState>()((set, get) => ({
     if (repository) void get().load(repository);
   },
 
-  select: (selected) => set({ selected }),
+  select: (selected) => set({ selected, picked: selected !== null }),
 
   async show(oid) {
     const found = () => get().layout?.rows.some((r) => r.commit.oid === oid);
@@ -203,6 +209,7 @@ export const useHistory = create<HistoryState>()((set, get) => ({
     if (!found()) return false;
     set({
       selected: oid,
+      picked: true,
       results: null,
       reveal: { oid, request: (get().reveal?.request ?? 0) + 1 },
     });

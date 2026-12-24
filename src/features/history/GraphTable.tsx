@@ -104,7 +104,8 @@ export function GraphTable({ highlight }: { highlight: number | null }) {
   });
   const items = virtual.getVirtualItems();
   const last = items.at(-1)?.index ?? 0;
-  const selectedRow = rows.find((r) => r.commit.oid === selected);
+  const picked = useHistory((s) => s.picked);
+  const selectedRow = picked ? rows.find((r) => r.commit.oid === selected) : undefined;
   const active = hovered ?? highlight ?? selectedRow?.line ?? null;
 
   // Older commits are read before the end is reached.

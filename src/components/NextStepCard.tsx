@@ -48,7 +48,8 @@ export function NextStepCard() {
   const key = step && `${repository?.path}:${step.id}`;
   // The welcome screen already offers this and explains it.
   const onWelcome = step?.id === "open" && view === "changes";
-  if (!step || key === dismissed || onWelcome) return null;
+  // History has its own next step in its header.
+  if (!step || key === dismissed || onWelcome || view === "history") return null;
   return (
     <section className="flex shrink-0 animate-enter items-center gap-3 rounded-md border border-primary/40 bg-surface-low p-3 short:py-2">
       <span className="flex size-9 shrink-0 items-center justify-center rounded-md border border-primary/40 bg-secondary-container text-primary">

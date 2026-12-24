@@ -705,7 +705,12 @@ export const en = {
     navigate: "Navigate",
     run: "Run action",
     count: (n: number) => `${plural(n, "action")} available`,
-    groups: { project: "Project", view: "Go to", appearance: "Appearance" },
+    groups: {
+      commit: "Selected commit",
+      project: "Project",
+      view: "Go to",
+      appearance: "Appearance",
+    },
     goTo: (view: string) => `Show ${view}`,
     commit: { label: "Commit…", hint: "Save a snapshot of the checked files" },
     stageAll: { label: "Include all files", hint: "Check every changed file (stage)" },

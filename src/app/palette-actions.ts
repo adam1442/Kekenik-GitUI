@@ -19,6 +19,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { VIEW_ICONS } from "@/components/Sidebar";
+import { commitMenu, inCurrentBranch } from "@/features/history/menu";
+import { useHistory } from "@/stores/history";
 import { saveForLater, stageFiles, unstageFiles } from "@/features/changes/operations";
 import {
   fetchUpdates,
@@ -46,6 +48,24 @@ export function usePaletteActions(): PaletteAction[] {
   const repository = useApp((s) => s.repository);
   const isDesktop = useApp((s) => s.platform?.system.isDesktop ?? false);
   const actions: PaletteAction[] = [];
+  const view = useApp((s) => s.view);
+  const rows = useHistory((s) => s.layout?.rows);
+  const selected = useHistory((s) => s.selected);
+  // Advanced actions on the commit selected in History.
+  const commit = rows?.find((r) => r.commit.oid === selected)?.commit;
+  if (view === "history" && repository && commit?.authorDate) {
+    const contained = inCurrentBranch(rows!, repository.head, commit.oid);
+    for (const item of commitMenu(commit, contained)) {
+      actions.push({
+        id: `commit-${item.id}`,
+        group: "commit",
+        label: item.label,
+        hint: `${item.hint} (${commit.oid.slice(0, 7)})`,
+        icon: item.icon,
+        run: item.run,
+      });
+    }
+  }
   if (isDesktop) {
     actions.push({
       id: "open",
