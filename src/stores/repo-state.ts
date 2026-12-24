@@ -6,6 +6,11 @@ import { currentOperation } from "@/git/merge";
 import { listStashes } from "@/git/stash";
 import type { Operation, Repo, RepositorySnapshot, Stash } from "@/git/types";
 
+/** Unsaved choices in the resolver survive switching between files and screens. */
+export const useDrafts = create<
+  Record<string, { base: string; text: string } | undefined>
+>()(() => ({}));
+
 interface RepoState {
   path: string | null;
   operation: Operation | null;
@@ -41,6 +46,8 @@ export const useRepoState = create<RepoState>()((set, get) => ({
     const stashes = await listStashes(repo).catch(() => []);
     if (request !== latest) return;
     const same = get().path === repo.path && get().operation === operation;
+    // Choices belong to one operation; a repeated merge starts clean.
+    if (!busy || !same) useDrafts.setState({}, true);
     set({
       path: repo.path,
       operation,

@@ -7,7 +7,6 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { create } from "zustand";
 import { DANGER_BUTTON } from "@/components/ConfirmDialog";
 import { Button } from "@/components/ui/button";
 import { abort, currentRepo, errorToast } from "@/features/changes/operations";
@@ -26,7 +25,7 @@ import { t } from "@/i18n/en";
 import { askToConfirm } from "@/stores/confirm";
 import { useApp } from "@/stores/app";
 import { useChanges } from "@/stores/changes";
-import { useRepoState } from "@/stores/repo-state";
+import { useDrafts, useRepoState } from "@/stores/repo-state";
 import { cn } from "@/utils/cn";
 import {
   complete,
@@ -38,9 +37,6 @@ import {
 } from "./actions";
 
 const words = t.conflicts;
-
-/** Unsaved choices survive switching between files and screens. */
-const useDrafts = create<Record<string, { base: string; text: string }>>()(() => ({}));
 
 const NO_SIDES: Sides = {
   mine: { side: "ours", name: null },
@@ -456,7 +452,11 @@ function ConflictFile({
           <Button
             variant="primary"
             disabled={working || blocks.length > 0}
-            onClick={() => void saveResolution(path, loaded, draft)}
+            onClick={() =>
+              void saveResolution(path, loaded, draft).then(
+                (saved) => saved && useDrafts.setState({ [key]: undefined }),
+              )
+            }
           >
             {stray ? words.markForce : words.mark}
           </Button>
