@@ -4,6 +4,7 @@
 pub mod bytes;
 pub mod files;
 pub mod git;
+pub mod github;
 pub mod logging;
 pub mod paths;
 pub mod redact;

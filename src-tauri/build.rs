@@ -24,6 +24,10 @@ const COMMANDS: &[&str] = &[
     "token_unlock",
     "token_forget",
     "open_data_folder",
+    "folder_create",
+    "repo_forget",
+    "github_api",
+    "drop_listen",
 ];
 
 fn main() {

@@ -7,6 +7,7 @@ use std::sync::{Arc, Mutex, MutexGuard, RwLock};
 use std::time::Duration;
 
 use kekenik_core::git::allow::{self, Kind};
+use kekenik_core::git::clone;
 use kekenik_core::git::discover::{discover, GitInfo};
 use kekenik_core::git::identity::{self, Identity};
 use kekenik_core::git::queue::Queue;
@@ -14,7 +15,7 @@ use kekenik_core::git::run::{Output, Request, Runner};
 use kekenik_core::git::{harden, GitError};
 use kekenik_core::logging::Logger;
 use kekenik_core::secrets::{Mode, SecretError, Status, TokenVault};
-use kekenik_core::{bytes, files, store};
+use kekenik_core::{bytes, files, github, store};
 use serde::Serialize;
 use tauri::ipc::Channel;
 use tauri::{AppHandle, Manager, State};
@@ -33,6 +34,10 @@ pub struct AppState {
     /// Folders picked for creating or downloading a project.
     picked: Mutex<HashSet<String>>,
     queue: Queue,
+    /// Destinations of downloads in progress.
+    cloning: Mutex<HashSet<PathBuf>>,
+    /// Where folders dropped on the window are reported.
+    drop: Mutex<Option<Channel<String>>>,
     operations: Mutex<HashMap<String, Arc<AtomicBool>>>,
     vault: TokenVault,
 }
@@ -53,6 +58,8 @@ impl AppState {
             opened: Mutex::default(),
             picked: Mutex::default(),
             queue: Queue::default(),
+            cloning: Mutex::default(),
+            drop: Mutex::default(),
             operations: Mutex::default(),
             vault: TokenVault::new(&paths.data_dir),
             data_dir: paths.data_dir,
@@ -353,6 +360,36 @@ pub struct GitOutput {
     truncated: bool,
 }
 
+/// Runs git; a download that does not finish leaves no folder behind.
+fn run_cleaning_up(
+    state: &AppState,
+    request: Request,
+    cancel: &AtomicBool,
+) -> Result<Output, CommandError> {
+    let runner = state.runner()?;
+    allow::validate(&request.args)?;
+    let exists = |path: &Path| CommandError::new("folder-exists", path.display());
+    let target =
+        clone::Target::claim(&request.repository, &request.args).map_err(|path| exists(&path))?;
+    if let Some(target) = &target {
+        if !lock(&state.cloning).insert(target.path().to_path_buf()) {
+            return Err(exists(target.path()));
+        }
+    }
+    let result = runner.run(request, &state.queue, cancel);
+    if let Some(target) = &target {
+        if !matches!(&result, Ok(output) if output.code == 0) {
+            if let Err(error) = target.discard() {
+                state
+                    .log
+                    .error(&format!("partial clone not removed: {error}"));
+            }
+        }
+        lock(&state.cloning).remove(target.path());
+    }
+    Ok(result?)
+}
+
 #[tauri::command]
 #[allow(clippy::too_many_arguments)]
 pub async fn git_run(
@@ -393,7 +430,7 @@ pub async fn git_run(
             stdout,
             stderr,
             truncated,
-        } = state.runner()?.run(request, &state.queue, &cancel)?;
+        } = run_cleaning_up(state, request, &cancel)?;
         Ok(GitOutput {
             code,
             stdout,
@@ -604,4 +641,92 @@ pub async fn open_data_folder(app: AppHandle) -> Result<(), CommandError> {
         Ok(())
     })
     .await
+}
+
+/// Creates the folder of a new project inside a picked folder.
+#[tauri::command]
+pub async fn folder_create(
+    app: AppHandle,
+    folder: String,
+    name: String,
+) -> Result<String, CommandError> {
+    blocking(app, move |state| {
+        if !lock(&state.picked).contains(&folder) {
+            return Err(CommandError::new("not-allowed", folder));
+        }
+        let mut parts = Path::new(&name).components();
+        let (Some(std::path::Component::Normal(part)), None) = (parts.next(), parts.next()) else {
+            return Err(CommandError::new("not-allowed", name));
+        };
+        let path = PathBuf::from(bytes::to_os(&folder)).join(part);
+        let empty = std::fs::read_dir(&path).is_ok_and(|mut entries| entries.next().is_none());
+        if !empty {
+            std::fs::create_dir(&path).map_err(|error| match error.kind() {
+                std::io::ErrorKind::AlreadyExists => {
+                    CommandError::new("folder-exists", path.display())
+                }
+                _ => CommandError::new("io", error),
+            })?;
+        }
+        let path = bytes::from_os(path.as_os_str());
+        lock(&state.picked).insert(path.clone());
+        Ok(path)
+    })
+    .await
+}
+
+/// Removes a project from the list; its files stay.
+#[tauri::command]
+pub async fn repo_forget(app: AppHandle, path: String) -> Result<(), CommandError> {
+    blocking(app, move |state| {
+        store::forget_repository(&state.data_dir, &path)?;
+        lock(&state.opened).remove(&path);
+        Ok(())
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn github_api(
+    app: AppHandle,
+    method: String,
+    path: String,
+    body: Option<String>,
+) -> Result<github::Response, CommandError> {
+    blocking(app, move |state| {
+        let token = state
+            .vault
+            .token()
+            .ok_or_else(|| CommandError::new("auth", "no token"))?;
+        github::request(&token, &method, &path, body.as_deref()).map_err(|error| match error {
+            github::Error::NotAllowed(what) => CommandError::new("not-allowed", what),
+            github::Error::Network(detail) => CommandError::new("network", detail),
+        })
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn drop_listen(
+    state: State<'_, AppState>,
+    on_drop: Channel<String>,
+) -> Result<(), CommandError> {
+    *lock(&state.drop) = Some(on_drop);
+    Ok(())
+}
+
+/// A folder dropped on the window counts as picked by the user. The path comes
+/// from the system, not from the page. Anything else is reported as "".
+pub fn dropped(state: &AppState, paths: &[PathBuf]) {
+    let folder = paths
+        .first()
+        .filter(|path| path.is_dir())
+        .map(|path| bytes::from_os(path.as_os_str()))
+        .unwrap_or_default();
+    if !folder.is_empty() {
+        lock(&state.picked).insert(folder.clone());
+    }
+    if let Some(channel) = lock(&state.drop).as_ref() {
+        let _ = channel.send(folder);
+    }
 }

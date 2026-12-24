@@ -34,6 +34,10 @@
     "allow-token-save",
     "allow-token-unlock",
     "allow-token-forget",
-    "allow-open-data-folder"
+    "allow-open-data-folder",
+    "allow-folder-create",
+    "allow-repo-forget",
+    "allow-github-api",
+    "allow-drop-listen"
   ]
 }

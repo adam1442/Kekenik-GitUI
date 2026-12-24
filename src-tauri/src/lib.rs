@@ -3,7 +3,7 @@ mod messages;
 mod startup;
 mod window;
 
-use tauri::{Manager, RunEvent, WindowEvent};
+use tauri::{DragDropEvent, Manager, RunEvent, WindowEvent};
 
 pub fn run() {
     // Before anything that could write to the user profile or need a window.
@@ -31,6 +31,9 @@ pub fn run() {
             Ok(())
         })
         .on_window_event(|window, event| {
+            if let WindowEvent::DragDrop(DragDropEvent::Drop { paths, .. }) = event {
+                commands::dropped(&window.state::<commands::AppState>(), paths);
+            }
             if matches!(event, WindowEvent::CloseRequested { .. }) {
                 window::remember(window.app_handle(), window.label());
             }
@@ -60,6 +63,10 @@ pub fn run() {
             commands::token_unlock,
             commands::token_forget,
             commands::open_data_folder,
+            commands::folder_create,
+            commands::repo_forget,
+            commands::github_api,
+            commands::drop_listen,
         ])
         .build(tauri::generate_context!());
     match app {

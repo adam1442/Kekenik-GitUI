@@ -4,6 +4,7 @@
 //! an argument list is safe and executes it in a controlled environment.
 
 pub mod allow;
+pub mod clone;
 pub mod discover;
 pub mod harden;
 pub mod identity;

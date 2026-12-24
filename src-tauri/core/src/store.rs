@@ -19,7 +19,7 @@ const REPOSITORIES: &str = "repositories.json";
 const LEGACY_REPOSITORIES: &str = "repositories.txt";
 const WINDOW: &str = "window.json";
 const MAX_BYTES: usize = 256 * 1024;
-const MAX_REPOSITORIES: usize = 10;
+const MAX_REPOSITORIES: usize = 50;
 
 fn invalid(message: &str) -> io::Error {
     io::Error::new(io::ErrorKind::InvalidInput, message.to_string())
@@ -150,9 +150,59 @@ struct Repositories {
     repositories: Vec<Repository>,
 }
 
+/// Whether both are on one drive, so their relative position survives a move.
+#[cfg(unix)]
+fn same_drive(a: &Path, b: &Path) -> bool {
+    use std::os::unix::fs::MetadataExt;
+    match (fs::metadata(a), fs::metadata(b)) {
+        (Ok(a), Ok(b)) => a.dev() == b.dev(),
+        _ => false,
+    }
+}
+
+#[cfg(not(unix))]
+fn same_drive(a: &Path, b: &Path) -> bool {
+    a.components().next() == b.components().next()
+}
+
+/// `path` as seen from the folder that contains the program folder.
 fn portable_relative(program_dir: &Path, path: &str) -> Option<String> {
-    let inside = Path::new(path).strip_prefix(program_dir.parent()?).ok()?;
-    Some(inside.to_str()?.replace('\\', "/"))
+    let base = program_dir.parent()?;
+    let path = Path::new(path);
+    if !path.starts_with(base) && !same_drive(base, path) {
+        return None;
+    }
+    let from: Vec<_> = base.components().collect();
+    let to: Vec<_> = path.components().collect();
+    let common = from.iter().zip(&to).take_while(|(a, b)| a == b).count();
+    if common == 0 {
+        return None;
+    }
+    let mut parts = vec![".."; from.len() - common];
+    for component in &to[common..] {
+        parts.push(component.as_os_str().to_str()?);
+    }
+    Some(parts.join("/"))
+}
+
+/// `base.join(relative)` with the `..` steps applied.
+fn resolve_relative(base: &Path, relative: &str) -> PathBuf {
+    let mut path = base.to_path_buf();
+    for part in relative.split('/') {
+        if part == ".." {
+            path.pop();
+        } else {
+            path.push(part);
+        }
+    }
+    path
+}
+
+fn without_drive(path: &str) -> &str {
+    match path.as_bytes() {
+        [letter, b':', ..] if letter.is_ascii_alphabetic() => &path[2..],
+        _ => path,
+    }
 }
 
 pub fn repositories(data_dir: &Path) -> io::Result<Vec<Repository>> {
@@ -177,10 +227,18 @@ pub fn repositories(data_dir: &Path) -> io::Result<Vec<Repository>> {
     if let Some(base) = data_dir.parent().and_then(Path::parent) {
         for repository in &mut list {
             if let Some(relative) = &repository.relative {
-                let moved = base.join(relative);
+                let moved = resolve_relative(base, relative);
                 if !Path::new(&repository.path).is_dir() && moved.is_dir() {
                     // Git reports forward slashes on every system.
-                    repository.path = moved.to_string_lossy().replace('\\', "/");
+                    let moved = moved.to_string_lossy().replace('\\', "/");
+                    // Far from the program only a new drive letter keeps trust:
+                    // anything else may be a different project.
+                    if relative.starts_with("..")
+                        && without_drive(&moved) != without_drive(&repository.path)
+                    {
+                        repository.trusted = false;
+                    }
+                    repository.path = moved;
                 }
             }
         }
@@ -214,6 +272,14 @@ pub fn remember_repository(data_dir: &Path, path: &str) -> io::Result<Repository
     list.truncate(MAX_REPOSITORIES);
     save_repositories(data_dir, list)?;
     Ok(repository)
+}
+
+/// Removes a project from the list. Its files are not touched.
+pub fn forget_repository(data_dir: &Path, path: &str) -> io::Result<()> {
+    let mut list = repositories(data_dir)?;
+    list.retain(|r| r.path != path);
+    // The old one-path-per-line file must not bring the entry back.
+    save_repositories(data_dir, list)
 }
 
 pub fn set_trusted(data_dir: &Path, path: &str, trusted: bool) -> io::Result<()> {
@@ -310,5 +376,29 @@ mod tests {
         fs::rename(&old, &new).unwrap();
         let list = repositories(&new.join("apps/kekenik-data")).unwrap();
         assert!(Path::new(&list[0].path).is_dir(), "{list:?}");
+    }
+
+    #[test]
+    fn keeps_projects_beside_the_program_findable_after_a_move() {
+        let temp = TempDir::new();
+        let old = temp.path().join("old");
+        let data = old.join("tools/kekenik/kekenik-data");
+        let project = old.join("projects/demo");
+        fs::create_dir_all(&data).unwrap();
+        fs::create_dir_all(&project).unwrap();
+        let path = project.to_str().unwrap().replace('\\', "/");
+        let saved = remember_repository(&data, &path).unwrap();
+        assert_eq!(saved.relative.as_deref(), Some("../projects/demo"));
+        set_trusted(&data, &path, true).unwrap();
+        let new = temp.path().join("new");
+        fs::rename(&old, &new).unwrap();
+        let list = repositories(&new.join("tools/kekenik/kekenik-data")).unwrap();
+        assert!(list[0].path.ends_with("new/projects/demo"));
+        assert!(!list[0].trusted);
+        forget_repository(&new.join("tools/kekenik/kekenik-data"), &list[0].path).unwrap();
+        assert!(repositories(&new.join("tools/kekenik/kekenik-data"))
+            .unwrap()
+            .is_empty());
+        assert!(new.join("projects/demo").is_dir());
     }
 }
