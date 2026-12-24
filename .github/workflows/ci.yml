@@ -76,11 +76,13 @@ jobs:
           $repo = Join-Path $env:RUNNER_TEMP 'demo-project'
           git init --quiet --initial-branch=main $repo
           Set-Content "$repo/readme.txt" 'first'
+          Set-Content "$repo/app.ts" "export function greet(name: string) {`n  const greeting = 'Hello';`n  return greeting + name;`n}"
           git -C $repo add .
           git -C $repo -c user.name=ci -c user.email=ci@example.com commit --quiet -m first
           git -C $repo branch feature/example
           git -C $repo remote add origin https://example.invalid/demo.git
           Set-Content "$repo/readme.txt" 'again'
+          Set-Content "$repo/app.ts" "export function greet(name: string) {`n  const greeting = 'Welcome';`n  // Say who is welcome.`n  return greeting + ', ' + name;`n}"
           # A project setting that runs a program; it must stay off.
           $marker = (Join-Path $env:RUNNER_TEMP 'executed').Replace('\', '/')
           git -C $repo config core.fsmonitor "echo x > '$marker' #"
@@ -95,6 +97,12 @@ jobs:
           $image = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
           [System.Drawing.Graphics]::FromImage($image).CopyFromScreen(0, 0, 0, 0, $image.Size)
           $image.Save("$env:RUNNER_TEMP/smoke.png")
+          # The watcher must show a file created while the window stays focused.
+          Set-Content "$repo/added-while-open.txt" 'watched'
+          Start-Sleep -Seconds 5
+          $later = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
+          [System.Drawing.Graphics]::FromImage($later).CopyFromScreen(0, 0, 0, 0, $later.Size)
+          $later.Save("$env:RUNNER_TEMP/refresh.png")
           if ($app.HasExited) { throw "Kekenik exited with code $($app.ExitCode)" }
           if (-not (Test-Path "$dir/kekenik-data/webview")) { throw 'WebView data is not beside the program' }
           foreach ($root in $env:APPDATA, $env:LOCALAPPDATA) {
@@ -138,6 +146,7 @@ jobs:
           name: windows-screenshot
           path: |
             ${{ runner.temp }}/smoke.png
+            ${{ runner.temp }}/refresh.png
             ${{ runner.temp }}/welcome.png
             ${{ runner.temp }}/clone.png
           if-no-files-found: ignore
