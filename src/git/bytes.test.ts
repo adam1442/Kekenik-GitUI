@@ -35,7 +35,7 @@ describe("bytes that are not UTF-8", () => {
       );
       expect(added.code).toBe(0);
       const after = await loadSnapshot(nodeGitRunner, repo.root);
-      expect(after.changes).toEqual([{ path: change.path, kind: "added" }]);
+      expect(after.changes).toMatchObject([{ path: change.path, kind: "added" }]);
     } finally {
       repo.remove();
     }

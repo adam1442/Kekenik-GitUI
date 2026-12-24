@@ -1,6 +1,6 @@
 import { Channel, invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import type { GitRunner, Platform } from "./types";
+import type { GitRunner, Platform, RepoFiles } from "./types";
 
 let operations = 0;
 
@@ -29,10 +29,17 @@ const git: GitRunner = {
   },
 };
 
+const files: RepoFiles = {
+  read: (repository, path) => invoke("file_read", { repository, path }),
+  write: (repository, path, text) => invoke("file_write", { repository, path, text }),
+  stateExists: (repository, name) => invoke("repo_state_exists", { repository, name }),
+};
+
 export function createTauriPlatform(): Platform {
   const isMac = navigator.userAgent.includes("Mac");
   return {
     git,
+    files,
     storage: {
       load: () => invoke("settings_load"),
       save: (contents) => invoke("settings_save", { contents }),
@@ -45,6 +52,8 @@ export function createTauriPlatform(): Platform {
       pickRepository: () => invoke("repo_pick"),
       recentRepositories: () => invoke("repo_recent"),
       openRepository: (path) => invoke("repo_open", { path }),
+      pickFolder: () => invoke("folder_pick"),
+      adoptRepository: (folder, name) => invoke("repo_adopt", { folder, name }),
       security: (repository) => invoke("repo_security", { repository }),
       setTrust: (repository, trusted) => invoke("repo_trust", { repository, trusted }),
       openDataFolder: () => invoke("open_data_folder"),

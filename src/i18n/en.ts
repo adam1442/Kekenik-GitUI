@@ -243,6 +243,22 @@ export const en = {
     useTheme: (theme: string) => `Use ${theme} theme`,
     themeHint: "Change how Kekenik looks",
   },
+  /** Labels for the "How to fix" actions of `src/git/errors.ts`. */
+  gitFixes: {
+    "sign-in": "Sign in",
+    "set-identity": "Set name and email",
+    "get-changes": "Get the latest changes",
+    "merge-remote": "Merge the server's changes",
+    "rebase-on-remote": "Move my commits on top",
+    "resolve-conflicts": "Resolve conflicts",
+    "abort-operation": "Abort and go back",
+    "save-changes": "Save changes for later",
+    "commit-changes": "Commit changes",
+    retry: "Try again",
+    "force-delete": "Delete anyway",
+    "publish-branch": "Publish branch",
+    "choose-folder": "Choose another folder",
+  },
   errors: {
     howToFix: "How to fix",
     details: "Show technical details",
@@ -300,6 +316,122 @@ export const en = {
     "token-unsupported": {
       title: "This way of saving is not available here",
       fix: "Choose a passphrase, or do not save the token.",
+    },
+    identity: {
+      title: "Git does not know who you are yet",
+      fix: "Open Settings and add your name and email, then try again.",
+    },
+    lock: {
+      title: "Another Git action did not finish",
+      fix: "Wait a moment and try again. If no other Git program is running, delete the .lock file named in the details.",
+    },
+    "large-file": {
+      title: "A file is too large for the server",
+      fix: "Remove the large file from the commit (GitHub allows 100 MB per file), then push again.",
+    },
+    "stale-lease": {
+      title: "The server changed since you last looked",
+      fix: "Get the latest changes, check them, then try again. Nothing was overwritten.",
+    },
+    auth: {
+      title: "The server did not accept your sign-in",
+      fix: "Check your GitHub token or SSH key, and that your account may access this project.",
+    },
+    "remote-not-found": {
+      title: "The server address does not lead to a project",
+      fix: "Check the address of the remote.",
+    },
+    offline: {
+      title: "The server could not be reached",
+      fix: "Check your internet connection and the address, then try again.",
+    },
+    diverged: {
+      title: "You and the server both have new commits",
+      fix: "Combine them: merge the server's changes, or move your commits on top of them (rebase).",
+    },
+    "remote-rejected": {
+      title: "The server refused the change",
+      fix: "The branch may be protected. Push a new branch instead, or ask the project owner.",
+    },
+    "push-rejected": {
+      title: "The server has commits you do not have",
+      fix: "Get the latest changes first, then push again.",
+    },
+    "dirty-tree": {
+      title: "Unsaved changes are in the way",
+      fix: "Commit your changes or save them for later, then try again.",
+    },
+    conflicts: {
+      title: "Some files have conflicting changes",
+      fix: "Resolve each conflicted file and continue, or abort to go back.",
+    },
+    "empty-commit": {
+      title: "There is nothing left to apply",
+      fix: "This change is already here. Skip it or abort.",
+    },
+    "merge-commit": {
+      title: "This is a merge commit",
+      fix: "Choose which side of the merge to use as the starting point.",
+    },
+    "not-merged": {
+      title: "This branch has work that exists nowhere else",
+      fix: "Merge it first, or delete it anyway. Kekenik keeps a recovery point.",
+    },
+    "unrelated-histories": {
+      title: "These two histories share nothing",
+      fix: "Check that you picked the right project and branch.",
+    },
+    "already-exists": {
+      title: "That name is already in use",
+      fix: "Choose a different name.",
+    },
+    "nothing-to-commit": {
+      title: "There is nothing to commit",
+      fix: "Change a file and stage it first.",
+    },
+    "no-upstream": {
+      title: "This branch is not on the server yet",
+      fix: "Publish the branch.",
+    },
+    "invalid-name": {
+      title: "That name is not allowed",
+      fix: "Avoid spaces and the characters ~ ^ : ? * [ and do not start with a dash or dot.",
+    },
+    "invalid-url": {
+      title: "That address cannot be used",
+      fix: "Use an https, ssh or folder address.",
+    },
+    "not-found": {
+      title: "That item no longer exists",
+      fix: "Refresh and try again.",
+    },
+    "empty-message": {
+      title: "The commit needs a message",
+      fix: "Describe what you changed in a few words.",
+    },
+    "no-commits": {
+      title: "There is no commit yet",
+      fix: "Make your first commit, then try again.",
+    },
+    "no-operation": {
+      title: "There is nothing to continue or abort",
+      fix: "Refresh to see the current state.",
+    },
+    "markers-remain": {
+      title: "The file still contains conflict markers",
+      fix: "Remove the lines starting with <<<<<<<, ======= and >>>>>>>, keeping the text you want.",
+    },
+    "upstream-gone": {
+      title: "The branch no longer exists on the server",
+      fix: "Publish your branch again, or switch to another one.",
+    },
+    detached: {
+      title: "You are not on a branch",
+      fix: "Switch to a branch, or create one here, then try again.",
+    },
+    "no-remote": {
+      title: "This project is not connected to a server",
+      fix: "Add a remote address first.",
     },
     "git-failed": {
       title: "Git could not finish the action",

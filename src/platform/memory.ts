@@ -54,6 +54,12 @@ export function createMemoryPlatform(options: MemoryOptions = {}): Platform {
         throw { code: "git-not-found", detail: "" };
       },
     },
+    // There is no file system without the desktop shell.
+    files: {
+      read: async () => ({ text: null, binary: false, size: 0 }),
+      write: noop,
+      stateExists: async () => false,
+    },
     storage: {
       load: async () => ({
         contents: settings,
@@ -72,6 +78,9 @@ export function createMemoryPlatform(options: MemoryOptions = {}): Platform {
         git: gitInfo(),
       }),
       detectGit: async () => gitInfo(),
+      pickFolder: async () => options.pick ?? null,
+      adoptRepository: async (folder, name) =>
+        remember(name ? `${folder}/${name}` : folder),
       security: async () => security,
       setTrust: async (_, trusted) => (security = { ...security, trusted }),
       openDataFolder: noop,

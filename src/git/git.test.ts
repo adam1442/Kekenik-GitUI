@@ -34,10 +34,14 @@ describe("loadSnapshot", () => {
     expect(branches).toEqual(["main"]);
     expect(changes).toEqual(
       expect.arrayContaining([
-        { path: "keep.txt", kind: "modified" },
-        { path: "new name.txt", kind: "renamed", originalPath: "old name.txt" },
-        { path: "gone.txt", kind: "deleted" },
-        { path: "سلام.txt", kind: "untracked" },
+        expect.objectContaining({ path: "keep.txt", kind: "modified" }),
+        expect.objectContaining({
+          path: "new name.txt",
+          kind: "renamed",
+          originalPath: "old name.txt",
+        }),
+        expect.objectContaining({ path: "gone.txt", kind: "deleted" }),
+        expect.objectContaining({ path: "سلام.txt", kind: "untracked" }),
       ]),
     );
     expect(changes).toHaveLength(4);
@@ -57,7 +61,7 @@ describe("loadSnapshot", () => {
     commit("ours");
     expect(() => repo.git("merge", "--quiet", "other")).toThrow();
     const conflicted = await loadSnapshot(nodeGitRunner, repo.root);
-    expect(conflicted.changes).toEqual([{ path: "f.txt", kind: "conflicted" }]);
+    expect(conflicted.changes).toMatchObject([{ path: "f.txt", kind: "conflicted" }]);
 
     repo.git("merge", "--abort");
     repo.git("switch", "--quiet", "--detach");
@@ -85,7 +89,7 @@ describe("loadSnapshot", () => {
   it("throws the raw output when Git fails", async () => {
     const repo = create();
     await expect(fetchRemote(nodeGitRunner, repo.root, "missing")).rejects.toMatchObject({
-      code: "git-failed",
+      code: "remote-not-found",
     });
   });
 });

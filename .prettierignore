@@ -6,3 +6,4 @@ dist-tauri
 node_modules
 package-lock.json
 *.md
+src-tauri/core/git-commands.json

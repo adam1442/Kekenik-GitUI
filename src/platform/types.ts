@@ -26,6 +26,31 @@ export interface GitRunner {
   ): Promise<GitResult>;
 }
 
+export interface FileContent {
+  /** `null` for binary or oversized files. */
+  text: string | null;
+  binary: boolean;
+  size: number;
+}
+
+/** Narrow access to an opened repository, for what git cannot report. */
+export interface RepoFiles {
+  /** Reads a work tree file. `path` is relative to the repository root. */
+  read(repository: string, path: string): Promise<FileContent>;
+  /** Replaces a work tree file; never inside `.git` or through a link. */
+  write(repository: string, path: string, text: string): Promise<void>;
+  /** Whether a fixed state file such as `MERGE_HEAD` exists in the git folder. */
+  stateExists(repository: string, name: StateFile): Promise<boolean>;
+}
+
+export type StateFile =
+  | "MERGE_HEAD"
+  | "CHERRY_PICK_HEAD"
+  | "REVERT_HEAD"
+  | "rebase-merge"
+  | "rebase-apply"
+  | "sequencer";
+
 /** The settings document. The only place app state may be saved. */
 export interface Storage {
   /** `recovered` means a damaged file was set aside. */
@@ -81,6 +106,10 @@ export interface System {
   pickRepository(): Promise<string | null>;
   recentRepositories(): Promise<string[]>;
   openRepository(path: string): Promise<string>;
+  /** Native picker for the folder to create or download a project into. */
+  pickFolder(): Promise<string | null>;
+  /** Opens a project just created in (or directly below) a picked folder. */
+  adoptRepository(folder: string, name: string | null): Promise<string>;
   security(repository: string): Promise<Security>;
   /** Granting trust is confirmed by a native dialog. */
   setTrust(repository: string, trusted: boolean): Promise<Security>;
@@ -107,6 +136,7 @@ export interface System {
 
 export interface Platform {
   git: GitRunner;
+  files: RepoFiles;
   storage: Storage;
   system: System;
 }
