@@ -1,6 +1,9 @@
 @import "tailwindcss";
 @import "./tokens.css";
 
+/* Windows of 1366×768 laptops and smaller need a tighter layout. */
+@custom-variant short (@media (max-height: 820px));
+
 @theme inline {
   --color-primary: var(--primary);
   --color-on-primary: var(--on-primary);

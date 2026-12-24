@@ -103,6 +103,26 @@ jobs:
           $later = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
           [System.Drawing.Graphics]::FromImage($later).CopyFromScreen(0, 0, 0, 0, $later.Size)
           $later.Save("$env:RUNNER_TEMP/refresh.png")
+          # Drive the command palette: the discard dialog, then the light theme.
+          function Save-Screen($name) {
+            $picture = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
+            [System.Drawing.Graphics]::FromImage($picture).CopyFromScreen(0, 0, 0, 0, $picture.Size)
+            $picture.Save("$env:RUNNER_TEMP/$name.png")
+          }
+          function Send($keys) {
+            [System.Windows.Forms.SendKeys]::SendWait($keys)
+            Start-Sleep -Seconds 1
+          }
+          $null = (New-Object -ComObject WScript.Shell).AppActivate($app.Id)
+          Send '^k'
+          Send 'Discard all'
+          Send '{ENTER}'
+          Save-Screen 'discard'
+          Send '{ESC}'
+          Send '^k'
+          Send 'Use Islands Light'
+          Send '{ENTER}'
+          Save-Screen 'light'
           if ($app.HasExited) { throw "Kekenik exited with code $($app.ExitCode)" }
           if (-not (Test-Path "$dir/kekenik-data/webview")) { throw 'WebView data is not beside the program' }
           foreach ($root in $env:APPDATA, $env:LOCALAPPDATA) {
@@ -117,11 +137,7 @@ jobs:
           Get-Content "$dir/kekenik-data/logs/kekenik.log"
           # Second start with no project: pictures of the first-run screens.
           Remove-Item "$dir/kekenik-data/repositories*" -Force
-          function Save-Screen($name) {
-            $picture = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
-            [System.Drawing.Graphics]::FromImage($picture).CopyFromScreen(0, 0, 0, 0, $picture.Size)
-            $picture.Save("$env:RUNNER_TEMP/$name.png")
-          }
+          Set-Content "$dir/kekenik-data/settings.json" '{"theme":"dark"}' -NoNewline
           $app = Start-Process "$dir/kekenik.exe" -PassThru
           Start-Sleep -Seconds 15
           Save-Screen 'welcome'
@@ -147,6 +163,8 @@ jobs:
           path: |
             ${{ runner.temp }}/smoke.png
             ${{ runner.temp }}/refresh.png
+            ${{ runner.temp }}/discard.png
+            ${{ runner.temp }}/light.png
             ${{ runner.temp }}/welcome.png
             ${{ runner.temp }}/clone.png
           if-no-files-found: ignore

@@ -105,100 +105,105 @@ export function CommitBox({ repository }: { repository: RepositorySnapshot }) {
     <form
       onSubmit={(e) => void submit(e)}
       onKeyDown={onKeyDown}
-      className="island flex max-h-[65%] shrink-0 flex-col gap-2 overflow-y-auto p-4"
+      className="island flex max-h-[65%] min-h-52 flex-initial flex-col gap-2 p-4 short:p-2"
     >
       <div>
         <h2 className="text-title-md">{t.commit.title}</h2>
-        <p className="text-body-sm text-on-surface-variant">{t.commit.subtitle}</p>
+        <p className="text-body-sm text-on-surface-variant short:hidden">
+          {t.commit.subtitle}
+        </p>
       </div>
-      <label className="flex flex-col gap-1 text-label-md">
-        <span className="flex justify-between gap-2">
-          {t.commit.summary}
-          <span
-            className={cn(
-              "tabular-nums",
-              length > SUMMARY_MAX
-                ? "text-error"
-                : length > SUMMARY_GOOD
-                  ? "text-git-modified"
-                  : "text-on-surface-variant",
-            )}
-          >
-            {t.commit.length(length)}
-          </span>
-        </span>
-        <input
-          ref={summary}
-          className={FIELD}
-          dir="auto"
-          required
-          value={draft.summary}
-          placeholder={t.commit.summaryPlaceholder}
-          onChange={(e) => set({ summary: e.target.value })}
-        />
-        {length > SUMMARY_GOOD && (
-          <span className="text-body-sm text-on-surface-variant">
-            {length > SUMMARY_MAX ? t.commit.tooLong : t.commit.long}
-          </span>
-        )}
-      </label>
-      <label className="flex flex-col gap-1 text-label-md">
-        {t.commit.description}
-        <textarea
-          className={cn(FIELD, "min-h-16 resize-y")}
-          dir="auto"
-          rows={3}
-          value={draft.description}
-          onChange={(e) => set({ description: e.target.value })}
-        />
-      </label>
-      {showCoauthors || draft.coauthors ? (
+      {/* Only the fields scroll, so the Commit button is always in view. */}
+      <div className="-mx-1 flex min-h-0 flex-col gap-2 overflow-y-auto px-1">
         <label className="flex flex-col gap-1 text-label-md">
-          {t.commit.coauthors}
-          <textarea
-            className={FIELD}
-            rows={2}
-            value={draft.coauthors}
-            onChange={(e) => set({ coauthors: e.target.value })}
-          />
-          {badCoauthors && <span className="text-error">{t.commit.badCoauthor}</span>}
-        </label>
-      ) : (
-        <Button
-          variant="ghost"
-          className="self-start"
-          onClick={() => setShowCoauthors(true)}
-        >
-          <UserPlus className="size-3.5" aria-hidden />
-          {t.commit.coauthor}
-        </Button>
-      )}
-      {head !== null && (
-        <label
-          className="flex items-start gap-2 text-label-md"
-          title={t.commit.amendHint}
-        >
-          <input
-            type="checkbox"
-            className="mt-0.5 accent-primary-container"
-            checked={amend !== null}
-            onChange={(e) => void toggleAmend(e.target.checked)}
-          />
-          <span className="flex flex-col">
-            {t.commit.amend}
-            {amend && (
-              <span
-                className={cn(
-                  "text-body-sm",
-                  amend.published ? "text-error" : "text-on-surface-variant",
-                )}
-              >
-                {amend.published ? t.commit.amendPublished : t.commit.amendHint}
-              </span>
-            )}
+          <span className="flex justify-between gap-2">
+            {t.commit.summary}
+            <span
+              className={cn(
+                "tabular-nums",
+                length > SUMMARY_MAX
+                  ? "text-error"
+                  : length > SUMMARY_GOOD
+                    ? "text-git-modified"
+                    : "text-on-surface-variant",
+              )}
+            >
+              {t.commit.length(length)}
+            </span>
           </span>
+          <input
+            ref={summary}
+            className={FIELD}
+            dir="auto"
+            required
+            value={draft.summary}
+            placeholder={t.commit.summaryPlaceholder}
+            onChange={(e) => set({ summary: e.target.value })}
+          />
+          {length > SUMMARY_GOOD && (
+            <span className="text-body-sm text-on-surface-variant">
+              {length > SUMMARY_MAX ? t.commit.tooLong : t.commit.long}
+            </span>
+          )}
         </label>
-      )}
+        <label className="flex flex-col gap-1 text-label-md">
+          {t.commit.description}
+          <textarea
+            className={cn(FIELD, "min-h-16 resize-y short:min-h-12")}
+            dir="auto"
+            rows={2}
+            value={draft.description}
+            onChange={(e) => set({ description: e.target.value })}
+          />
+        </label>
+        {showCoauthors || draft.coauthors ? (
+          <label className="flex flex-col gap-1 text-label-md">
+            {t.commit.coauthors}
+            <textarea
+              className={FIELD}
+              rows={2}
+              value={draft.coauthors}
+              onChange={(e) => set({ coauthors: e.target.value })}
+            />
+            {badCoauthors && <span className="text-error">{t.commit.badCoauthor}</span>}
+          </label>
+        ) : (
+          <Button
+            variant="ghost"
+            className="self-start"
+            onClick={() => setShowCoauthors(true)}
+          >
+            <UserPlus className="size-3.5" aria-hidden />
+            {t.commit.coauthor}
+          </Button>
+        )}
+        {head !== null && (
+          <label
+            className="flex items-start gap-2 text-label-md"
+            title={t.commit.amendHint}
+          >
+            <input
+              type="checkbox"
+              className="mt-0.5 accent-primary-container"
+              checked={amend !== null}
+              onChange={(e) => void toggleAmend(e.target.checked)}
+            />
+            <span className="flex flex-col">
+              {t.commit.amend}
+              {amend && (
+                <span
+                  className={cn(
+                    "text-body-sm",
+                    amend.published ? "text-error" : "text-on-surface-variant",
+                  )}
+                >
+                  {amend.published ? t.commit.amendPublished : t.commit.amendHint}
+                </span>
+              )}
+            </span>
+          </label>
+        )}
+      </div>
       <Button
         type="submit"
         variant="primary"
@@ -211,7 +216,12 @@ export function CommitBox({ repository }: { repository: RepositorySnapshot }) {
           {amend ? t.commit.amendSubmit : t.commit.submit(staged, branch ?? "HEAD")}
         </span>
       </Button>
-      <p className="text-center text-body-sm text-on-surface-variant">
+      <p
+        className={cn(
+          "text-center text-body-sm text-on-surface-variant",
+          (staged > 0 || amend) && "short:hidden",
+        )}
+      >
         {!amend && staged === 0 ? t.commit.nothing : t.commit.footer}
       </p>
     </form>

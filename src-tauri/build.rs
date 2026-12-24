@@ -27,6 +27,9 @@ const COMMANDS: &[&str] = &[
     "repo_forget",
     "github_api",
     "drop_listen",
+    "file_read_base64",
+    "file_show",
+    "repo_watch",
 ];
 
 fn main() {

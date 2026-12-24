@@ -37,6 +37,9 @@
     "allow-folder-create",
     "allow-repo-forget",
     "allow-github-api",
-    "allow-drop-listen"
+    "allow-drop-listen",
+    "allow-file-read-base64",
+    "allow-file-show",
+    "allow-repo-watch"
   ]
 }

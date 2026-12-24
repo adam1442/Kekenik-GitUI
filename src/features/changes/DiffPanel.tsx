@@ -158,13 +158,13 @@ export function DiffPanel({ change }: { change: FileChange }) {
 
   return (
     <section className="island flex min-h-0 min-w-0 flex-col overflow-hidden">
-      <header className="flex flex-wrap items-center gap-3 border-b border-outline-variant p-4">
+      <header className="flex flex-wrap items-center gap-3 border-b border-outline-variant p-4 short:p-2">
         <StatusBadge kind={change.kind} />
-        <div className="min-w-0 flex-1">
+        <div className="min-w-48 flex-1">
           <h2 className="truncate font-mono text-mono-md select-text" title={path}>
             {path}
           </h2>
-          <p className="text-body-sm text-on-surface-variant">
+          <p className="line-clamp-2 text-body-sm text-on-surface-variant short:line-clamp-1">
             {t.diff.legend}. {actions ? t.diff.lineHint : ""}
           </p>
         </div>

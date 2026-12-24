@@ -32,9 +32,9 @@ export function Changes() {
 
   return (
     <div className="grid h-full min-h-0 grid-cols-[minmax(17rem,24rem)_minmax(0,1fr)] gap-2">
-      <div className="flex min-h-0 flex-col gap-2">
-        <section className="island flex min-h-32 flex-1 flex-col overflow-hidden">
-          <header className="flex flex-col gap-2 border-b border-outline-variant p-4">
+      <div className="flex min-h-0 flex-col gap-2 overflow-y-auto">
+        <section className="island flex min-h-52 flex-1 flex-col overflow-hidden">
+          <header className="flex flex-col gap-2 border-b border-outline-variant p-4 short:p-2">
             <div className="flex items-center gap-3">
               <Checkbox
                 checked={changes.length > 0 && all}
@@ -45,7 +45,12 @@ export function Changes() {
               />
               <div className="min-w-0 flex-1">
                 <h1 className="text-title-md">{t.changes.title(changes.length)}</h1>
-                <p className="text-body-sm text-on-surface-variant">{t.work.stageHint}</p>
+                <p
+                  className="text-body-sm text-on-surface-variant short:truncate"
+                  title={t.work.stageHint}
+                >
+                  {t.work.stageHint}
+                </p>
               </div>
               <span className="shrink-0 rounded-full bg-secondary-container px-2 text-label-sm leading-5 text-on-secondary-container">
                 {t.work.staged(staged)}
