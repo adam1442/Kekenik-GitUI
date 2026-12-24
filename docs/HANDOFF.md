@@ -1,7 +1,46 @@
 # Handoff
 
-## State: stage 7 (branches, conflicts, stashes, tags) built, seen on CI pictures, not yet tried by a person
-Next: **stage 8, advanced tools** (rebase, reflog/recovery list). See ROADMAP.
+## State: stage 8 (palette, settings, advanced tools) built, partly seen on CI pictures, not yet tried by a person
+Next: **stage 9, release and updater**. See ROADMAP.
+
+## Done in stage 8
+- Action registry `src/app/actions.ts`; palette with groups, fuzzy search,
+  recently used, key caps and "Destructive" tags; shortcuts (Ctrl+1..5, Ctrl+,,
+  Ctrl+P, Ctrl+Shift+P, Ctrl+B, Ctrl+S, Ctrl+`, F1) and the overlay.
+- Settings: theme, account, identity, preferred editor, pull behaviour, beginner
+  guides, trust, data folder (open only), About with release notes.
+- Advanced screen `src/features/tools/`: tidy commits (interactive rebase),
+  reset, cherry-pick several, Time machine (safety copies and reflog), file
+  history and blame, compare, remotes, `.gitignore`, submodules (read-only),
+  LFS detection, pull request with checks. Terminal button.
+- Engine `src/git/advanced.ts`; GitHub pulls/checks in `src/github/api.ts`;
+  Rust commands `open_terminal`, `editor_get/pick/clear`, `open_web`.
+- Tests: `git/tests/advanced.test.ts`, `app/tools.test.tsx`.
+
+### Seen on Windows (CI `palette`, `settings`, `advanced`, `tidy`, `time-machine`, `inspect` PNGs)
+Dark theme, 1280x720: palette, top of Settings, tool cards, the empty start of
+Tidy and Inspect a file, Time machine with reflog rows.
+
+### Not seen or not verified
+- Every tool with data chosen (rebase rows and pointer dragging, reset preview,
+  blame, compare, remotes, ignore, submodules, LFS, pull request), shortcuts
+  overlay, the lower half of Settings, light theme of the new screens.
+- "Open a terminal", "Choose program…", opening the chosen editor and "Open in
+  browser" have never run.
+- Pull requests and checks against real GitHub (tests use a fake transport).
+- SSH remotes against a real server and agent. macOS window.
+
+### Known limits
+- Tidy: straight ranges of at most 100 commits, clean work tree; a conflicting
+  order is refused as a whole. A background refresh during a failing run may
+  reset the plan in the list.
+- Pull requests are opened in the `origin` repository (no fork-to-upstream).
+- Time machine shows commit dates, not the time of each reflog move.
+- Safety copies are never pruned.
+- Submodules and LFS only explain; commands are run in the terminal.
+- Settings is one column; the design puts Theme and Account side by side.
+- A custom editor gets only the file path as its argument.
+- Release notes are a list in `en.ts` (`settings.notes`); update per release.
 
 ## Done in stage 7
 - Branches screen `src/features/branches/`: local/server list with ahead/behind,
@@ -28,14 +67,13 @@ saved work with diff, resolver for a one-file merge conflict.
 - Tag upload and server deletion against real GitHub.
 
 ### Known limits
-- Toast "Undo" is the only way to reach recovery points (no list yet).
 - Resolved files of an operation are forgotten by the progress bar after a
   restart. A resolved file cannot be reopened (cancel and merge again).
 - Unsaved choices in the resolver are lost when the app closes.
 - Submodule conflicts can only be marked as resolved. Large files offer a whole
   side or an external editor.
 - On Git older than 2.38 the merge dialog cannot predict conflicts.
-- Rebase cannot be started from the UI (only pull with rebase).
+- Rebasing onto another branch is only possible through pull with rebase.
 - Upstream of a branch cannot be changed from the UI.
 
 ## Done in stage 6
@@ -68,7 +106,6 @@ dimming.
 - Scroll position is lost when leaving History.
 - Search shows a list; "Show in graph" loads older pages until it finds the commit.
 - A stopped revert or cherry-pick can be aborted, not continued (stage 7).
-- Reset can only be undone from its toast; recovery points have no list.
 - The graph table is left-to-right even for right-to-left languages.
 - Initials appear in the node (design) and in the author column (task).
 
@@ -89,8 +126,7 @@ dimming.
 - Tests: `src/app/changes.test.tsx` (real git), `changes-logic.test.ts`.
 
 ## Not done
-- Recovery points have no list and are never pruned.
-- Choosing a preferred editor. Interactive rebase. Apache/GPL licence texts.
+- Apache/GPL licence texts.
 
 ## Seen on Windows in stage 5 (CI artifact `windows-screenshot`, 1280×720 window)
 Changes screen in dark and light, unified diff with colouring and word marks,
@@ -105,6 +141,7 @@ changing the UI or adding a command.**
   image preview, history dialog, narrow window, keyboard use, Persian and other
   right-to-left file content.
 - "Open in editor" and "Show in file manager" have never run.
+
 - Real GitHub: sign-in, clone, push and pull with a fine-grained token.
 - macOS and Linux windows have not been looked at.
 

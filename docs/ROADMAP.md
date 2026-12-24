@@ -37,8 +37,13 @@
 ## 7. Branches, conflicts, stashes
 - [x] Create, switch, merge, delete; conflict resolver; stashes; tags
 - [ ] Branches, conflicts and stashes checked by hand on Windows 10
-## 8. Advanced tools
-- [ ] Reset, revert, cherry-pick, rebase, tags, reflog recovery
+## 8. Palette, settings and advanced tools
+- [x] Action registry, command palette, shortcuts overlay
+- [x] Settings: editor, pull behaviour, guides, release notes
+- [x] Reset, cherry-pick, interactive rebase, Time machine, blame, file history
+- [x] Compare, remotes, ignore rules, submodules and LFS guidance, terminal
+- [x] GitHub pull requests with checks
+- [ ] Stage 8 checked by hand on Windows 10 with a real GitHub account
 ## 9. Release and updater
 - [ ] Add MinGit as `git/` to the Windows package
 - [ ] Portable packages, signing, in-app updater
