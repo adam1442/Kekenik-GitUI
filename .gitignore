@@ -6,3 +6,5 @@ src-tauri/gen/
 kekenik-data/
 *.log
 .env*
+release-assets
+release-staging

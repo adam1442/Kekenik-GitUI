@@ -1,0 +1,254 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version, for example 1.2.3 or 1.2.3-beta.1"
+        required: true
+        type: string
+      notes:
+        description: "Release notes; separate lines with |"
+        required: true
+        type: string
+      prerelease:
+        description: "Pre-release (not offered by the in-app updater)"
+        type: boolean
+        default: false
+      dry_run:
+        description: "Build and check everything with a throwaway key; publish nothing"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+# Inputs reach scripts only as environment variables, never as script text.
+env:
+  RELEASE_VERSION: ${{ inputs.version }}
+  RELEASE_NOTES: ${{ inputs.notes }}
+
+jobs:
+  prepare:
+    name: Check version and signing key
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20.20.2
+          cache: npm
+      - name: Validate the version
+        run: node scripts/release/set-version.mjs --check
+      - name: Reject an existing tag
+        run: |
+          status=0
+          git ls-remote --exit-code --tags origin "refs/tags/v$RELEASE_VERSION" || status=$?
+          if [ "$status" = 0 ]; then
+            echo "::error::Tag v$RELEASE_VERSION already exists. Choose a new version."
+            exit 1
+          fi
+          # 2 means "not found"; anything else means the check itself failed.
+          [ "$status" = 2 ]
+      - name: Require the signing secrets
+        if: ${{ !inputs.dry_run }}
+        env:
+          KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          missing=0
+          [ -n "$KEY" ] || { echo "::error::Secret TAURI_SIGNING_PRIVATE_KEY is missing (Settings > Secrets and variables > Actions). See docs/RELEASING.md."; missing=1; }
+          [ -n "$PASSWORD" ] || { echo "::error::Secret TAURI_SIGNING_PRIVATE_KEY_PASSWORD is missing. See docs/RELEASING.md."; missing=1; }
+          exit $missing
+      # Fail in minutes, not after three builds, if the key is the wrong one.
+      - run: npm ci
+        if: ${{ !inputs.dry_run }}
+      - name: The signing key must match src-tauri/updater.pub
+        if: ${{ !inputs.dry_run }}
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          probe="$RUNNER_TEMP/probe"
+          mkdir "$probe"
+          for name in windows-x64-portable.zip linux-x64.AppImage macos-universal.zip; do
+            echo probe > "$probe/Kekenik-$RELEASE_VERSION-$name"
+          done
+          node scripts/release/manifest.mjs "$probe"
+          rustup toolchain install
+          cd src-tauri
+          cargo run --locked -p kekenik-core --example verify_release -- "$probe"
+
+  build:
+    name: Build (${{ matrix.os }})
+    needs: prepare
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-22.04, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Tauri system packages
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file \
+            libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev libfuse2 xvfb
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20.20.2
+          cache: npm
+      - name: Install the pinned Rust toolchain
+        run: rustup toolchain install
+      - name: Add both macOS targets
+        if: runner.os == 'macOS'
+        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - name: Write the version into the project
+        run: node scripts/release/set-version.mjs
+      - run: npm test
+      - run: npm run build
+      - run: npm run build:tauri-web
+      - run: cargo fmt --all --check
+        working-directory: src-tauri
+      - run: cargo clippy --locked --workspace --all-targets -- -D warnings
+        working-directory: src-tauri
+      - run: cargo test --locked --workspace
+        working-directory: src-tauri
+
+      - name: Build the executable
+        if: runner.os == 'Windows'
+        run: npx tauri build --no-bundle -- --locked
+      - name: Build the AppImage
+        if: runner.os == 'Linux'
+        run: npx tauri build --bundles appimage --config '{"bundle":{"active":true}}' -- --locked
+      - name: Build the universal app (ad-hoc signed)
+        if: runner.os == 'macOS'
+        run: npx tauri build --target universal-apple-darwin --bundles app --config '{"bundle":{"active":true,"macOS":{"signingIdentity":"-"}}}' -- --locked
+      - name: Package
+        run: node scripts/release/package.mjs
+
+      - name: Smoke test the Windows package
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP 'smoke'
+          Expand-Archive (Get-Item release-assets/*.zip) $dir
+          $app = Start-Process "$dir/Kekenik/Kekenik.exe" -PassThru
+          Start-Sleep -Seconds 25
+          if ($app.HasExited) { throw "Kekenik exited with code $($app.ExitCode)" }
+          Stop-Process -Id $app.Id
+          $log = Get-Content "$dir/Kekenik/kekenik-data/logs/kekenik.log" -Raw
+          Write-Output $log
+          $version = (Get-Content scripts/release/mingit.json | ConvertFrom-Json).version
+          if ($log -notmatch [regex]::Escape($version.Substring(0, 6))) { throw 'The bundled git was not used' }
+          & "$dir/Kekenik/git/cmd/git.exe" --version
+      - name: Smoke test the AppImage
+        if: runner.os == 'Linux'
+        run: |
+          dir="$RUNNER_TEMP/smoke"
+          mkdir "$dir"
+          cp release-assets/*.AppImage "$dir/Kekenik.AppImage"
+          chmod +x "$dir/Kekenik.AppImage"
+          status=0
+          xvfb-run -a timeout 30 "$dir/Kekenik.AppImage" || status=$?
+          # 124: still running when the time was up.
+          [ "$status" = 124 ] || { echo "::error::The AppImage exited with $status"; exit 1; }
+          cat "$dir/kekenik-data/logs/kekenik.log"
+      - name: Smoke test the macOS app
+        if: runner.os == 'macOS'
+        run: |
+          dir="$RUNNER_TEMP/smoke"
+          ditto -x -k release-assets/*.zip "$dir"
+          "$dir/Kekenik.app/Contents/MacOS/kekenik" &
+          sleep 25
+          kill -0 $! || { echo "::error::Kekenik.app exited"; exit 1; }
+          kill $!
+          cat "$dir/kekenik-data/logs/kekenik.log"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-${{ matrix.os }}
+          path: release-assets/*
+          if-no-files-found: error
+
+  # Runs only when every platform succeeded.
+  publish:
+    name: Sign and publish
+    needs: [prepare, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20.20.2
+          cache: npm
+      - run: rustup toolchain install
+      - run: npm ci
+      - run: node scripts/release/set-version.mjs
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+      - name: Sign, write the manifest and verify it
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ !inputs.dry_run && secrets.TAURI_SIGNING_PRIVATE_KEY || '' }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ !inputs.dry_run && secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD || '' }}
+        run: |
+          key=()
+          if [ "$DRY_RUN" = true ]; then
+            npx tauri signer generate --ci -p dry-run -w "$RUNNER_TEMP/dry.key" > /dev/null
+            export TAURI_SIGNING_PRIVATE_KEY="$(cat "$RUNNER_TEMP/dry.key")"
+            export TAURI_SIGNING_PRIVATE_KEY_PASSWORD=dry-run
+            key=("$RUNNER_TEMP/dry.key.pub")
+          fi
+          node scripts/release/manifest.mjs release-assets
+          (cd src-tauri && cargo run --locked -p kekenik-core --example verify_release -- ../release-assets "${key[@]}")
+          (cd release-assets && sha256sum -c SHA256SUMS && ls -l)
+      - name: Tag the released sources
+        id: tag
+        if: ${{ !inputs.dry_run }}
+        run: |
+          # The tag carries the version files; no branch is changed.
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --quiet --all --allow-empty -m "chore(release): v$RELEASE_VERSION"
+          git tag "v$RELEASE_VERSION"
+          git push origin "refs/tags/v$RELEASE_VERSION"
+      - name: Publish the GitHub release
+        if: ${{ !inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          {
+            printf '%s\n' "$RELEASE_NOTES" | tr '|' '\n' | sed -E 's/^[[:space:]]*[-*]?[[:space:]]*/- /'
+            printf '\nThe builds are not signed by Microsoft or Apple. How to open them: docs/RELEASING.md.\n'
+          } > "$RUNNER_TEMP/notes.md"
+          flags=()
+          # A version such as 1.0.0-beta.1 is never offered as a normal update.
+          if [ "$PRERELEASE" = true ] || [[ "$RELEASE_VERSION" == *-* ]]; then
+            flags=(--prerelease)
+          fi
+          gh release create "v$RELEASE_VERSION" release-assets/* --verify-tag \
+            --title "Kekenik $RELEASE_VERSION" --notes-file "$RUNNER_TEMP/notes.md" "${flags[@]}"
+      - name: Remove the tag of a failed release
+        if: ${{ failure() && steps.tag.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete "v$RELEASE_VERSION" --yes || true
+          git push origin --delete "refs/tags/v$RELEASE_VERSION"

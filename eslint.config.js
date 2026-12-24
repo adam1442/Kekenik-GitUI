@@ -18,5 +18,9 @@ export default tseslint.config(
       "no-restricted-globals": ["error", "localStorage", "sessionStorage", "indexedDB"],
     },
   },
+  {
+    files: ["scripts/**/*.mjs"],
+    languageOptions: { globals: globals.node },
+  },
   prettier,
 );

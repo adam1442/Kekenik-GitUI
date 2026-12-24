@@ -10,7 +10,7 @@ export default defineConfig({
   resolve: { alias: { "@": path.resolve(root, "src") } },
   test: {
     environment: "node",
-    include: ["src/**/*.test.{ts,tsx}"],
+    include: ["src/**/*.test.{ts,tsx}", "scripts/**/*.test.mjs"],
     // Git processes are slow to start on Windows runners.
     testTimeout: 60_000,
     hookTimeout: 60_000,
