@@ -388,7 +388,8 @@ export const en = {
       "Adds the checked files to your previous commit and lets you edit its message.",
     amendPublished:
       "That commit is already on the server. Replacing it needs a force push and can disturb others.",
-    submit: (n: number, branch: string) => `Commit ${plural(n, "file")} to ${branch}`,
+    submit: (n: number, branch: string) =>
+      n ? `Commit ${plural(n, "file")} to ${branch}` : `Commit to ${branch}`,
     amendSubmit: "Replace last commit",
     footer: "Commit: save a permanent snapshot on this computer (Ctrl+Enter)",
     nothing: "Check at least one file to include.",
