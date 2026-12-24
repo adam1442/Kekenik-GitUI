@@ -124,14 +124,14 @@ jobs:
             $mouse::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero)
           }
           $null = (New-Object -ComObject WScript.Shell).AppActivate($app.Id)
-          # The web view takes keys only after a click; this spot is empty.
-          Click 1225 750
-          Send '^k'
-          Send 'Discard all'
-          Send '{ENTER}'
+          # Fixed places at 1920x1080. Synthetic keys carry no physical key code,
+          # so Ctrl+K cannot be used: click instead.
+          Click 1512 405   # "Discard changes…"
+          Start-Sleep -Seconds 2
           Save-Screen 'discard'
           Send '{ESC}'
-          Send '^k'
+          Click 1365 189   # "Quick actions"
+          Start-Sleep -Seconds 1
           Send 'Use Islands Light'
           Send '{ENTER}'
           Save-Screen 'light'
