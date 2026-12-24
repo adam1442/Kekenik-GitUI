@@ -1,7 +1,7 @@
 import type { RepositorySnapshot } from "@/git/types";
 import { t } from "@/i18n/en";
 
-export type NextStepAction = "open" | "changes" | "fetch";
+export type NextStepAction = "open" | "changes" | "fetch" | "publish";
 
 export interface NextStep {
   id: string;
@@ -53,5 +53,11 @@ export function nextStep(input: {
     const { title, body, action } = copy.clean;
     return { id: "clean", title, body, action: { kind: "fetch", label: action } };
   }
-  return { id: "idle", ...copy.idle };
+  const { title, body, action } = copy.idle;
+  return {
+    id: "idle",
+    title,
+    body,
+    action: canOpen ? { kind: "publish", label: action } : undefined,
+  };
 }

@@ -4,7 +4,6 @@ const COMMANDS: &[&str] = &[
     "git_detect",
     "settings_load",
     "settings_save",
-    "repo_pick",
     "repo_recent",
     "repo_open",
     "repo_security",

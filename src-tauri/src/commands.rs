@@ -248,21 +248,6 @@ fn register(state: &AppState, folder: PathBuf) -> Result<String, CommandError> {
 }
 
 #[tauri::command]
-pub async fn repo_pick(app: AppHandle) -> Result<Option<String>, CommandError> {
-    let dialog = app.clone();
-    blocking(app, move |state| {
-        let Some(folder) = dialog.dialog().file().blocking_pick_folder() else {
-            return Ok(None);
-        };
-        let folder = folder
-            .into_path()
-            .map_err(|error| CommandError::new("io", error))?;
-        register(state, folder).map(Some)
-    })
-    .await
-}
-
-#[tauri::command]
 pub async fn repo_recent(app: AppHandle) -> Result<Vec<String>, CommandError> {
     blocking(app, |state| {
         Ok(store::repositories(&state.data_dir)?

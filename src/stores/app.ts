@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { initRepository } from "@/git/setup";
 import { defaultRemote, fetchRemote, loadSnapshot } from "@/git/workflows";
 import type { RepositorySnapshot } from "@/git/types";
 import type { AppInfo, Platform, PlatformError, Security } from "@/platform/types";
@@ -14,7 +15,24 @@ export function toPlatformError(error: unknown): PlatformError {
   return { code: "io", detail: String(error) };
 }
 
+export type Dialog =
+  | { kind: "init"; folder: string }
+  | { kind: "create" }
+  | { kind: "publish" }
+  | { kind: "switcher" }
+  | { kind: "trust" };
+
 interface AppState {
+  /** `clone` is the full-width sign-in and download screen. */
+  screen: "main" | "clone";
+  dialog: Dialog | null;
+  showScreen(screen: "main" | "clone"): void;
+  showDialog(dialog: Dialog | null): void;
+  /** Opens a folder the user picked or dropped, offering to set up Git. */
+  openFolder(folder: string): Promise<void>;
+  /** Makes a picked folder a Git project and opens it. */
+  initialize(folder: string): Promise<void>;
+  forgetRepository(path: string): Promise<void>;
   platform: Platform | null;
   view: View;
   info: AppInfo | null;
@@ -63,6 +81,29 @@ export const useApp = create<AppState>()((set, get) => {
     });
   }
 
+  /** Shows a project and asks about trust the first time it is seen. */
+  async function reveal(platform: Platform, path: string, unknown: boolean) {
+    await show(platform, path);
+    set({ screen: "main", view: "changes" });
+    const { security } = get();
+    if (unknown && security && !security.trusted && security.blocked.length > 0) {
+      set({ dialog: { kind: "trust" } });
+    }
+  }
+
+  async function adopt(platform: Platform, folder: string) {
+    const before = get().recent;
+    let path: string;
+    try {
+      path = await platform.system.adoptRepository(folder, null);
+    } catch (error) {
+      if (toPlatformError(error).code !== "not-a-repository") throw error;
+      set({ dialog: { kind: "init", folder } });
+      return;
+    }
+    await reveal(platform, path, !before.includes(path));
+  }
+
   async function exclusively(task: () => Promise<unknown>) {
     if (get().busy) return;
     set({ busy: true });
@@ -75,6 +116,27 @@ export const useApp = create<AppState>()((set, get) => {
   return {
     platform: null,
     view: "changes",
+    screen: "main",
+    dialog: null,
+    showScreen: (screen) => set({ screen, error: null }),
+    showDialog: (dialog) => set({ dialog }),
+    openFolder: (folder) =>
+      exclusively(() => guard((platform) => adopt(platform, folder))),
+    initialize: (folder) =>
+      exclusively(() =>
+        guard(async (platform) => {
+          await initRepository(platform.git, folder);
+          const path = await platform.system.adoptRepository(folder, null);
+          await reveal(platform, path, false);
+        }),
+      ),
+    async forgetRepository(path) {
+      await guard(async (platform) => {
+        await platform.system.forgetRepository(path);
+        set({ recent: await platform.system.recentRepositories() });
+        if (get().repository?.path === path) set({ repository: null, security: null });
+      });
+    },
     info: null,
     recent: [],
     repository: null,
@@ -126,14 +188,14 @@ export const useApp = create<AppState>()((set, get) => {
     pickRepository: () =>
       exclusively(() =>
         guard(async (platform) => {
-          const path = await platform.system.pickRepository();
-          if (path) await show(platform, path);
+          const folder = await platform.system.pickFolder();
+          if (folder) await adopt(platform, folder);
         }),
       ),
     openRepository: (path) =>
       exclusively(() =>
         guard(async (platform) => {
-          await show(platform, await platform.system.openRepository(path));
+          await reveal(platform, await platform.system.openRepository(path), false);
         }),
       ),
     // Also runs on window focus, so it neither blocks other actions nor

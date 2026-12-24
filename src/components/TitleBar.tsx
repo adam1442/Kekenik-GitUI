@@ -1,6 +1,8 @@
 import {
+  ArrowLeft,
   ChevronDown,
-  FolderGit2,
+  CircleUser,
+  CloudUpload,
   FolderOpen,
   Minus,
   RefreshCw,
@@ -9,59 +11,60 @@ import {
   X,
 } from "lucide-react";
 import { fetchWithFeedback } from "@/app/actions";
-import { repositoryName, defaultRemote } from "@/git/workflows";
+import { defaultRemote } from "@/git/workflows";
 import { t } from "@/i18n/en";
 import type { System } from "@/platform/types";
 import { useApp } from "@/stores/app";
+import { useGitHub } from "@/stores/github";
 import { cn } from "@/utils/cn";
 import { Logo } from "./Logo";
 import { Button } from "./ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuTrigger,
-} from "./ui/dropdown-menu";
-
 /** Elements carrying this attribute move the window when dragged. */
 const drag = { "data-tauri-drag-region": true };
 
 function RepositorySwitcher({ canOpen }: { canOpen: boolean }) {
   const repository = useApp((s) => s.repository);
-  const recent = useApp((s) => s.recent);
-  const { pickRepository, openRepository } = useApp.getState();
   if (!canOpen) return null;
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button title={t.titleBar.repository} className="min-w-0">
-          <FolderOpen className="size-4 shrink-0 text-primary" aria-hidden />
-          <span className="max-w-40 truncate">
-            {repository?.name ?? t.titleBar.noRepository}
-          </span>
-          <ChevronDown className="size-4 shrink-0 text-on-surface-variant" aria-hidden />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start">
-        <DropdownMenuItem
-          label={t.titleBar.openFolder}
-          hint={t.titleBar.openFolderHint}
-          icon={<FolderOpen className="mt-0.5 size-4" aria-hidden />}
-          onSelect={() => void pickRepository()}
-        />
-        {recent.length > 0 && <DropdownMenuLabel>{t.titleBar.recent}</DropdownMenuLabel>}
-        {recent.map((path) => (
-          <DropdownMenuItem
-            key={path}
-            label={repositoryName(path)}
-            hint={path}
-            icon={<FolderGit2 className="mt-0.5 size-4" aria-hidden />}
-            onSelect={() => void openRepository(path)}
-          />
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <Button
+      title={t.titleBar.repository}
+      className="min-w-0"
+      onClick={() => useApp.getState().showDialog({ kind: "switcher" })}
+    >
+      <FolderOpen className="size-4 shrink-0 text-primary" aria-hidden />
+      <span className="max-w-40 truncate">
+        {repository?.name ?? t.titleBar.noRepository}
+      </span>
+      <ChevronDown className="size-4 shrink-0 text-on-surface-variant" aria-hidden />
+    </Button>
+  );
+}
+
+function GitHubButton() {
+  const user = useGitHub((s) => s.user);
+  const stored = useGitHub((s) => Boolean(s.status?.mode));
+  return (
+    <Button onClick={() => useApp.getState().showScreen("clone")}>
+      <CircleUser className="size-4 text-primary" aria-hidden />
+      <span className="max-w-32 truncate">
+        {user ? `@${user.login}` : stored ? "GitHub" : t.titleBar.signIn}
+      </span>
+    </Button>
+  );
+}
+
+function PublishButton() {
+  const repository = useApp((s) => s.repository);
+  if (!repository || repository.remotes.length > 0) return null;
+  return (
+    <Button
+      title={t.publish.hint}
+      className="border-primary/50"
+      onClick={() => useApp.getState().showDialog({ kind: "publish" })}
+    >
+      <CloudUpload className="size-4 text-primary" aria-hidden />
+      {t.publish.action}
+    </Button>
   );
 }
 
@@ -166,6 +169,7 @@ export function TitleBar({
   system: System;
   onOpenPalette: () => void;
 }) {
+  const onClone = useApp((s) => s.screen === "clone");
   const overlayTrafficLights = system.isDesktop && system.isMac;
   return (
     <header
@@ -176,6 +180,15 @@ export function TitleBar({
         overlayTrafficLights && "ps-20",
       )}
     >
+      {onClone && (
+        <Button
+          title={t.signIn.backHint}
+          onClick={() => useApp.getState().showScreen("main")}
+        >
+          <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden />
+          {t.signIn.back}
+        </Button>
+      )}
       <div
         {...drag}
         className="flex shrink-0 items-center gap-2 border-e border-outline-variant pe-3"
@@ -185,10 +198,22 @@ export function TitleBar({
           <span className="text-title-md">{t.appName}</span>
         </span>
       </div>
-      <RepositorySwitcher canOpen={system.isDesktop} />
-      <BranchSwitcher />
+      {onClone ? (
+        <span className="text-body-sm text-on-surface-variant">{t.signIn.heading}</span>
+      ) : (
+        <>
+          <RepositorySwitcher canOpen={system.isDesktop} />
+          <BranchSwitcher />
+        </>
+      )}
       <div {...drag} className="h-full min-w-4 flex-1" />
-      <SyncButton />
+      {!onClone && (
+        <>
+          <PublishButton />
+          <SyncButton />
+          {system.isDesktop && <GitHubButton />}
+        </>
+      )}
       <Button
         className="bg-surface-lowest text-on-surface-variant"
         aria-keyshortcuts={system.isMac ? "Meta+K" : "Control+K"}

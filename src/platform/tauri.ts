@@ -44,12 +44,21 @@ export function createTauriPlatform(): Platform {
       load: () => invoke("settings_load"),
       save: (contents) => invoke("settings_save", { contents }),
     },
+    github: {
+      request: (method, path, body) => invoke("github_api", { method, path, body }),
+    },
     system: {
       isDesktop: true,
       isMac,
       info: () => invoke("app_info"),
       detectGit: () => invoke("git_detect"),
-      pickRepository: () => invoke("repo_pick"),
+      forgetRepository: (path) => invoke("repo_forget", { path }),
+      createFolder: (folder, name) => invoke("folder_create", { folder, name }),
+      onFolderDrop(handler) {
+        const onDrop = new Channel<string>();
+        onDrop.onmessage = handler;
+        void invoke("drop_listen", { onDrop });
+      },
       recentRepositories: () => invoke("repo_recent"),
       openRepository: (path) => invoke("repo_open", { path }),
       pickFolder: () => invoke("folder_pick"),

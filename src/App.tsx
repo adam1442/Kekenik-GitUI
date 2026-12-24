@@ -9,10 +9,13 @@ import { ProtectionBanner } from "@/components/ProtectionBanner";
 import { Sidebar } from "@/components/Sidebar";
 import { TitleBar } from "@/components/TitleBar";
 import { GitMissing } from "@/features/GitMissing";
+import { CloneScreen } from "@/features/onboarding/CloneScreen";
+import { Dialogs } from "@/features/onboarding/Dialogs";
 import { Workspace } from "@/features/Workspace";
 import { t } from "@/i18n/en";
 import type { Platform } from "@/platform/types";
 import { toPlatformError, useApp } from "@/stores/app";
+import { useGitHub } from "@/stores/github";
 import { SIDEBAR, useSettings } from "@/stores/settings";
 
 /** Called once a resize is finished, not on every pointer move. */
@@ -25,6 +28,7 @@ function saveSidebarWidth() {
 }
 
 export function App({ platform }: { platform: Platform }) {
+  const screen = useApp((s) => s.screen);
   const theme = useSettings((s) => s.theme);
   const info = useApp((s) => s.info);
   const [ready, setReady] = useState(false);
@@ -68,6 +72,14 @@ export function App({ platform }: { platform: Platform }) {
     };
   }, [platform]);
 
+  useEffect(() => {
+    void useGitHub.getState().readStatus(platform);
+    platform.system.onFolderDrop((folder) => {
+      if (folder) void useApp.getState().openFolder(folder);
+      else toast(t.drop.notFolder);
+    });
+  }, [platform]);
+
   // Wait for saved settings so the sidebar gets its stored width.
   if (!ready) return null;
 
@@ -78,6 +90,11 @@ export function App({ platform }: { platform: Platform }) {
       <TitleBar system={platform.system} onOpenPalette={() => setPaletteOpen(true)} />
       {gitMissing ? (
         <GitMissing git={info.git} system={platform.system} />
+      ) : screen === "clone" ? (
+        <>
+          <ErrorNotice />
+          <CloneScreen platform={platform} />
+        </>
       ) : (
         <Group
           orientation="horizontal"
@@ -109,6 +126,7 @@ export function App({ platform }: { platform: Platform }) {
           </Panel>
         </Group>
       )}
+      <Dialogs platform={platform} />
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
       <Toaster
         theme={theme}

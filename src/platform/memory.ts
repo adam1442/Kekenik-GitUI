@@ -1,4 +1,5 @@
 import type {
+  GitHubTransport,
   GitInfo,
   GitRunner,
   Identity,
@@ -20,6 +21,8 @@ export interface MemoryOptions {
   security?: Security;
   /** This computer's own Git identity. */
   detected?: Identity;
+  identity?: Identity;
+  github?: GitHubTransport;
 }
 
 /** Keeps everything in memory. Used by tests and by the plain web preview. */
@@ -41,7 +44,7 @@ export function createMemoryPlatform(options: MemoryOptions = {}): Platform {
     minimum: "2.35",
   });
   let security = options.security ?? { trusted: false, blocked: [] };
-  let identity: Identity = { name: "", email: "" };
+  let identity: Identity = options.identity ?? { name: "", email: "" };
   let token: TokenStatus = {
     mode: null,
     locked: false,
@@ -67,6 +70,11 @@ export function createMemoryPlatform(options: MemoryOptions = {}): Platform {
       }),
       save: async (contents) => {
         settings = contents;
+      },
+    },
+    github: options.github ?? {
+      request: async () => {
+        throw { code: "network", detail: "" };
       },
     },
     system: {
@@ -97,7 +105,12 @@ export function createMemoryPlatform(options: MemoryOptions = {}): Platform {
         unlock: async () => (token = { ...token, locked: false }),
         forget: async () => (token = { ...token, mode: null, locked: false }),
       },
-      pickRepository: async () => (options.pick ? remember(options.pick) : null),
+      forgetRepository: async (path) => {
+        const index = recent.indexOf(path);
+        if (index >= 0) recent.splice(index, 1);
+      },
+      createFolder: async (folder, name) => `${folder}/${name}`,
+      onFolderDrop: () => {},
       recentRepositories: async () => [...recent],
       openRepository: async (path) => remember(path),
       window: { minimize: noop, toggleMaximize: noop, close: noop },

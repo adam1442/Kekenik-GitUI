@@ -1,9 +1,13 @@
 import {
+  CloudUpload,
+  Download,
   FolderOpen,
+  FolderPlus,
   Monitor,
   Moon,
   RefreshCw,
   RotateCw,
+  Search,
   Sun,
   type LucideIcon,
 } from "lucide-react";
@@ -37,6 +41,42 @@ export function usePaletteActions(): PaletteAction[] {
       icon: FolderOpen,
       run: () => void useApp.getState().pickRepository(),
     });
+    actions.push(
+      {
+        id: "switch",
+        group: "project",
+        label: t.titleBar.switch,
+        hint: t.titleBar.switchHint,
+        icon: Search,
+        run: () => useApp.getState().showDialog({ kind: "switcher" }),
+      },
+      {
+        id: "clone",
+        group: "project",
+        label: t.titleBar.clone,
+        hint: t.titleBar.cloneHint,
+        icon: Download,
+        run: () => useApp.getState().showScreen("clone"),
+      },
+      {
+        id: "create",
+        group: "project",
+        label: t.titleBar.create,
+        hint: t.titleBar.createHint,
+        icon: FolderPlus,
+        run: () => useApp.getState().showDialog({ kind: "create" }),
+      },
+    );
+    if (repository && repository.remotes.length === 0) {
+      actions.push({
+        id: "publish",
+        group: "project",
+        label: t.publish.action,
+        hint: t.publish.hint,
+        icon: CloudUpload,
+        run: () => useApp.getState().showDialog({ kind: "publish" }),
+      });
+    }
   }
   if (repository) {
     actions.push({
@@ -66,7 +106,10 @@ export function usePaletteActions(): PaletteAction[] {
       label: t.palette.goTo(t.views[view].label),
       hint: t.views[view].hint,
       icon: VIEW_ICONS[view],
-      run: () => useApp.getState().setView(view),
+      run: () => {
+        useApp.getState().showScreen("main");
+        useApp.getState().setView(view);
+      },
     });
   }
   const icons = { dark: Moon, light: Sun, system: Monitor };

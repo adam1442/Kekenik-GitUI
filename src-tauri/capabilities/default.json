@@ -15,7 +15,6 @@
     "allow-git-detect",
     "allow-settings-load",
     "allow-settings-save",
-    "allow-repo-pick",
     "allow-repo-recent",
     "allow-repo-open",
     "allow-repo-security",

@@ -43,7 +43,6 @@ pub fn run() {
             commands::git_detect,
             commands::settings_load,
             commands::settings_save,
-            commands::repo_pick,
             commands::repo_recent,
             commands::repo_open,
             commands::repo_security,

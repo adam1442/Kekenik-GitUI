@@ -11,6 +11,7 @@ function run(action: NextStepAction) {
   if (action === "open") void app.pickRepository();
   if (action === "changes") app.setView("changes");
   if (action === "fetch") void fetchWithFeedback();
+  if (action === "publish") app.showDialog({ kind: "publish" });
 }
 
 export function NextStepCard() {

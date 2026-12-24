@@ -95,6 +95,18 @@ export interface TokenStatus {
   dpapiAvailable: boolean;
 }
 
+export interface GitHubResponse {
+  status: number;
+  body: string;
+  /** There is another page of results. */
+  more: boolean;
+}
+
+/** The fixed calls to api.github.com. The token is added outside the page. */
+export interface GitHubTransport {
+  request(method: "GET" | "POST", path: string, body?: string): Promise<GitHubResponse>;
+}
+
 export interface System {
   /** True inside the desktop shell, where window controls and Git exist. */
   isDesktop: boolean;
@@ -102,8 +114,12 @@ export interface System {
   info(): Promise<AppInfo>;
   /** Looks for Git again, after the user installed it. */
   detectGit(): Promise<GitInfo>;
-  /** Native folder picker. Resolves `null` when the user cancels. */
-  pickRepository(): Promise<string | null>;
+  /** Removes a project from the list. Its files are not touched. */
+  forgetRepository(path: string): Promise<void>;
+  /** Creates (or reuses an empty) folder `name` inside a picked folder. */
+  createFolder(folder: string, name: string): Promise<string>;
+  /** Folders dropped on the window; "" when something else was dropped. */
+  onFolderDrop(handler: (folder: string) => void): void;
   recentRepositories(): Promise<string[]>;
   openRepository(path: string): Promise<string>;
   /** Native picker for the folder to create or download a project into. */
@@ -139,6 +155,7 @@ export interface Platform {
   files: RepoFiles;
   storage: Storage;
   system: System;
+  github: GitHubTransport;
 }
 
 /** Shape of errors thrown by platform implementations. */

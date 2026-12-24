@@ -13,7 +13,7 @@ import { t } from "@/i18n/en";
 import { toPlatformError, useApp } from "@/stores/app";
 import { useSettings } from "@/stores/settings";
 import { cn } from "@/utils/cn";
-import { AccountCard } from "./settings/AccountCard";
+import { GitHubAccount } from "./onboarding/GitHubAccount";
 import { card } from "./settings/card";
 import { IdentityCard } from "./settings/IdentityCard";
 
@@ -26,7 +26,8 @@ const THEMES = [
 export function Settings() {
   const theme = useSettings((s) => s.theme);
   const info = useApp((s) => s.info);
-  const system = useApp((s) => s.platform?.system);
+  const platform = useApp((s) => s.platform);
+  const system = platform?.system;
   const isDesktop = system?.isDesktop ?? false;
   const trusted = useApp((s) => s.security?.trusted ?? false);
   return (
@@ -79,7 +80,10 @@ export function Settings() {
         </section>
         {system && isDesktop && (
           <>
-            <AccountCard system={system} />
+            <section className={card}>
+              <h2 className="mb-3 text-headline-md">{t.account.title}</h2>
+              <GitHubAccount platform={platform} />
+            </section>
             <IdentityCard system={system} />
           </>
         )}
