@@ -299,7 +299,14 @@ jobs:
           # Second start with no project: pictures of the first-run screens.
           Remove-Item "$dir/kekenik-data/repositories*" -Force
           Set-Content "$dir/kekenik-data/settings.json" '{"theme":"dark"}' -NoNewline
+          # A warm start: the WebView2 profile now exists.
+          $watch = [Diagnostics.Stopwatch]::StartNew()
           $app = Start-Process "$dir/kekenik.exe" -PassThru
+          while (-not (Test-Drawn) -and $watch.Elapsed.TotalSeconds -lt 25) {
+            Start-Sleep -Milliseconds 50
+          }
+          $warm = if (Test-Drawn) { "$([int]$watch.ElapsedMilliseconds) ms" } else { 'not detected' }
+          Write-Host "::notice title=Warm start::drawn after $warm"
           Start-Sleep -Seconds 15
           Save-Screen 'welcome'
           # Click "Sign in & clone" (fixed place at 1920x1080).

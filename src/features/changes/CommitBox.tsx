@@ -105,10 +105,10 @@ export function CommitBox({ repository }: { repository: RepositorySnapshot }) {
     <form
       onSubmit={(e) => void submit(e)}
       onKeyDown={onKeyDown}
-      className="island flex max-h-[65%] min-h-52 flex-initial flex-col gap-2 p-4 short:p-2 tiny:max-h-none tiny:shrink-0"
+      className="island flex max-h-[65%] min-h-52 flex-initial flex-col gap-2 p-4 short:p-2 tiny:max-h-none tiny:min-h-44 tiny:gap-1"
     >
       <div>
-        <h2 className="text-title-md">{t.commit.title}</h2>
+        <h2 className="text-title-md tiny:sr-only">{t.commit.title}</h2>
         <p className="text-body-sm text-on-surface-variant short:hidden">
           {t.commit.subtitle}
         </p>
@@ -149,7 +149,10 @@ export function CommitBox({ repository }: { repository: RepositorySnapshot }) {
         <label className="flex flex-col gap-1 text-label-md">
           {t.commit.description}
           <textarea
-            className={cn(FIELD, "min-h-16 resize-y short:min-h-12")}
+            className={cn(
+              FIELD,
+              "min-h-16 resize-y short:min-h-12 tiny:h-9 tiny:min-h-9",
+            )}
             dir="auto"
             rows={2}
             value={draft.description}
@@ -218,7 +221,7 @@ export function CommitBox({ repository }: { repository: RepositorySnapshot }) {
       </Button>
       <p
         className={cn(
-          "text-center text-body-sm text-on-surface-variant",
+          "text-center text-body-sm text-on-surface-variant tiny:hidden",
           (staged > 0 || amend) && "short:hidden",
         )}
       >

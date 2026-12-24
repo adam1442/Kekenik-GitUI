@@ -51,6 +51,8 @@ interface AppState {
   security: Security | null;
   detectGit(): Promise<void>;
   setTrust(trusted: boolean): Promise<void>;
+  /** The last project is still loading, so Welcome must not flash up. */
+  restoring: boolean;
   init(platform: Platform): Promise<void>;
   setView(view: View): void;
   clearError(): void;
@@ -116,6 +118,7 @@ export const useApp = create<AppState>()((set, get) => {
 
   return {
     platform: null,
+    restoring: false,
     view: "changes",
     screen: "main",
     dialog: null,
@@ -172,11 +175,14 @@ export const useApp = create<AppState>()((set, get) => {
       // delays the window; a moved folder (common on USB drives) is ignored.
       const [last] = get().recent;
       if (last) {
+        set({ restoring: true });
         void exclusively(async () => {
           try {
             await show(platform, await platform.system.openRepository(last));
           } catch {
             // It stays in the recent list, where opening it explains the problem.
+          } finally {
+            set({ restoring: false });
           }
         });
       }

@@ -6,6 +6,7 @@ const plural = (count: number, one: string, many = `${one}s`) =>
   `${count} ${count === 1 ? one : many}`;
 
 export const en = {
+  restoring: "Opening your last project…",
   appName: "Kekenik",
   views: {
     tools: { label: "Advanced", hint: "Power tools" },

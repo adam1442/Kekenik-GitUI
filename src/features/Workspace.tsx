@@ -35,8 +35,16 @@ function CurrentView() {
   const view = useApp((s) => s.view);
   const repository = useApp((s) => s.repository);
   const pending = usePendingConflicts();
+  const restoring = useApp((s) => s.restoring);
   const showChanges = useRepoState((s) => s.showChanges);
   if (view === "settings") return <Settings />;
+  if (!repository && restoring) {
+    return (
+      <div className="island h-full p-6 text-on-surface-variant" role="status">
+        {t.restoring}
+      </div>
+    );
+  }
   if (!repository && view === "changes") return <Welcome />;
   if (!repository) {
     return (
