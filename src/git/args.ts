@@ -147,6 +147,9 @@ const target = ({ staged, from, to }: DiffTarget) => [
   ...(from ? [safe(from)] : []),
   ...(to ? [safe(to)] : []),
 ];
+/** The raw content of `revision:path`, or of the index with `:0:path`. */
+export const blobArgs = (object: string) => ["cat-file", "blob", safe(object)];
+
 export const diffArgs = (t: DiffTarget) => [
   "diff",
   ...DIFF_FLAGS,

@@ -15,7 +15,7 @@ use kekenik_core::git::run::{Output, Request, Runner};
 use kekenik_core::git::{harden, GitError};
 use kekenik_core::logging::Logger;
 use kekenik_core::secrets::{Mode, SecretError, Status, TokenVault};
-use kekenik_core::{bytes, files, github, store};
+use kekenik_core::{bytes, files, github, open, store, watch};
 use serde::Serialize;
 use tauri::ipc::Channel;
 use tauri::{AppHandle, Manager, State};
@@ -38,6 +38,8 @@ pub struct AppState {
     cloning: Mutex<HashSet<PathBuf>>,
     /// Where folders dropped on the window are reported.
     drop: Mutex<Option<Channel<String>>>,
+    /// Watches the project on screen; replaced when another one is shown.
+    watcher: Mutex<Option<Box<dyn std::any::Any + Send>>>,
     operations: Mutex<HashMap<String, Arc<AtomicBool>>>,
     vault: TokenVault,
 }
@@ -60,6 +62,7 @@ impl AppState {
             queue: Queue::default(),
             cloning: Mutex::default(),
             drop: Mutex::default(),
+            watcher: Mutex::default(),
             operations: Mutex::default(),
             vault: TokenVault::new(&paths.data_dir),
             data_dir: paths.data_dir,
@@ -503,6 +506,62 @@ pub async fn file_write(
 }
 
 #[tauri::command]
+pub async fn file_read_base64(
+    app: AppHandle,
+    repository: String,
+    path: String,
+) -> Result<Option<String>, CommandError> {
+    blocking(app, move |state| {
+        state.ensure_opened(&repository)?;
+        let root = PathBuf::from(bytes::to_os(&repository));
+        Ok(files::read_base64(&root, &path)?)
+    })
+    .await
+}
+
+/// Opens a project file in an editor, or shows it in the file manager.
+#[tauri::command]
+pub async fn file_show(
+    app: AppHandle,
+    repository: String,
+    path: String,
+    reveal: bool,
+) -> Result<(), CommandError> {
+    blocking(app, move |state| {
+        state.ensure_opened(&repository)?;
+        let root = PathBuf::from(bytes::to_os(&repository));
+        let file = files::locate(&root, &path)?;
+        let command = if reveal {
+            open::reveal(&file)
+        } else {
+            open::editor(&file, std::env::var_os("PATH").as_deref())
+        };
+        launch(state, command)
+    })
+    .await
+}
+
+/// Reports changes in the project until another project is watched.
+#[tauri::command]
+pub async fn repo_watch(
+    app: AppHandle,
+    repository: String,
+    on_change: Channel<bool>,
+) -> Result<(), CommandError> {
+    blocking(app, move |state| {
+        state.ensure_opened(&repository)?;
+        lock(&state.watcher).take();
+        let watcher = watch::watch(Path::new(&bytes::to_os(&repository)), move || {
+            let _ = on_change.send(true);
+        })
+        .map_err(|error| CommandError::new("io", error))?;
+        *lock(&state.watcher) = Some(Box::new(watcher));
+        Ok(())
+    })
+    .await
+}
+
+#[tauri::command]
 pub async fn repo_state_exists(
     app: AppHandle,
     repository: String,
@@ -603,6 +662,19 @@ pub async fn token_forget(app: AppHandle) -> Result<Status, CommandError> {
 }
 
 /// Shows the data folder in the system file manager.
+/// Starts a desktop program with the environment Kekenik itself was given.
+fn launch(state: &AppState, mut command: std::process::Command) -> Result<(), CommandError> {
+    for (name, value) in &state.replaced {
+        match value {
+            Some(value) => command.env(name, value),
+            None => command.env_remove(name),
+        };
+    }
+    let mut child = command.spawn()?;
+    std::thread::spawn(move || child.wait());
+    Ok(())
+}
+
 #[tauri::command]
 pub async fn open_data_folder(app: AppHandle) -> Result<(), CommandError> {
     blocking(app, |state| {
@@ -615,15 +687,7 @@ pub async fn open_data_folder(app: AppHandle) -> Result<(), CommandError> {
         };
         let mut command = std::process::Command::new(program);
         command.arg(&state.data_dir);
-        for (name, value) in &state.replaced {
-            match value {
-                Some(value) => command.env(name, value),
-                None => command.env_remove(name),
-            };
-        }
-        let mut child = command.spawn()?;
-        std::thread::spawn(move || child.wait());
-        Ok(())
+        launch(state, command)
     })
     .await
 }

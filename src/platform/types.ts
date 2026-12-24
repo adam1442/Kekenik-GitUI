@@ -39,6 +39,8 @@ export interface RepoFiles {
   read(repository: string, path: string): Promise<FileContent>;
   /** Replaces a work tree file; never inside `.git` or through a link. */
   write(repository: string, path: string, text: string): Promise<void>;
+  /** The bytes of a work tree file as base64; `null` when too big to preview. */
+  readBase64(repository: string, path: string): Promise<string | null>;
   /** Whether a fixed state file such as `MERGE_HEAD` exists in the git folder. */
   stateExists(repository: string, name: StateFile): Promise<boolean>;
 }
@@ -130,6 +132,13 @@ export interface System {
   /** Granting trust is confirmed by a native dialog. */
   setTrust(repository: string, trusted: boolean): Promise<Security>;
   openDataFolder(): Promise<void>;
+  /** Opens a project file in an editor, or selects it in the file manager. */
+  showFile(repository: string, path: string, reveal: boolean): Promise<void>;
+  /**
+   * Calls `onChange` for every change in the project, until another project is
+   * watched. The caller debounces.
+   */
+  watch(repository: string, onChange: () => void): Promise<void>;
   identity: {
     load(): Promise<Identity>;
     /** What this computer's own Git uses, for a one-time copy. */

@@ -40,6 +40,8 @@ it("matches the commands the Rust allowlist is tested against", async () => {
     args.applyArgs({ reverse: true }),
     args.commitArgs({}),
     args.commitArgs({ amend: true, keepMessage: true }),
+    args.blobArgs(":0:" + NAME),
+    args.blobArgs("HEAD:images/a.png"),
     args.diffArgs({ paths: [NAME] }),
     args.diffArgs({ staged: true }),
     args.diffArgs({ from: oid, to: oid }),

@@ -32,6 +32,7 @@ const git: GitRunner = {
 const files: RepoFiles = {
   read: (repository, path) => invoke("file_read", { repository, path }),
   write: (repository, path, text) => invoke("file_write", { repository, path, text }),
+  readBase64: (repository, path) => invoke("file_read_base64", { repository, path }),
   stateExists: (repository, name) => invoke("repo_state_exists", { repository, name }),
 };
 
@@ -66,6 +67,13 @@ export function createTauriPlatform(): Platform {
       security: (repository) => invoke("repo_security", { repository }),
       setTrust: (repository, trusted) => invoke("repo_trust", { repository, trusted }),
       openDataFolder: () => invoke("open_data_folder"),
+      showFile: (repository, path, reveal) =>
+        invoke("file_show", { repository, path, reveal }),
+      watch(repository, handler) {
+        const onChange = new Channel<boolean>();
+        onChange.onmessage = () => handler();
+        return invoke("repo_watch", { repository, onChange });
+      },
       identity: {
         load: () => invoke("identity_load"),
         detect: () => invoke("identity_detect"),

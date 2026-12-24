@@ -28,6 +28,8 @@
   ["apply","--reverse","--whitespace=nowarn","-"],
   ["commit","--file=-"],
   ["commit","--amend","--no-edit"],
+  ["cat-file","blob",":0:پوشه ها/a file.txt"],
+  ["cat-file","blob","HEAD:images/a.png"],
   ["diff","--no-ext-diff","--no-textconv","--no-color","--find-renames","--unified=3","--src-prefix=a/","--dst-prefix=b/","--submodule=short","--","پوشه ها/a file.txt"],
   ["diff","--no-ext-diff","--no-textconv","--no-color","--find-renames","--unified=3","--src-prefix=a/","--dst-prefix=b/","--submodule=short","--cached"],
   ["diff","--no-ext-diff","--no-textconv","--no-color","--find-renames","--unified=3","--src-prefix=a/","--dst-prefix=b/","--submodule=short","0123456789abcdef0123456789abcdef01234567","0123456789abcdef0123456789abcdef01234567"],

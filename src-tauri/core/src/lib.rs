@@ -6,10 +6,12 @@ pub mod files;
 pub mod git;
 pub mod github;
 pub mod logging;
+pub mod open;
 pub mod paths;
 pub mod redact;
 pub mod secrets;
 pub mod store;
+pub mod watch;
 
 #[cfg(test)]
 pub(crate) mod testing {

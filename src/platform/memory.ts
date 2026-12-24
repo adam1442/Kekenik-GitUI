@@ -61,6 +61,7 @@ export function createMemoryPlatform(options: MemoryOptions = {}): Platform {
     files: {
       read: async () => ({ text: null, binary: false, size: 0 }),
       write: noop,
+      readBase64: async () => null,
       stateExists: async () => false,
     },
     storage: {
@@ -92,6 +93,8 @@ export function createMemoryPlatform(options: MemoryOptions = {}): Platform {
       security: async () => security,
       setTrust: async (_, trusted) => (security = { ...security, trusted }),
       openDataFolder: noop,
+      showFile: noop,
+      watch: noop,
       identity: {
         load: async () => identity,
         detect: async () => options.detected ?? { name: "", email: "" },

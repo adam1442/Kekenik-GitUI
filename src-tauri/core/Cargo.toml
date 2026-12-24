@@ -12,6 +12,7 @@ aes-gcm = "=0.10.3"
 argon2 = "=0.5.3"
 base64 = "=0.22.1"
 ureq = { version = "=3.6.0", default-features = false, features = ["rustls", "platform-verifier", "gzip"] }
+notify = "=8.2.0"
 
 [target.'cfg(unix)'.dependencies]
 libc = "=0.2.192"

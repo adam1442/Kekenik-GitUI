@@ -5,6 +5,9 @@ use std::fs;
 use std::io;
 use std::path::{Component, Path, PathBuf};
 
+use base64::engine::general_purpose::STANDARD;
+use base64::Engine as _;
+
 use crate::bytes;
 
 pub const MAX_TEXT: u64 = 2 * 1024 * 1024;
@@ -82,6 +85,26 @@ pub fn read(root: &Path, relative: &str) -> io::Result<Content> {
         binary,
         size,
     })
+}
+
+pub const MAX_IMAGE: u64 = 5 * 1024 * 1024;
+
+/// The bytes of a work tree file for an image preview, `None` when too big.
+pub fn read_base64(root: &Path, relative: &str) -> io::Result<Option<String>> {
+    let path = resolve(root, relative)?;
+    let metadata = fs::metadata(&path)?;
+    if !metadata.is_file() {
+        return Err(refused(relative));
+    }
+    if metadata.len() > MAX_IMAGE {
+        return Ok(None);
+    }
+    Ok(Some(STANDARD.encode(fs::read(&path)?)))
+}
+
+/// The absolute path of a work tree entry, to hand to another program.
+pub fn locate(root: &Path, relative: &str) -> io::Result<PathBuf> {
+    resolve(root, relative)
 }
 
 pub fn write(root: &Path, relative: &str, text: &str) -> io::Result<()> {

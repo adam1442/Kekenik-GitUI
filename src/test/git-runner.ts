@@ -130,6 +130,9 @@ export const nodeFiles: RepoFiles = {
   async write(repository, file, text) {
     writeFileSync(path.join(repository, file), encodeText(text));
   },
+  async readBase64(repository, file) {
+    return readFileSync(path.join(repository, file)).toString("base64");
+  },
   async stateExists(repository, name) {
     return existsSync(path.join(repository, ".git", name));
   },

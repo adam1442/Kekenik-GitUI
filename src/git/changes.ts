@@ -164,3 +164,8 @@ export async function undoLastCommit(
   }
   return { recovery, wasPublished };
 }
+
+/** Puts the branch back where it was before an amend; files stay staged. */
+export async function undoAmend(repo: Repo, point: RecoveryPoint): Promise<void> {
+  await output(repo, args.resetArgs("soft", point.oid));
+}

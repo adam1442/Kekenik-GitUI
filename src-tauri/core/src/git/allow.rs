@@ -533,6 +533,7 @@ fn fixed(subcommand: &str, rest: &[&str]) -> Option<Result<Kind, GitError>> {
         ("hash-object", ["-t", "tree", "--stdin"]) => Kind::Read,
         ("hash-object", ["-w", "--stdin-paths"]) => Kind::Write,
         ("hash-object", ["-w", "--", path]) if is_inside_path(path) => Kind::Write,
+        ("cat-file", ["blob", object]) if is_revision(object) => Kind::Read,
         ("commit-tree", [tree, "-m", _]) if is_revision(tree) => Kind::Write,
         ("commit-tree", [tree, "-m", _, "-p", parent])
             if is_revision(tree) && is_revision(parent) =>
@@ -556,9 +557,11 @@ fn fixed(subcommand: &str, rest: &[&str]) -> Option<Result<Kind, GitError>> {
         {
             Kind::Network
         }
-        ("remote" | "config" | "hash-object" | "commit-tree" | "update-ref" | "clone", _) => {
-            return Some(denied(subcommand))
-        }
+        (
+            "remote" | "config" | "hash-object" | "cat-file" | "commit-tree" | "update-ref"
+            | "clone",
+            _,
+        ) => return Some(denied(subcommand)),
         ("push", _) => return Some(push(rest)),
         ("stash", _) => return Some(stash(rest)),
         _ => return None,
