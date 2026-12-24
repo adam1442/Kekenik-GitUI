@@ -201,6 +201,12 @@ export interface LogOptions {
   revisions?: string[];
   /** History of one file, following renames. */
   follow?: string;
+  /** Plain text to find in commit messages, ignoring case. */
+  grep?: string;
+  /** Plain text to find in the author's name or email, ignoring case. */
+  author?: string;
+  /** Only commits that changed a file matching one of these pathspecs. */
+  files?: string[];
 }
 export const logArgs = (o: LogOptions) => [
   "log",
@@ -214,10 +220,21 @@ export const logArgs = (o: LogOptions) => [
     ? ["--follow", "--name-status", "-z", "--no-ext-diff", "--no-textconv"]
     : []),
   // `--exclude` only affects the `--all` that follows it.
-  ...(o.all ? ["--exclude=refs/kekenik/*", "--exclude=refs/stash", "--all"] : []),
+  ...(o.all
+    ? [
+        "--exclude=refs/kekenik/*",
+        "--exclude=refs/stash",
+        "--exclude=refs/notes/*",
+        "--all",
+      ]
+    : []),
+  ...(o.grep || o.author ? ["--fixed-strings", "--regexp-ignore-case"] : []),
+  ...(o.grep ? [`--grep=${o.grep}`] : []),
+  ...(o.author ? [`--author=${o.author}`] : []),
   ...(o.revisions ?? []).map(safe),
   // `--follow` takes a file name, not a pathspec.
   ...(o.follow !== undefined ? ["--", o.follow] : []),
+  ...(o.files ? ["--", ...o.files] : []),
 ];
 export const reflogArgs = (limit: number) => [
   "log",

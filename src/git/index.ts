@@ -10,6 +10,7 @@ export * from "./patch";
 export * from "./recovery";
 export * from "./remotes";
 export * from "./rewrite";
+export * from "./search";
 export * from "./setup";
 export * from "./stash";
 export * from "./submodules";
