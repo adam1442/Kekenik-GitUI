@@ -1,0 +1,57 @@
+import { Compass, X } from "lucide-react";
+import { useState } from "react";
+import { fetchWithFeedback } from "@/app/actions";
+import { nextStep, type NextStepAction } from "@/app/next-step";
+import { t } from "@/i18n/en";
+import { useApp } from "@/stores/app";
+import { Button } from "./ui/button";
+
+function run(action: NextStepAction) {
+  const app = useApp.getState();
+  if (action === "open") void app.pickRepository();
+  if (action === "changes") app.setView("changes");
+  if (action === "fetch") void fetchWithFeedback();
+}
+
+export function NextStepCard() {
+  const info = useApp((s) => s.info);
+  const platform = useApp((s) => s.platform);
+  const repository = useApp((s) => s.repository);
+  const [dismissed, setDismissed] = useState("");
+  const isDesktop = platform?.system.isDesktop ?? false;
+  const step = nextStep({
+    gitMissing: isDesktop && info !== null && info.gitVersion === null,
+    canOpen: isDesktop,
+    repository,
+  });
+  // A dismissed card returns as soon as the advice changes.
+  const key = step && `${repository?.path}:${step.id}`;
+  if (!step || key === dismissed) return null;
+  return (
+    <section className="flex shrink-0 animate-enter items-center gap-3 rounded-md border border-primary/40 bg-surface-low p-3">
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-md border border-primary/40 bg-secondary-container text-primary">
+        <Compass className="size-5" aria-hidden />
+      </span>
+      <div className="min-w-0 flex-1">
+        <h2 className="flex flex-wrap items-center gap-2 text-title-md">
+          <span className="rounded-full border border-primary/40 bg-secondary-container px-2 text-label-sm leading-5 text-on-secondary-container">
+            {t.nextStep.badge}
+          </span>
+          {step.title}
+        </h2>
+        <p className="text-body-md text-on-surface-variant">{step.body}</p>
+      </div>
+      {step.action && (
+        <Button onClick={() => run(step.action!.kind)}>{step.action.label}</Button>
+      )}
+      <Button
+        variant="ghost"
+        size="icon"
+        aria-label={t.nextStep.dismiss}
+        onClick={() => setDismissed(key!)}
+      >
+        <X className="size-4" aria-hidden />
+      </Button>
+    </section>
+  );
+}

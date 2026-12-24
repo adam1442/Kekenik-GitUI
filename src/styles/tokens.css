@@ -1,0 +1,73 @@
+/* Design tokens from design/kekenik_design_system.md */
+:root {
+  --git-added: #5fad65;
+  --on-git-added: #091e0b;
+  --git-modified: #e0bb65;
+  --on-git-modified: #261b04;
+  --git-deleted: #f75464;
+  --on-git-deleted: #1c0406;
+  --git-renamed: #6897bb;
+  --on-git-renamed: #081724;
+  --branch-main: #548af7;
+  --branch-develop: #38bdf8;
+  --branch-feat-a: #5fad65;
+  --branch-feat-b: #e0bb65;
+  --branch-feat-c: #c77dbb;
+  --motion-state: 120ms;
+  --motion-enter: 200ms;
+  --motion-exit: 150ms;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --primary: #548af7;
+  --on-primary: #0b162c;
+  --primary-container: #2e65d8;
+  --on-primary-container: #ffffff;
+  --secondary-container: #2e436e;
+  --on-secondary-container: #dfe1e5;
+  --error: #f75464;
+  --error-container: #402226;
+  --on-error-container: #ffb4ab;
+  --surface: #18191d;
+  --surface-lowest: #141518;
+  --surface-low: #1e1f22;
+  --surface-container: #23252a;
+  --surface-high: #2b2d30;
+  --surface-highest: #35383e;
+  --on-surface: #dfe1e5;
+  --on-surface-variant: #9da0a8;
+  --outline: #6f737a;
+  --outline-variant: #393b40;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --primary: #2e65d8;
+  --on-primary: #ffffff;
+  --primary-container: #2e65d8;
+  --on-primary-container: #ffffff;
+  --secondary-container: #d4e2ff;
+  --on-secondary-container: #16356b;
+  --error: #ba1a1a;
+  --error-container: #ffdad6;
+  --on-error-container: #93000a;
+  --surface: #ebecf0;
+  --surface-lowest: #ffffff;
+  --surface-low: #ffffff;
+  --surface-container: #f7f8fa;
+  --surface-high: #f2f3f5;
+  --surface-highest: #ebecf0;
+  --on-surface: #1e1f22;
+  --on-surface-variant: #5a5d65;
+  --outline: #71757e;
+  --outline-variant: #d3d5db;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-state: 0ms;
+    --motion-enter: 0ms;
+    --motion-exit: 0ms;
+  }
+}
