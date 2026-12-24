@@ -20,7 +20,7 @@ describe("desktop commands", () => {
     const allowed = names(
       read("src-tauri/capabilities/default.json"),
       /"allow-([a-z0-9-]+)"/g,
-    ).map((name) => name.replaceAll("-", "_"));
+    ).map((name) => name.replace(/-/g, "_"));
     expect(called.length).toBeGreaterThan(20);
     expect(handled).toEqual(expect.arrayContaining(called));
     expect(listed).toEqual(handled);
