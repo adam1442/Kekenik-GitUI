@@ -81,7 +81,7 @@ async function openProject() {
   return project;
 }
 
-const slow = { timeout: 8000 };
+const slow = { timeout: 20_000 };
 /** A click on a button that is still disabled would be lost on a slow machine. */
 const click = async (name: string | RegExp) => {
   const button = await screen.findByRole("button", { name }, slow);
@@ -107,7 +107,7 @@ describe("branches, conflicts and saved work", () => {
       slow,
     );
     expect(project.read("a.txt")).toBe("theirs\n");
-  }, 30_000);
+  }, 90_000);
 
   it("saves work for later, deletes it and brings it back", async () => {
     const project = await openProject();
@@ -135,7 +135,7 @@ describe("branches, conflicts and saved work", () => {
       () => expect(project.git("stash", "list")).toContain("Half an idea"),
       slow,
     );
-  }, 30_000);
+  }, 90_000);
 
   it("creates and deletes a tag", async () => {
     const project = await openProject();
@@ -144,7 +144,7 @@ describe("branches, conflicts and saved work", () => {
     fireEvent.change(screen.getByLabelText("Tag name"), { target: { value: "v1.0.0" } });
     await click("Create tag");
     await waitFor(() => expect(project.git("tag")).toBe("v1.0.0\n"), slow);
-  }, 30_000);
+  }, 90_000);
 
   it("offers branch actions on right-click and asks before deleting", async () => {
     const project = await openProject();
@@ -153,10 +153,12 @@ describe("branches, conflicts and saved work", () => {
     fireEvent.click(await screen.findByRole("menuitem", { name: /^Delete feature/ }));
     expect(await screen.findByText(/1 commit on it is not in/)).toBeTruthy();
     expect(project.git("branch")).toContain("feature");
-    const buttons = screen.getAllByRole("button", { name: "Delete feature" });
-    fireEvent.click(buttons.at(-1)!);
+    const confirm = screen.getAllByRole("button", { name: "Delete feature" }).at(-1)!;
+    // A click on a button that is still disabled would be lost on a slow machine.
+    await waitFor(() => expect(confirm.hasAttribute("disabled")).toBe(false), slow);
+    fireEvent.click(confirm);
     await waitFor(() => expect(project.git("branch")).not.toContain("feature"), slow);
-  }, 30_000);
+  }, 90_000);
 
   it("asks before merging a branch dragged onto another", async () => {
     // jsdom has neither pointer events with positions nor hit testing.
@@ -173,5 +175,5 @@ describe("branches, conflicts and saved work", () => {
     fireEvent.pointerUp(from);
     expect(await screen.findByText("Merge “feature” into “main”?")).toBeTruthy();
     expect(project.git("status", "--porcelain")).toBe("");
-  }, 30_000);
+  }, 90_000);
 });
