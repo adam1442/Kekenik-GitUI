@@ -149,3 +149,13 @@
   user's own Git is never deleted.
 - **Manual update checks only**; nothing is contacted at start.
 
+
+## Vite 7.3.8 instead of 7.3.7
+7.3.7 is affected by GHSA-p4f5-76q4-ffq7 (critical: code execution through a
+network-exposed dev server). 7.3.8 is the patch release; nothing else changes.
+jsdom moved to 29.1.1 (tests only) to clear a `parse5` advisory.
+
+## Smaller minimum window
+1366×768 at 150 % leaves about 911×464 logical pixels, less than the earlier
+minimum of 1024×640. The minimum is now 860×460, the window is maximized when
+it does not fit the screen, and the `tiny` CSS variant tightens the layout.
