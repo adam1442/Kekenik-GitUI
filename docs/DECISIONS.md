@@ -28,3 +28,15 @@
     own documents.
 16. **Token mode "memory" is always offered** and passphrase mode works on all
     systems; there is no OS keychain dependency.
+17. **Recovery points are built with plumbing, not `stash push`.** A snapshot is
+    a stash-like commit (work tree files, including untracked, with the index as
+    parent) under `refs/kekenik/backup/`. `stash push` + `apply` was rejected: it
+    rewrites the work tree, and fails with conflicts, before the first commit,
+    with intent-to-add entries and on locked files.
+18. **Pull is fetch + merge/rebase in TypeScript**, so no `pull` subcommand is
+    allowed and every mode shares conflict handling and recovery points.
+19. **A small file API** (`RepoFiles`: read, write, operation markers) exists
+    because git cannot report conflict-marker content or a paused rebase in a
+    machine format.
+20. **Submodule status comes from `ls-files` and `status`**, so git never runs
+    inside a submodule with uninspected configuration.

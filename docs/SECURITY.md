@@ -21,9 +21,16 @@ config is listed, and keys that can start programs (filters, fsmonitor, merge
 drivers, hooks, remote helpers, ssh command and others) are overridden through
 `GIT_CONFIG_COUNT`. Submodule working trees are not inspected.
 
+Paths after `--` and on `--stdin-paths` must stay inside the project (`git diff`
+and `hash-object` would otherwise read any file). `diff`, `show` and
+`stash show` are refused without `--no-ext-diff --no-textconv`. `push` accepts
+only a remote name and refspecs without `+`; force is `--force-with-lease` with
+an expected commit. `init`/`clone` run only in a folder chosen in a native
+dialog. `file_read`/`file_write` stay in the work tree, never `.git`, never
+through links (`core/src/files.rs`).
+
 Limits: this is a list of known keys, so a new Git feature needs a new entry.
-When `diff`, `log` or `show` are added, pass `--no-ext-diff --no-textconv` for
-untrusted repositories. Git's global and system config are trusted.
+Git's global and system config are trusted.
 
 ## GitHub token
 Never returned to the webview, never in arguments or URLs. Stored only as DPAPI

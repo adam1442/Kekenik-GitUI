@@ -22,7 +22,10 @@ React UI (src/features, src/components)
 | `src-tauri/src/` | startup, window helper, commands (thin layer) |
 
 ## Adding a Git operation
-1. Builder in `src/git/args.ts`, parser and workflow beside it, real-git test.
+1. Builder in `src/git/args.ts`, add it to `src/git/tests/args.test.ts`
+   (run `npx vitest run args -u` to update `src-tauri/core/git-commands.json`),
+   parser and workflow beside it, real-git test in `src/git/tests/`.
+   UI code imports from `@/git`; `Repo` is `{ git, files, path }`.
 2. Add a rule in `core/src/git/allow.rs` (exact flags, positional validator,
    `Kind`) with accept and reject tests. Read `docs/SECURITY.md` first.
 3. A network subcommand is classified by `Kind::Network`; also add it to the

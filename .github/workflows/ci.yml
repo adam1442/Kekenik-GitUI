@@ -53,6 +53,8 @@ jobs:
         with:
           workspaces: src-tauri
       - run: npm ci
+      # The Git engine against this system's real git.
+      - run: npm test
       # Tauri's compile-time context needs the frontend to exist.
       - run: npm run build:tauri-web
       - run: cargo fmt --all --check
