@@ -46,3 +46,8 @@ with `window::create`.
 ## Two web builds
 - `npm run build` → `dist/`, one self-contained HTML file (web preview, no Git).
 - `npm run build:tauri-web` → `dist-tauri/`, used by the desktop app.
+
+## History
+
+`git log` pages → `src/git/graph/layout.ts` (lanes) → `stores/history.ts` →
+`features/history/` (one SVG per visible row). Search is `src/git/search.ts`.

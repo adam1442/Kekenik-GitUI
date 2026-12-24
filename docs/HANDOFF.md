@@ -1,7 +1,41 @@
 # Handoff
 
-## State: stage 5 (changes and sync) built, not yet tried by a person
-Next: **stage 6, commit graph** (History view). See ROADMAP.
+## State: stage 6 (commit graph) built, seen on CI pictures, not yet tried by a person
+Next: **stage 7, branches, conflicts, stashes**. See ROADMAP.
+
+## Done in stage 6
+- Lane layout `src/git/graph/` (pure, incremental; exact-picture tests including
+  octopus, several roots, shallow clone). Choices are in DECISIONS.md.
+- History screen `src/features/history/`: branch/tag pills joined to nodes,
+  virtualised SVG graph, working-changes row, legend, search (message, author,
+  hash, file), branch filter, paging, keyboard (arrows, Page, Home/End, Enter,
+  Ctrl+F), right-click menu, palette actions, resizable and scrollable columns.
+- Inspector with message, parents, files, diff; branch, revert, cherry-pick,
+  tag, reset (explained, recovery point, undo toast), copy hash.
+- Measured with 20,000 real commits (5 lanes): first page read and parsed in
+  about 130 ms (Linux) / 210 ms (Windows CI), layout 5 ms; later pages of 2,000
+  at most 0.26 s / 0.48 s to read and 31 ms / 47 ms to lay out; all layout
+  0.16 s. `performance.test.ts` prints these.
+
+### Seen on Windows (CI pictures `history*.png`, `light.png`)
+Graph with five lanes, two merges, tag and HEAD ring in dark (1280×720 window
+and maximised) and light (window), inspector with diff, right-click menu, lane
+dimming.
+
+### Not seen or not verified
+- Dialogs (branch, tag, revert, cherry-pick, reset), search results, branch
+  filter, column resizing, sideways graph scroll, many lanes, keyboard use,
+  smooth scrolling in a large history, Persian commit messages.
+
+### Known limits
+- No lane compaction. No octopus picture seen (layout is tested).
+- Only the branch and graph columns resize; the inspector width is not saved.
+- Scroll position is lost when leaving History.
+- Search shows a list; "Show in graph" loads older pages until it finds the commit.
+- A stopped revert or cherry-pick can be aborted, not continued (stage 7).
+- Reset can only be undone from its toast; recovery points have no list.
+- The graph table is left-to-right even for right-to-left languages.
+- Initials appear in the node (design) and in the author column (task).
 
 ## Done in stage 5
 - Changes screen: virtualised file list (checkbox = staged, filter, counts, row
@@ -24,12 +58,12 @@ Next: **stage 6, commit graph** (History view). See ROADMAP.
   marked as fixed, or the merge aborted from the toast. No "continue" button for
   a rebase that stopped on a conflict: there is no UI for it yet.
 - Restart shows no "operation in progress" banner.
-- History, branch actions and the stash list have no UI ("Save for later" can
+- Branch actions and the stash list have no UI ("Save for later" can
   be undone from its toast only).
 - Recovery points have no list and are never pruned.
 - Choosing a preferred editor. Interactive rebase. Apache/GPL licence texts.
 
-## Seen on Windows (CI artifact `windows-screenshot`, 1280×720 window)
+## Seen on Windows in stage 5 (CI artifact `windows-screenshot`, 1280×720 window)
 Changes screen in dark and light, unified diff with colouring and word marks,
 discard dialog, the watcher picking up a new file, and staging plus Ctrl+Enter
 commit (`commit.png`). Looking at these found two bugs the tests could not:
@@ -63,6 +97,11 @@ changing the UI or adding a command.**
 - Staging part of an untracked file creates it as a non-executable file.
 
 ## Working here
+- Look at CI pictures: get the run's artifact `windows-screenshot` from the API
+  with the token. Coordinates in the workflow are real pixels at 1920×1080.
+  Typing into the palette picks the first match, so use exact labels.
+- The macOS job sometimes stays queued or is "not acquired"; a new push cancels
+  the previous run.
 - Without Rust: install `rustup --profile minimal` (about a minute), then
   `cargo test -p kekenik-core` and clippy work. `cargo metadata` updates
   `Cargo.lock`.

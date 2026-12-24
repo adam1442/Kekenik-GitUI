@@ -31,7 +31,9 @@
 - [x] Next-step hints, toasts, file watcher
 - [ ] Changes screen checked by hand on Windows 10
 ## 6. Commit graph
-- [ ] History view, graph lanes, commit inspector
+- [x] History view, graph lanes, commit inspector
+- [x] Search, branch filter, keyboard, paging; 20,000-commit performance test
+- [ ] History checked by hand on Windows 10
 ## 7. Branches, conflicts, stashes
 - [ ] Create, switch, merge, delete; conflict resolver; stashes
 ## 8. Advanced tools
