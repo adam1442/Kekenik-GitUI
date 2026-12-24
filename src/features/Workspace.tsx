@@ -1,9 +1,10 @@
-import { Activity, Archive, FolderGit2 } from "lucide-react";
+import { Archive, FolderGit2 } from "lucide-react";
 import { EmptyState } from "@/components/EmptyState";
 import { t } from "@/i18n/en";
 import { useApp } from "@/stores/app";
 import { Branches } from "./Branches";
 import { Changes } from "./Changes";
+import { History } from "./history/History";
 import { Settings } from "./Settings";
 import { Welcome } from "./Welcome";
 
@@ -23,15 +24,7 @@ export function Workspace() {
   }
   if (view === "changes") return <Changes />;
   if (view === "branches") return <Branches />;
-  if (view === "history") {
-    return (
-      <EmptyState
-        icon={Activity}
-        title={t.history.emptyTitle}
-        body={t.history.emptyBody}
-      />
-    );
-  }
+  if (view === "history") return <History />;
   return (
     <EmptyState icon={Archive} title={t.stashes.emptyTitle} body={t.stashes.emptyBody} />
   );

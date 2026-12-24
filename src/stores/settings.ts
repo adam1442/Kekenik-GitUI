@@ -18,6 +18,9 @@ export interface Settings {
   sidebarWidth: number;
   diffSplit: boolean;
   pullMode: PullMode;
+  /** Widths of the history columns; a graph width of 0 is automatic. */
+  historyRefsWidth: number;
+  historyGraphWidth: number;
   /** Unfinished commit messages by project path, newest last. */
   drafts: Record<string, Draft>;
 }
@@ -25,12 +28,16 @@ export interface Settings {
 export const MAX_DRAFTS = 30;
 
 export const SIDEBAR = { default: 220, min: 180, max: 360 } as const;
+export const REFS_COLUMN = { default: 200, min: 90, max: 480 } as const;
+export const GRAPH_COLUMN = { min: 60, max: 900 } as const;
 export const DEFAULT_SETTINGS: Settings = {
   theme: "system",
   sidebarWidth: SIDEBAR.default,
   diffSplit: false,
   pullMode: "ff-only",
   drafts: {},
+  historyRefsWidth: REFS_COLUMN.default,
+  historyGraphWidth: 0,
 };
 
 export const SETTINGS_VERSION = 1;
@@ -76,7 +83,14 @@ export function parseSettings(text: string | null): Settings {
         },
       ] as const;
     });
+  const refsWidth = Number(raw.historyRefsWidth) || REFS_COLUMN.default;
+  const graphWidth = Number(raw.historyGraphWidth) || 0;
   return {
+    historyRefsWidth: Math.min(REFS_COLUMN.max, Math.max(REFS_COLUMN.min, refsWidth)),
+    historyGraphWidth:
+      graphWidth > 0
+        ? Math.min(GRAPH_COLUMN.max, Math.max(GRAPH_COLUMN.min, graphWidth))
+        : 0,
     diffSplit: raw.diffSplit === true,
     pullMode:
       raw.pullMode === "merge" || raw.pullMode === "rebase" ? raw.pullMode : "ff-only",
@@ -113,6 +127,7 @@ export const useSettings = create<SettingsState>()((set, get) => ({
   async update(patch) {
     set(patch);
     const { storage, theme, sidebarWidth, diffSplit, pullMode, drafts } = get();
+    const { historyRefsWidth, historyGraphWidth } = get();
     const contents = JSON.stringify({
       version: SETTINGS_VERSION,
       theme,
@@ -120,6 +135,8 @@ export const useSettings = create<SettingsState>()((set, get) => ({
       diffSplit,
       pullMode,
       drafts,
+      historyRefsWidth,
+      historyGraphWidth,
     });
     pendingSave = pendingSave
       .then(() => storage?.save(contents))

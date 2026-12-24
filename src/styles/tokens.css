@@ -8,11 +8,12 @@
   --on-git-deleted: #1c0406;
   --git-renamed: #6897bb;
   --on-git-renamed: #081724;
-  --branch-main: #548af7;
-  --branch-develop: #38bdf8;
-  --branch-feat-a: #5fad65;
-  --branch-feat-b: #e0bb65;
-  --branch-feat-c: #c77dbb;
+  /* The design's branch tokens are the first lanes of the graph. */
+  --branch-main: var(--lane-0);
+  --branch-develop: var(--lane-1);
+  --branch-feat-a: var(--lane-2);
+  --branch-feat-b: var(--lane-3);
+  --branch-feat-c: var(--lane-4);
   --motion-state: 120ms;
   --motion-enter: 200ms;
   --motion-exit: 150ms;
@@ -20,6 +21,19 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
+  --lane-0: #548af7;
+  --lane-1: #38bdf8;
+  --lane-2: #5fad65;
+  --lane-3: #e0bb65;
+  --lane-4: #c77dbb;
+  --lane-5: #f28b50;
+  --lane-6: #4fc4b0;
+  --lane-7: #ef6b73;
+  --lane-8: #a78bfa;
+  --lane-9: #a3c14a;
+  --lane-10: #f472b6;
+  --lane-11: #93aecb;
+  --on-lane: #0d0e11;
   --primary: #548af7;
   --on-primary: #0b162c;
   --primary-container: #2e65d8;
@@ -43,6 +57,19 @@
 
 :root[data-theme="light"] {
   color-scheme: light;
+  --lane-0: #2e65d8;
+  --lane-1: #0277a8;
+  --lane-2: #2e7d32;
+  --lane-3: #8a6100;
+  --lane-4: #9c3d8f;
+  --lane-5: #b84d06;
+  --lane-6: #00756a;
+  --lane-7: #c62833;
+  --lane-8: #6d4cc2;
+  --lane-9: #55720c;
+  --lane-10: #b8326e;
+  --lane-11: #4f6b7a;
+  --on-lane: #ffffff;
   --primary: #2e65d8;
   --on-primary: #ffffff;
   --primary-container: #2e65d8;
