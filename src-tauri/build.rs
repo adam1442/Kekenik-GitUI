@@ -1,3 +1,30 @@
+/// Listing the commands makes each one require a permission in `capabilities/`.
+const COMMANDS: &[&str] = &[
+    "app_info",
+    "git_detect",
+    "settings_load",
+    "settings_save",
+    "repo_pick",
+    "repo_recent",
+    "repo_open",
+    "repo_security",
+    "repo_trust",
+    "git_run",
+    "git_cancel",
+    "identity_load",
+    "identity_detect",
+    "identity_save",
+    "token_status",
+    "token_save",
+    "token_unlock",
+    "token_forget",
+    "open_data_folder",
+];
+
 fn main() {
-    tauri_build::build()
+    tauri_build::try_build(
+        tauri_build::Attributes::new()
+            .app_manifest(tauri_build::AppManifest::new().commands(COMMANDS)),
+    )
+    .expect("failed to prepare the Tauri build");
 }

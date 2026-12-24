@@ -1,16 +1,34 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Window controls for the custom title bar",
+  "description": "Only what the main window uses: its title bar buttons and Kekenik's own commands",
   "windows": [
     "main"
   ],
   "permissions": [
-    "core:default",
     "core:window:allow-minimize",
     "core:window:allow-toggle-maximize",
     "core:window:allow-internal-toggle-maximize",
     "core:window:allow-close",
-    "core:window:allow-start-dragging"
+    "core:window:allow-start-dragging",
+    "allow-app-info",
+    "allow-git-detect",
+    "allow-settings-load",
+    "allow-settings-save",
+    "allow-repo-pick",
+    "allow-repo-recent",
+    "allow-repo-open",
+    "allow-repo-security",
+    "allow-repo-trust",
+    "allow-git-run",
+    "allow-git-cancel",
+    "allow-identity-load",
+    "allow-identity-detect",
+    "allow-identity-save",
+    "allow-token-status",
+    "allow-token-save",
+    "allow-token-unlock",
+    "allow-token-forget",
+    "allow-open-data-folder"
   ]
 }

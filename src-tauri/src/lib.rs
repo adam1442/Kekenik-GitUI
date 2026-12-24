@@ -1,51 +1,72 @@
 mod commands;
-mod git;
-mod paths;
-mod store;
+mod messages;
+mod startup;
+mod window;
 
-use std::collections::HashSet;
-use std::path::PathBuf;
-use std::sync::Mutex;
-
-use tauri::{Manager, WebviewWindowBuilder};
+use tauri::{Manager, RunEvent, WindowEvent};
 
 pub fn run() {
-    tauri::Builder::default()
-        .plugin(tauri_plugin_dialog::init())
-        .setup(|app| {
-            let executable = std::env::current_exe()?;
-            let appimage = std::env::var_os("APPIMAGE").map(PathBuf::from);
-            let data_dir = paths::data_dir(&executable, appimage.as_deref())
-                .ok_or("cannot locate the program folder")?;
-            std::fs::create_dir_all(&data_dir)?;
+    // Before anything that could write to the user profile or need a window.
+    let paths = match startup::prepare() {
+        Ok(paths) => paths,
+        Err(error) => {
+            startup::show_blocking_error(&error);
+            std::process::exit(1);
+        }
+    };
+    let state = commands::AppState::new(paths);
+    let log = state.log.clone();
+    std::panic::set_hook(Box::new(move |panic| log.error(&panic.to_string())));
+    state.log.info(&format!(
+        "Kekenik {} started; git: {:?}",
+        env!("CARGO_PKG_VERSION"),
+        state.git_info().version
+    ));
 
-            // The window is created here so the webview profile also stays in
-            // the portable folder (ignored by WKWebView on macOS).
-            let config = app
-                .config()
-                .app
-                .windows
-                .first()
-                .cloned()
-                .ok_or("missing window configuration")?;
-            app.manage(commands::AppState {
-                data_dir: data_dir.clone(),
-                opened: Mutex::new(HashSet::new()),
-            });
-            WebviewWindowBuilder::from_config(app.handle(), &config)?
-                .data_directory(data_dir.join("webview"))
-                .build()?;
+    let app = tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
+        .manage(state)
+        .setup(|app| {
+            window::create(app.handle(), window::MAIN)?;
             Ok(())
+        })
+        .on_window_event(|window, event| {
+            if matches!(event, WindowEvent::CloseRequested { .. }) {
+                window::remember(window.app_handle(), window.label());
+            }
         })
         .invoke_handler(tauri::generate_handler![
             commands::app_info,
+            commands::git_detect,
             commands::settings_load,
             commands::settings_save,
             commands::repo_pick,
             commands::repo_recent,
             commands::repo_open,
+            commands::repo_security,
+            commands::repo_trust,
             commands::git_run,
+            commands::git_cancel,
+            commands::identity_load,
+            commands::identity_detect,
+            commands::identity_save,
+            commands::token_status,
+            commands::token_save,
+            commands::token_unlock,
+            commands::token_forget,
+            commands::open_data_folder,
         ])
-        .run(tauri::generate_context!())
-        .expect("failed to start Kekenik");
+        .build(tauri::generate_context!());
+    match app {
+        Ok(app) => app.run(|app, event| {
+            // macOS "Quit" does not ask the window to close first.
+            if matches!(event, RunEvent::ExitRequested { .. }) {
+                window::remember(app, window::MAIN);
+            }
+        }),
+        Err(error) => {
+            startup::show_blocking_error(&startup::StartupError::Window(error.to_string()));
+            std::process::exit(1);
+        }
+    }
 }

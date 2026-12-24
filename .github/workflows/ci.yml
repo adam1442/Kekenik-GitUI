@@ -55,11 +55,11 @@ jobs:
       - run: npm ci
       # Tauri's compile-time context needs the frontend to exist.
       - run: npm run build:tauri-web
-      - run: cargo fmt --check
+      - run: cargo fmt --all --check
         working-directory: src-tauri
-      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo clippy --locked --workspace --all-targets -- -D warnings
         working-directory: src-tauri
-      - run: cargo test --locked
+      - run: cargo test --locked --workspace
         working-directory: src-tauri
       - run: npx tauri build --no-bundle -- --locked
       - name: Smoke test the portable executable
