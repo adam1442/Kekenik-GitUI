@@ -159,3 +159,9 @@ jsdom moved to 29.1.1 (tests only) to clear a `parse5` advisory.
 1366×768 at 150 % leaves about 911×464 logical pixels, less than the earlier
 minimum of 1024×640. The minimum is now 860×460, the window is maximized when
 it does not fit the screen, and the `tiny` CSS variant tightens the layout.
+
+## macOS builds run on `macos-15-intel`
+
+Jobs on `macos-latest` (arm64) were cancelled repeatedly because GitHub had no free runner.
+The release still builds a universal app; its smoke test now exercises the x86_64 slice.
+GitHub will retire Intel runners, so move back to an arm64 label before then.
