@@ -12,7 +12,9 @@ React UI (src/features, src/components)
 
 | Path | Role |
 | --- | --- |
-| `src/app` | theme, next-step logic, palette actions, app tests |
+| `src/app` | theme, next-step and sync-button logic, palette actions, app tests |
+| `src/features/changes` | file list, diff viewer, commit box, dialogs, Git actions |
+| `src/features/sync` | sync button, fetch/pull/push with progress |
 | `src/github` | GitHub REST calls and parsing, over an injected transport |
 | `src/features/onboarding` | sign-in, clone, create, publish, dialogs |
 | `src/git` | argument builders, porcelain parsers, workflows, redaction |

@@ -53,3 +53,16 @@
 25. **The project switcher is a dialog**, because a menu cannot hold a search box.
 26. **The sidebar stays on the Welcome screen** (the design has none), so that
     Settings and the other views remain visible to a first-time user.
+27. **The checkboxes are the Git index.** A checked file is staged and a partly
+    checked one has staged and unstaged parts, so file, block and line staging
+    are one model and other Git tools see the same state.
+28. **The sync button replaces the fetch button** and the separate publish
+    button; `src/app/sync-state.ts` decides what it does.
+29. **Pull defaults to fast-forward only.** When both sides moved, "Sync" stops
+    and offers merge or rebase as fixes; the choice can be made permanent.
+30. **highlight.js, line by line.** Small, offline and loaded on demand. A
+    construct spanning lines (block comment) may be coloured only partly.
+31. **The watcher is `notify` in the core crate**; TypeScript debounces. Git
+    internals that change nothing visible are filtered out.
+32. **Notifications are custom Sonner toasts** to match the design.
+33. **Commit drafts live in `settings.json`** (30 projects), keyed by path.

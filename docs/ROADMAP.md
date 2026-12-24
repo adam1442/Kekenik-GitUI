@@ -25,7 +25,11 @@
 - [x] Folder drop, project switcher with search and remove, trust prompt
 - [ ] Onboarding checked by hand on Windows with a real GitHub account
 ## 5. Changes and sync
-- [ ] Stage, diff viewer, commit, discard with recovery, pull, push, sync menu
+- [x] Stage files, blocks and lines; unified and split diff; image preview
+- [x] Commit (amend, co-authors, saved draft), discard and stash with undo
+- [x] Publish branch, fetch, pull, push, force-with-lease, sync menu
+- [x] Next-step hints, toasts, file watcher
+- [ ] Changes screen checked by hand on Windows 10
 ## 6. Commit graph
 - [ ] History view, graph lanes, commit inspector
 ## 7. Branches, conflicts, stashes
