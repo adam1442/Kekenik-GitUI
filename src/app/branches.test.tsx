@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { App } from "@/App";
+import { useBranchesView } from "@/features/branches/Branches";
 import { temporaryRepositories } from "@/git/tests/helpers";
 import { createMemoryPlatform } from "@/platform/memory";
 import type { GitRunner } from "@/platform/types";
@@ -58,6 +59,7 @@ afterEach(async () => {
   useChanges.setState(useChanges.getInitialState());
   useSettings.setState(useSettings.getInitialState());
   useRepoState.setState(useRepoState.getInitialState());
+  useBranchesView.setState(useBranchesView.getInitialState());
 });
 
 async function openProject() {
@@ -140,5 +142,17 @@ describe("branches, conflicts and saved work", () => {
     fireEvent.change(screen.getByLabelText("Tag name"), { target: { value: "v1.0.0" } });
     await click("Create tag");
     await waitFor(() => expect(project.git("tag")).toBe("v1.0.0\n"), slow);
+  }, 30_000);
+
+  it("offers branch actions on right-click and asks before deleting", async () => {
+    const project = await openProject();
+    useApp.getState().setView("branches");
+    fireEvent.contextMenu(await screen.findByRole("button", { name: /^feature/ }, slow));
+    fireEvent.click(await screen.findByRole("menuitem", { name: /^Delete feature/ }));
+    expect(await screen.findByText(/1 commit on it is not in/)).toBeTruthy();
+    expect(project.git("branch")).toContain("feature");
+    const buttons = screen.getAllByRole("button", { name: "Delete feature" });
+    fireEvent.click(buttons.at(-1)!);
+    await waitFor(() => expect(project.git("branch")).not.toContain("feature"), slow);
   }, 30_000);
 });

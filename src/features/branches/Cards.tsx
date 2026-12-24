@@ -6,18 +6,12 @@ import { Button } from "@/components/ui/button";
 import { currentRepo } from "@/features/changes/operations";
 import { isValidRefName, type Ref } from "@/git";
 import { aheadBehind } from "@/git/sync";
-import { isProtectedName, mergeName } from "@/git/overview";
+import { mergeName } from "@/git/overview";
 import { t } from "@/i18n/en";
-import { askToConfirm } from "@/stores/confirm";
 import { useApp } from "@/stores/app";
 import { cn } from "@/utils/cn";
-import {
-  confirmMerge,
-  newBranch,
-  removeBranch,
-  removeRemoteBranch,
-  switchTo,
-} from "./actions";
+import { confirmMerge, newBranch, switchTo } from "./actions";
+import { confirmDelete } from "./confirm";
 import { CreateDiagram, DeleteDiagram, MergeDiagram, SwitchDiagram } from "./Diagrams";
 
 const words = t.branches;
@@ -90,25 +84,6 @@ export function Cards({ selected, refs }: { selected: Ref; refs: Ref[] }) {
     event.preventDefault();
     if (!valid) return;
     void newBranch(name).then((done) => done && setName(""));
-  };
-
-  const remove = () => {
-    const unmerged = counts?.incoming ?? 0;
-    const lines = [
-      remote ? words.delete.remote : words.delete.local,
-      unmerged ? words.delete.unmerged(unmerged, here) : "",
-      isProtectedName(selected.name.split("/").at(-1)!) ? words.protectedHint : "",
-    ];
-    askToConfirm({
-      title: words.delete.confirmTitle(selected.name),
-      description: lines.filter(Boolean).join(" "),
-      confirm: words.delete.button(selected.name),
-      danger: true,
-      onConfirm: () =>
-        void (remote
-          ? removeRemoteBranch(selected)
-          : removeBranch(selected.name, unmerged > 0)),
-    });
   };
 
   return (
@@ -204,7 +179,7 @@ export function Cards({ selected, refs }: { selected: Ref; refs: Ref[] }) {
             <Button
               className={cn("w-full", DANGER_BUTTON)}
               disabled={!counts && !!repository.head}
-              onClick={remove}
+              onClick={() => void confirmDelete(selected)}
             >
               {words.delete.button(selected.name)}
             </Button>

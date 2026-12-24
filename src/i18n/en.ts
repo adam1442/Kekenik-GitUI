@@ -15,6 +15,12 @@ export const en = {
     settings: { label: "Settings", hint: "Preferences" },
   },
   titleBar: {
+    operation: {
+      merge: "merging",
+      rebase: "rebasing",
+      "cherry-pick": "cherry-picking",
+      revert: "reverting",
+    },
     repository: "Switch project folder",
     noRepository: "No project open",
     openFolder: "Open a folder…",

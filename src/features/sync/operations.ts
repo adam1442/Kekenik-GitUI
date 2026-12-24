@@ -84,6 +84,7 @@ export function fetchUpdates() {
 async function pullInto(repo: Repo, mode: PullMode, options: RunOptions) {
   const { result } = await pull(repo, mode, options);
   if (result === "conflicts") {
+    useApp.getState().setView("changes");
     notify({
       kind: "error",
       title: t.sync.conflicts,

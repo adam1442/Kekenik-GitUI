@@ -11,6 +11,7 @@ import {
 import { SyncButton } from "@/features/sync/SyncButton";
 import { t } from "@/i18n/en";
 import type { System } from "@/platform/types";
+import { useRepoState } from "@/stores/repo-state";
 import { useApp } from "@/stores/app";
 import { useGitHub } from "@/stores/github";
 import { cn } from "@/utils/cn";
@@ -52,6 +53,9 @@ function GitHubButton() {
 
 function BranchSwitcher() {
   const repository = useApp((s) => s.repository);
+  const operation = useRepoState((s) =>
+    s.path === repository?.path ? s.operation : null,
+  );
   if (!repository) return null;
   return (
     <Button
@@ -62,6 +66,7 @@ function BranchSwitcher() {
       <span className="size-2.5 shrink-0 rounded-full bg-branch-feat-a" aria-hidden />
       <span className="max-w-44 truncate font-mono text-mono-sm">
         {repository.branch ?? t.titleBar.detached}
+        {operation && ` (${t.titleBar.operation[operation]})`}
       </span>
     </Button>
   );

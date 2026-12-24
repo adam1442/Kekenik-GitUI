@@ -54,7 +54,7 @@ function Row(props: {
   selected: string | undefined;
   target: boolean;
   onSelect: (fullName: string) => void;
-  onMenu: (ref: Ref) => void;
+  onMenu: (ref: Ref, x: number, y: number) => void;
   onDragStart: (event: PointerEvent, ref: Ref) => void;
 }) {
   const {
@@ -85,11 +85,11 @@ function Row(props: {
         onClick={() => onSelect(branch.fullName)}
         onContextMenu={(e) => {
           e.preventDefault();
-          onMenu(branch);
+          onMenu(branch, e.clientX, e.clientY);
         }}
         onPointerDown={(e) => onDragStart(e, branch)}
         className={cn(
-          "flex w-full touch-none items-center gap-3 rounded-sm border px-3 py-2 text-start",
+          "flex w-full items-center gap-3 rounded-sm border px-3 py-2 text-start",
           active
             ? "border-primary/60 bg-secondary-container text-on-secondary-container"
             : "border-outline-variant bg-surface-container hover:bg-surface-high",
@@ -129,7 +129,7 @@ export function BranchList(props: {
   overview: Overview;
   selected: string | undefined;
   onSelect: (fullName: string) => void;
-  onMenu: (ref: Ref) => void;
+  onMenu: (ref: Ref, x: number, y: number) => void;
 }) {
   const { branches, overview, selected, onSelect, onMenu } = props;
   // The desktop shell owns file drops, so HTML drag and drop is not available.

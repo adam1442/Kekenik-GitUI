@@ -14,6 +14,7 @@ import { useApp } from "@/stores/app";
 import { cn } from "@/utils/cn";
 import { lookAt, rename } from "./actions";
 import { BranchList, dotColor } from "./BranchList";
+import { BranchMenu, type MenuTarget } from "./BranchMenu";
 import { Cards } from "./Cards";
 import { Tags } from "./Tags";
 
@@ -61,6 +62,7 @@ export function Branches() {
   const [loaded, setLoaded] = useState<{ path: string; overview: Overview } | null>(null);
   const [chosen, setChosen] = useState<string | null>(null);
   const [filter, setFilter] = useState("");
+  const [menu, setMenu] = useState<MenuTarget | null>(null);
   const [renaming, setRenaming] = useState<string | null>(null);
 
   // A new snapshot follows every action and every change seen on disk.
@@ -150,7 +152,10 @@ export function Branches() {
             overview={overview}
             selected={selected?.fullName}
             onSelect={setChosen}
-            onMenu={(ref) => setChosen(ref.fullName)}
+            onMenu={(branch, x, y) => {
+              setChosen(branch.fullName);
+              setMenu({ branch, x, y });
+            }}
           />
           <p className="border-t border-outline-variant p-2 text-body-sm text-on-surface-variant">
             {words.dragHint}
@@ -191,6 +196,14 @@ export function Branches() {
           </section>
         )}
       </div>
+      {menu && (
+        <BranchMenu
+          target={menu}
+          refs={overview.refs}
+          onRename={setRenaming}
+          onClose={() => setMenu(null)}
+        />
+      )}
       {renaming && <RenameDialog branch={renaming} onClose={() => setRenaming(null)} />}
     </div>
   );
