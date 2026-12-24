@@ -184,6 +184,9 @@ export const en = {
     loading: "Loading repositories…",
     empty: "No repositories found.",
     more: "Load more",
+    retry: "Try again",
+    passwordInUrl:
+      "Remove the password or token from the address. Sign in on the left instead.",
     signInFirst:
       "Sign in on the left to see your repositories, or use “By address” to clone without an account.",
     url: "Repository address",

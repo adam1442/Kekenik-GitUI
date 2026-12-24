@@ -75,6 +75,7 @@ export async function publishProject(
   user: GitHubUser,
   request: PublishRequest,
   onProgress?: (progress: Progress) => void,
+  signal?: AbortSignal,
 ) {
   let target;
   try {
@@ -92,6 +93,9 @@ export async function publishProject(
   try {
     await push(repo, {
       remote: "origin",
+      signal,
+      // A first upload can be large; the user can stop it.
+      timeoutMs: 6 * 60 * 60 * 1000,
       onProgress: (line) => {
         const progress = parseProgress(line);
         if (progress) onProgress?.(progress);

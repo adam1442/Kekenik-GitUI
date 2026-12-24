@@ -25,7 +25,7 @@ export function RepositoryList({
 }) {
   const list = useGitHub((s) => s.lists[filter]);
   const loading = useGitHub((s) => s.loading);
-  const error = useGitHub((s) => s.error);
+  const error = useGitHub((s) => s.listError);
   const [query, setQuery] = useState("");
   const scroller = useRef<HTMLDivElement>(null);
   const copy = t.clone;
@@ -62,6 +62,14 @@ export function RepositoryList({
         onChange={(event) => setQuery(event.target.value)}
       />
       <InlineError error={error} />
+      {error && (
+        <Button
+          className="self-start"
+          onClick={() => useGitHub.setState({ listError: null })}
+        >
+          {copy.retry}
+        </Button>
+      )}
       <div
         ref={scroller}
         role="radiogroup"

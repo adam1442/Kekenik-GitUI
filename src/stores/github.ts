@@ -10,6 +10,11 @@ import {
 import type { Platform, PlatformError, TokenMode, TokenStatus } from "@/platform/types";
 import { toPlatformError } from "./app";
 
+export const toGitHubError = (error: unknown): PlatformError =>
+  error instanceof GitHubError
+    ? { code: error.code, detail: error.detail }
+    : toPlatformError(error);
+
 /** Stops "load everything for search" on enormous accounts. */
 const MAX_PAGES = 20;
 
@@ -26,6 +31,8 @@ interface GitHubState {
   busy: boolean;
   loading: boolean;
   error: PlatformError | null;
+  /** A failure while listing repositories. */
+  listError: PlatformError | null;
   /** Reads what is stored; no network. */
   readStatus(platform: Platform): Promise<void>;
   /** Looks up who the stored token belongs to. */
@@ -46,21 +53,13 @@ export const useGitHub = create<GitHubState>()((set, get) => {
   /** Counts sign-ins and sign-outs, so late answers of an old account are dropped. */
   let session = 0;
 
-  const fail = (error: unknown) =>
-    set({
-      error:
-        error instanceof GitHubError
-          ? { code: error.code, detail: error.detail }
-          : toPlatformError(error),
-    });
-
   async function act(task: () => Promise<void>) {
     if (get().busy) return;
     set({ busy: true, error: null });
     try {
       await task();
     } catch (error) {
-      fail(error);
+      set({ error: toGitHubError(error) });
     }
     set({ busy: false });
   }
@@ -68,7 +67,7 @@ export const useGitHub = create<GitHubState>()((set, get) => {
   async function identify(platform: Platform) {
     const user = await getUser(platform.github);
     session += 1;
-    set({ user, lists: {} });
+    set({ user, lists: {}, listError: null });
   }
 
   return {
@@ -78,11 +77,12 @@ export const useGitHub = create<GitHubState>()((set, get) => {
     busy: false,
     loading: false,
     error: null,
+    listError: null,
     async readStatus(platform) {
       try {
         set({ status: await platform.system.token.status() });
       } catch (error) {
-        fail(error);
+        set({ error: toGitHubError(error) });
       }
     },
     verify: (platform) => act(() => identify(platform)),
@@ -109,12 +109,12 @@ export const useGitHub = create<GitHubState>()((set, get) => {
       act(async () => {
         const status = await platform.system.token.forget();
         session += 1;
-        set({ status, user: null, lists: {} });
+        set({ status, user: null, lists: {}, listError: null });
       }),
     async load(platform, filter, everything = false) {
       if (get().loading) return;
       const started = session;
-      set({ loading: true, error: null });
+      set({ loading: true, listError: null });
       try {
         for (;;) {
           const list = get().lists[filter] ?? { items: [], page: 0, more: true };
@@ -134,7 +134,7 @@ export const useGitHub = create<GitHubState>()((set, get) => {
           if (!everything) break;
         }
       } catch (error) {
-        fail(error);
+        set({ listError: toGitHubError(error) });
       }
       set({ loading: false });
     },

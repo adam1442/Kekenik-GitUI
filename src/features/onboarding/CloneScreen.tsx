@@ -30,7 +30,9 @@ export function CloneScreen({ platform }: { platform: Platform }) {
   const tab = chosen ?? "all";
   const url = tab === "url" ? typed.trim() : signedIn ? picked : "";
   const folder = name ?? (url ? directoryFromUrl(url) : "");
-  const validUrl = isValidRemoteUrl(url);
+  // A password in the address would be saved in the project's settings.
+  const secretInUrl = /^https?:\/\/[^/@]*:[^/@]*@/i.test(url);
+  const validUrl = isValidRemoteUrl(url) && !secretInUrl;
   const validName = isValidDirectoryName(folder);
 
   async function chooseFolder() {
@@ -75,7 +77,7 @@ export function CloneScreen({ platform }: { platform: Platform }) {
                 onClick={() => {
                   setChosen(id);
                   setName(null);
-                  useGitHub.setState({ error: null });
+                  useGitHub.setState({ listError: null });
                 }}
               >
                 {copy.filters[id]}
@@ -100,6 +102,9 @@ export function CloneScreen({ platform }: { platform: Platform }) {
               />
             </label>
             <p className="text-body-sm text-on-surface-variant">{copy.urlHint}</p>
+            {secretInUrl && (
+              <p className="text-body-sm text-error">{copy.passwordInUrl}</p>
+            )}
           </div>
         ) : signedIn ? (
           <RepositoryList

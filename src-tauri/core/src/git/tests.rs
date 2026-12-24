@@ -434,3 +434,26 @@ fn rejects_ways_out_of_the_project() {
         assert!(validate_stdin(&hash, Some(input)).is_err(), "{input}");
     }
 }
+
+#[test]
+fn creates_and_downloads_into_a_folder_that_is_not_a_project() {
+    let fixture = Fixture::new();
+    fixture.git(&["commit", "--quiet", "--allow-empty", "-m", "first"]);
+    let plain = fixture.temp.path().join("plain");
+    fs::create_dir_all(&plain).unwrap();
+    let source = fixture.repo().to_string_lossy().replace('\\', "/");
+    for list in [
+        &["clone", "--progress", "--", &source, "copy"][..],
+        &["init", "--initial-branch=main"],
+    ] {
+        let output = fixture
+            .run(Request {
+                repository: plain.clone(),
+                args: args(list),
+                ..Request::default()
+            })
+            .unwrap();
+        assert_eq!(output.code, 0, "{list:?}: {}", output.stderr);
+    }
+    assert!(plain.join("copy/.git").is_dir() && plain.join(".git").is_dir());
+}

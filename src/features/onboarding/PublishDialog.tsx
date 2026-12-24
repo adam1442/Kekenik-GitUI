@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { firstCommit, hasCommits, publishProject } from "@/app/projects";
 import { InlineError } from "@/components/ErrorNotice";
@@ -24,6 +24,7 @@ export function PublishDialog({ platform }: { platform: Platform }) {
   const [progress, setProgress] = useState("");
   const [error, setError] = useState<PlatformError | null>(null);
   const copy = t.publish;
+  const abort = useRef<AbortController | null>(null);
   const path = repository?.path;
   const close = () => !busy && useApp.getState().showDialog(null);
 
@@ -68,6 +69,8 @@ export function PublishDialog({ platform }: { platform: Platform }) {
   function submit(event: FormEvent) {
     event.preventDefault();
     if (!user || !path) return;
+    abort.current = new AbortController();
+    const { signal } = abort.current;
     void run(async () => {
       const target = await publishProject(
         platform,
@@ -75,6 +78,7 @@ export function PublishDialog({ platform }: { platform: Platform }) {
         user,
         { name, description, private: isPrivate },
         ({ phase, percent }) => setProgress(`${phase} ${percent}%`),
+        signal,
       );
       await useApp.getState().refresh();
       toast.success(copy.done(target.fullName));
@@ -165,7 +169,7 @@ export function PublishDialog({ platform }: { platform: Platform }) {
           )}
           <InlineError error={error} />
           <div className="flex justify-end gap-2">
-            <Button size="lg" onClick={close}>
+            <Button size="lg" onClick={() => (busy ? abort.current?.abort() : close())}>
               {t.common.cancel}
             </Button>
             <Button
