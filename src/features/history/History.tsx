@@ -200,9 +200,9 @@ export function History() {
             <GraphTable key={repository.path} highlight={highlight} />
           ) : (
             <div className="grid h-full place-items-center rounded-md border border-outline-variant bg-surface-lowest p-6 text-center">
-              {loading || !rows ? (
+              {loading || (!rows && !error) ? (
                 <p className="text-on-surface-variant">{words.loading}</p>
-              ) : (
+              ) : error ? null : (
                 <div>
                   <h2 className="text-title-md">{words.empty}</h2>
                   <p className="text-on-surface-variant">{words.emptyBody}</p>

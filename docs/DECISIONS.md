@@ -66,3 +66,29 @@
     internals that change nothing visible are filtered out.
 32. **Notifications are custom Sonner toasts** to match the design.
 33. **Commit drafts live in `settings.json`** (30 projects), keyed by path.
+
+## Commit graph
+
+- **Own lane layout** (`src/git/graph/`), pure and incremental: state plus the
+  next page gives rows. Lanes never move sideways (no compaction), so a line can
+  be followed by eye and earlier rows never change, except the last one.
+- **One SVG per visible row, not a canvas.** Only about 30 rows are mounted; each
+  draws the lines from the row above and to the row below, clipped to itself.
+  Text, rings and theme tokens need no redraw code. Canvas was not measured;
+  reconsider only if scrolling is slow on real hardware.
+- **No Web Worker.** Laying out a page of 2,000 commits takes under 35 ms and
+  20,000 commits about 0.1–0.2 s in total (Node 20, 2 CPUs; see
+  `performance.test.ts`), split over the pages read while scrolling.
+- **Paging** is `git log --skip`. The first page is 500, later ones 2,000. When
+  refs, HEAD or the presence of changes differ, the loaded range is read again
+  (at most 10,000).
+- **Main branch** (`main`, `master`, `trunk`, local or remote; otherwise HEAD)
+  owns the left column. With a branch filter, that branch does.
+- **Colors:** twelve `--lane-N` tokens per theme, at least 4.5:1 against the
+  list (tested). The light theme uses darker shades than the design so pill text
+  stays readable. A branch name always hashes to the same color.
+- **Search** runs one `git log` per kind (message, author, file) plus a hash
+  lookup, 200 results each, and shows a list instead of a graph with holes.
+  Case is ignored; for file names only for ASCII letters.
+- The graph table is `dir="ltr"`: lanes and their connectors are directional.
+  Messages use `dir="auto"`. Mirroring it for RTL languages is left for later.

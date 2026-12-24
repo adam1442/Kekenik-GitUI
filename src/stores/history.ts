@@ -204,8 +204,20 @@ export const useHistory = create<HistoryState>()((set, get) => ({
   select: (selected) => set({ selected, picked: selected !== null }),
 
   async show(oid) {
+    const { path } = get();
     const found = () => get().layout?.rows.some((r) => r.commit.oid === oid);
-    while (!found() && get().hasMore && !get().error) await get().loadMore();
+    while (!found() && get().path === path) {
+      if (get().loading) {
+        // A reload is running; asking for a page now would spin without pause.
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        continue;
+      }
+      if (!get().hasMore) break;
+      const before = get().layout?.rows.length;
+      await get().loadMore();
+      // A failed or useless page must not be asked for again and again.
+      if (!get().loading && get().layout?.rows.length === before) break;
+    }
     if (!found()) return false;
     set({
       selected: oid,

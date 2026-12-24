@@ -210,6 +210,11 @@ export function GraphTable({ highlight }: { highlight: number | null }) {
               aria-label={t.history.list}
               aria-activedescendant={selected ? `commit-${selected}` : undefined}
               onKeyDown={move}
+              onContextMenu={(e) => {
+                // From the keyboard the event comes from the list, not a row.
+                if (e.target !== e.currentTarget) return;
+                setMenuRow(rows.find((r) => r.commit.oid === selected) ?? null);
+              }}
               onMouseLeave={() => setHovered(null)}
               onWheel={(e) => {
                 if (e.shiftKey && bar.current)
