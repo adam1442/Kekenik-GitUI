@@ -25,6 +25,7 @@ fn neutral_value(key: &str) -> Option<&'static str> {
         ("merge", "driver") => "false",
         ("hook", "command") => "true",
         ("gpg", "program") => "false",
+        ("gpg", "defaultkeycommand") => "",
         ("core", "alternaterefscommand") => "true",
         ("core", "gitproxy" | "sshcommand" | "askpass") => "",
         _ => return None,
@@ -112,6 +113,9 @@ impl Policy<'_> {
             set("core.gitProxy", "");
             set("fetch.recurseSubmodules", "false");
             set("diff.ignoreSubmodules", "dirty");
+            set("submodule.recurse", "false");
+            set("push.recurseSubmodules", "no");
+            set("log.showSignature", "false");
             for key in self.local_keys {
                 if let Some(value) = neutral_value(key) {
                     set(key, value);

@@ -6,6 +6,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, RwLock};
 use std::time::Duration;
 
+use kekenik_core::git::allow::{self, Kind};
 use kekenik_core::git::discover::{discover, GitInfo};
 use kekenik_core::git::identity::{self, Identity};
 use kekenik_core::git::queue::Queue;
@@ -13,7 +14,7 @@ use kekenik_core::git::run::{Output, Request, Runner};
 use kekenik_core::git::{harden, GitError};
 use kekenik_core::logging::Logger;
 use kekenik_core::secrets::{Mode, SecretError, Status, TokenVault};
-use kekenik_core::{bytes, store};
+use kekenik_core::{bytes, files, store};
 use serde::Serialize;
 use tauri::ipc::Channel;
 use tauri::{AppHandle, Manager, State};
@@ -29,6 +30,8 @@ pub struct AppState {
     git: RwLock<GitInfo>,
     /// Repositories opened in this session; git runs nowhere else.
     opened: Mutex<HashSet<String>>,
+    /// Folders picked for creating or downloading a project.
+    picked: Mutex<HashSet<String>>,
     queue: Queue,
     operations: Mutex<HashMap<String, Arc<AtomicBool>>>,
     vault: TokenVault,
@@ -48,6 +51,7 @@ impl AppState {
             log: Arc::new(Logger::new(&paths.data_dir)),
             git: RwLock::new(find_git(&paths.program_dir)),
             opened: Mutex::default(),
+            picked: Mutex::default(),
             queue: Queue::default(),
             operations: Mutex::default(),
             vault: TokenVault::new(&paths.data_dir),
@@ -361,14 +365,18 @@ pub async fn git_run(
     timeout_ms: Option<u64>,
     on_progress: Channel<String>,
 ) -> Result<GitOutput, CommandError> {
-    state.ensure_opened(&repository)?;
+    // `init` and `clone` also run in a folder the user picked for them.
+    let creating = args.first().is_some_and(|a| a == "init" || a == "clone");
+    if !(creating && lock(&state.picked).contains(&repository)) {
+        state.ensure_opened(&repository)?;
+    }
     // Registered before any waiting so that an early cancel is not lost.
     let cancel = Arc::new(AtomicBool::new(false));
     if let Some(id) = &operation_id {
         lock(&state.operations).insert(id.clone(), cancel.clone());
     }
     let result = blocking(app, move |state| {
-        let network = args.first().is_some_and(|a| a == "fetch");
+        let network = matches!(allow::validate(&args), Ok(Kind::Network));
         let request = Request {
             repository: PathBuf::from(bytes::to_os(&repository)),
             trusted: state.trusted(&repository)?,
@@ -398,6 +406,105 @@ pub async fn git_run(
         lock(&state.operations).remove(id);
     }
     result
+}
+
+#[tauri::command]
+pub async fn folder_pick(app: AppHandle) -> Result<Option<String>, CommandError> {
+    let dialog = app.clone();
+    blocking(app, move |state| {
+        let Some(folder) = dialog.dialog().file().blocking_pick_folder() else {
+            return Ok(None);
+        };
+        let folder = folder
+            .into_path()
+            .map_err(|error| CommandError::new("io", error))?;
+        let folder = bytes::from_os(folder.as_os_str());
+        lock(&state.picked).insert(folder.clone());
+        Ok(Some(folder))
+    })
+    .await
+}
+
+/// Opens a project created in a picked folder, or in the folder `name` in it.
+#[tauri::command]
+pub async fn repo_adopt(
+    app: AppHandle,
+    folder: String,
+    name: Option<String>,
+) -> Result<String, CommandError> {
+    blocking(app, move |state| {
+        if !lock(&state.picked).contains(&folder) {
+            return Err(CommandError::new("not-allowed", folder));
+        }
+        let mut path = PathBuf::from(bytes::to_os(&folder));
+        if let Some(name) = name {
+            let mut parts = Path::new(&name).components();
+            match (parts.next(), parts.next()) {
+                (Some(std::path::Component::Normal(part)), None) => path.push(part),
+                _ => return Err(CommandError::new("not-allowed", name)),
+            }
+        }
+        register(state, path)
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn file_read(
+    app: AppHandle,
+    repository: String,
+    path: String,
+) -> Result<files::Content, CommandError> {
+    blocking(app, move |state| {
+        state.ensure_opened(&repository)?;
+        Ok(files::read(Path::new(&bytes::to_os(&repository)), &path)?)
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn file_write(
+    app: AppHandle,
+    repository: String,
+    path: String,
+    text: String,
+) -> Result<(), CommandError> {
+    blocking(app, move |state| {
+        state.ensure_opened(&repository)?;
+        Ok(files::write(
+            Path::new(&bytes::to_os(&repository)),
+            &path,
+            &text,
+        )?)
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn repo_state_exists(
+    app: AppHandle,
+    repository: String,
+    name: String,
+) -> Result<bool, CommandError> {
+    blocking(app, move |state| {
+        state.ensure_opened(&repository)?;
+        let root = PathBuf::from(bytes::to_os(&repository));
+        let request = Request {
+            repository: root.clone(),
+            args: vec!["rev-parse".into(), "--git-dir".into()],
+            trusted: state.trusted(&repository)?,
+            ..Request::default()
+        };
+        let output = state
+            .runner()?
+            .run(request, &state.queue, &AtomicBool::new(false))?;
+        if output.code != 0 {
+            return Err(CommandError::new("not-a-repository", output.stderr));
+        }
+        let git_dir = bytes::to_os(output.stdout.trim_end_matches(['\n', '\r']));
+        Ok(files::state_exists(&root.join(git_dir), &name)?)
+    })
+    .await
 }
 
 #[tauri::command]

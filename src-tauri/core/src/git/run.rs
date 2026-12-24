@@ -199,6 +199,7 @@ impl Runner {
         cancel: &AtomicBool,
     ) -> Result<Output, GitError> {
         let kind = allow::validate(&request.args)?;
+        allow::validate_stdin(&request.args, request.stdin.as_deref())?;
         // Otherwise a missing folder looks exactly like a missing Git.
         if !request.repository.is_dir() {
             return Err(GitError::MissingFolder(
@@ -227,7 +228,7 @@ impl Runner {
             // Submodules have their own config, which was not inspected.
             match subcommand.as_str() {
                 "status" => command.arg("--ignore-submodules=dirty"),
-                "fetch" => command.arg("--no-recurse-submodules"),
+                "fetch" | "push" => command.arg("--no-recurse-submodules"),
                 _ => &mut command,
             };
         }

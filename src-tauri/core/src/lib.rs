@@ -2,6 +2,7 @@
 //! built and tested without a webview.
 
 pub mod bytes;
+pub mod files;
 pub mod git;
 pub mod logging;
 pub mod paths;

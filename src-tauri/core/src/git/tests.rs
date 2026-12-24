@@ -6,7 +6,7 @@ use std::process::Command;
 use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex};
 
-use super::allow::{validate, Kind};
+use super::allow::{validate, validate_stdin, Kind};
 use super::discover::{discover, parse_version, GitInfo};
 use super::harden::{blocked_keys, Policy};
 use super::identity::{self, Identity};
@@ -128,7 +128,7 @@ fn rejects_dangerous_input() {
         &["fetch", "../other"],
         &["fetch", "origin", "main:main"],
         &["status", "-c", "core.pager=sh"],
-        &["remote", "add", "x", "y"],
+        &["remote", "add", "x", "ext::y"],
         &["fetch", "--", "origin"],
         &["add", "--pathspec-from-file=/etc/passwd"],
         &["add", "file"],
@@ -357,4 +357,80 @@ fn prefers_the_bundled_git_and_reports_old_ones() {
     fake(&temp.path().join("git/bin"), "2.20.0");
     let info = discover(temp.path(), std::env::var_os("PATH").as_deref());
     assert!(!info.bundled && info.usable);
+}
+
+/// Written by `src/git/tests/args.test.ts`: one of every command the engine builds.
+#[test]
+fn accepts_everything_the_engine_builds() {
+    let samples: Vec<Vec<String>> =
+        serde_json::from_str(include_str!("../../git-commands.json")).unwrap();
+    assert!(samples.len() > 60);
+    for list in samples {
+        assert!(validate(&list).is_ok(), "{list:?}: {:?}", validate(&list));
+    }
+}
+
+#[test]
+fn rejects_ways_out_of_the_project() {
+    for list in [
+        &[
+            "diff",
+            "--no-ext-diff",
+            "--no-textconv",
+            "/etc/passwd",
+            "/etc/hosts",
+        ][..],
+        &["diff", "--no-ext-diff", "--no-textconv", "--", "../x", "y"],
+        &[
+            "diff",
+            "--no-ext-diff",
+            "--no-textconv",
+            "--no-index",
+            "a",
+            "b",
+        ],
+        &["diff", "--numstat"],
+        &["show", "HEAD"],
+        &["hash-object", "-w", "--", "/etc/passwd"],
+        &["hash-object", "-w", "/etc/passwd"],
+        &["push", "origin"],
+        &["push", "origin", "+main"],
+        &["push", "origin", ":main"],
+        &["push", "--force", "origin", "main"],
+        &["push", "--mirror", "origin", "main"],
+        &["push", "https://example.invalid/x", "main"],
+        &["clone", "--progress", "--", "ext::sh -c id", "x"],
+        &[
+            "clone",
+            "--progress",
+            "--",
+            "https://example.invalid/x",
+            "../x",
+        ],
+        &["clone", "--upload-pack=x", "--", "a", "b"],
+        &["remote", "add", "o", "ext::sh -c id"],
+        &["config", "core.pager", "x"],
+        &["config", "--null", "--get-regexp", ".*"],
+        &["update-ref", "refs/heads/main", "HEAD"],
+        &["update-ref", "-d", "refs/heads/main"],
+        &["rebase", "--exec=id", "main"],
+        &["rebase", "--interactive", "main"],
+        &["rebase", "main", "other"],
+        &["clean", "-f", "-q"],
+        &["clean", "-f", "-q", "--"],
+        &["clean", "-f", "-q", "--", ":/"],
+        &["checkout", "--theirs"],
+        &["checkout", "main"],
+        &["restore", "--worktree"],
+        &["stash"],
+        &["stash", "clear"],
+        &["submodule", "update"],
+    ] {
+        assert!(validate(&args(list)).is_err(), "{list:?}");
+    }
+    let hash = args(&["hash-object", "-w", "--stdin-paths"]);
+    assert!(validate_stdin(&hash, Some("a b.txt\nدو/سه\n")).is_ok());
+    for input in ["/etc/passwd\n", "a/../../x\n", "\"..\\057x\"\n"] {
+        assert!(validate_stdin(&hash, Some(input)).is_err(), "{input}");
+    }
 }
