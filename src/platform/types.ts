@@ -109,6 +109,23 @@ export interface GitHubTransport {
   request(method: "GET" | "POST", path: string, body?: string): Promise<GitHubResponse>;
 }
 
+export interface UpdateStatus {
+  /** This copy is a release package that can replace itself. */
+  supported: boolean;
+  /** A newer published release, or `null` when up to date. */
+  available: { version: string; notes: string; size: number } | null;
+}
+
+/** The portable updater; the work and all verification happen in Rust. */
+export interface Updater {
+  check(): Promise<UpdateStatus>;
+  /** `onProgress` reports the bytes received so far. */
+  download(onProgress: (received: number) => void): Promise<void>;
+  cancel(): Promise<void>;
+  /** Swaps the files and restarts; the app closes when this succeeds. */
+  install(): Promise<void>;
+}
+
 export interface System {
   /** True inside the desktop shell, where window controls and Git exist. */
   isDesktop: boolean;
@@ -137,6 +154,7 @@ export interface System {
   /** Opens a github.com page in the browser. */
   openWeb(url: string): Promise<void>;
   /** The preferred editor; `null` means automatic. Picked in a native dialog. */
+  updater: Updater;
   editor: {
     get(): Promise<string | null>;
     pick(): Promise<string | null>;

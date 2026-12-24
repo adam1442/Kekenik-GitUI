@@ -69,6 +69,16 @@ export function createTauriPlatform(): Platform {
       openDataFolder: () => invoke("open_data_folder"),
       openTerminal: (repository) => invoke("open_terminal", { repository }),
       openWeb: (url) => invoke("open_web", { url }),
+      updater: {
+        check: () => invoke("update_check"),
+        download(onProgress) {
+          const channel = new Channel<number>();
+          channel.onmessage = onProgress;
+          return invoke("update_download", { onProgress: channel });
+        },
+        cancel: () => invoke("update_cancel"),
+        install: () => invoke("update_install"),
+      },
       editor: {
         get: () => invoke("editor_get"),
         pick: () => invoke("editor_pick"),

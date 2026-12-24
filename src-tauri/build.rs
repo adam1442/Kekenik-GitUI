@@ -35,6 +35,10 @@ const COMMANDS: &[&str] = &[
     "editor_clear",
     "open_terminal",
     "open_web",
+    "update_check",
+    "update_download",
+    "update_cancel",
+    "update_install",
 ];
 
 fn main() {

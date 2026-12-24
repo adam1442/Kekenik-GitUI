@@ -2,6 +2,7 @@ import type {
   GitHubTransport,
   GitInfo,
   GitRunner,
+  Updater,
   Identity,
   Platform,
   Security,
@@ -23,6 +24,7 @@ export interface MemoryOptions {
   detected?: Identity;
   identity?: Identity;
   github?: GitHubTransport;
+  updater?: Updater;
 }
 
 /** Keeps everything in memory. Used by tests and by the plain web preview. */
@@ -95,6 +97,12 @@ export function createMemoryPlatform(options: MemoryOptions = {}): Platform {
       openDataFolder: noop,
       openTerminal: noop,
       openWeb: noop,
+      updater: options.updater ?? {
+        check: async () => ({ supported: false, available: null }),
+        download: noop,
+        cancel: noop,
+        install: noop,
+      },
       editor: { get: async () => null, pick: async () => null, clear: noop },
       showFile: noop,
       watch: noop,

@@ -12,7 +12,7 @@ describe("desktop commands", () => {
       read("src/platform/tauri.ts"),
       /invoke(?:<[^(]*>)?\(\s*"(\w+)"/g,
     );
-    const handled = names(read("src-tauri/src/lib.rs"), /commands::(\w+),/g);
+    const handled = names(read("src-tauri/src/lib.rs"), /(?:commands|update)::(\w+),/g);
     const listed = names(
       /const COMMANDS[^;]+;/.exec(read("src-tauri/build.rs"))![0],
       /"(\w+)"/g,

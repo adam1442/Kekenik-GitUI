@@ -8,12 +8,12 @@ import {
   Sun,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Logo } from "@/components/Logo";
 import { t } from "@/i18n/en";
 import { toPlatformError, useApp } from "@/stores/app";
 import { useSettings } from "@/stores/settings";
 import { cn } from "@/utils/cn";
 import { GitHubAccount } from "./onboarding/GitHubAccount";
+import { AboutCard } from "./settings/AboutCard";
 import { card } from "./settings/card";
 import { EditorCard } from "./settings/EditorCard";
 import { IdentityCard } from "./settings/IdentityCard";
@@ -178,30 +178,7 @@ export function Settings() {
             </div>
           )}
         </section>
-        <section className={card}>
-          <div className="flex items-center gap-3">
-            <Logo />
-            <div>
-              <h2 className="text-headline-md">{t.settings.aboutTitle}</h2>
-              <p className="text-body-sm text-on-surface-variant">
-                {info && t.settings.version(info.version)}
-                {info?.git.version && ` · ${info.git.version}`}
-                {info?.git.bundled && ` (${t.settings.bundledGit})`}
-                {info && isDesktop && !info.git.version && ` · ${t.settings.gitMissing}`}
-              </p>
-            </div>
-          </div>
-          {info && (
-            <div className="mt-3 rounded-sm border border-outline-variant bg-surface-lowest p-3">
-              <h3 className="text-label-md">{t.settings.notesTitle(info.version)}</h3>
-              <ul className="mt-1 list-disc ps-4 text-body-sm text-on-surface-variant">
-                {t.settings.notes.map((note) => (
-                  <li key={note}>{note}</li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </section>
+        <AboutCard />
       </div>
     </div>
   );

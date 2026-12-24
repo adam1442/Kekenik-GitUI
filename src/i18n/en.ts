@@ -911,6 +911,56 @@ export const en = {
     title: "No project open",
     body: "Open a project folder first.",
   },
+  update: {
+    check: "Check for updates",
+    checkHint: "Looks on GitHub for a newer version. Nothing is installed yet.",
+    checking: "Checking…",
+    current: "You have the newest version.",
+    available: (v: string, size: string) =>
+      `Update v${v} is available · ${size} MB download`,
+    download: "Download update",
+    downloadHint: "Saved in the data folder and checked before anything changes.",
+    downloading: (v: string) => `Downloading Kekenik v${v}…`,
+    progress: (percent: number, done: string, total: string) =>
+      `${percent}% (${done} / ${total} MB)`,
+    progressLabel: "Download progress",
+    cancel: "Cancel download",
+    ready: (v: string) => `v${v} is downloaded and verified.`,
+    restart: "Restart to update",
+    restartHint:
+      "Kekenik closes, replaces its own files and opens again. Your data stays.",
+    installing: "Replacing files and restarting…",
+    unsupported:
+      "This copy cannot replace itself. Download the new package from the releases page.",
+    openReleases: "Open downloads page",
+    next: {
+      available: "Next step: download the update.",
+      ready: "Next step: restart Kekenik to finish.",
+    },
+    raw: "Technical details",
+    errors: {
+      network: {
+        what: "Kekenik could not reach GitHub.",
+        fix: "Check your internet connection, then try again.",
+      },
+      untrusted: {
+        what: "The update failed its security check, so it was not installed.",
+        fix: "Try again later. If it keeps failing, do not install it by hand; report it to the developer.",
+      },
+      busy: {
+        what: "Kekenik is still working with Git.",
+        fix: "Wait for the current operation to finish, then try again.",
+      },
+      install: {
+        what: "The files could not be replaced. Your current version is unchanged.",
+        fix: "Close terminals and programs using Kekenik’s folder, make sure the folder is writable, then try again.",
+      },
+      other: {
+        what: "The update did not work.",
+        fix: "Try again, or download the new package from the releases page.",
+      },
+    },
+  },
   settings: {
     title: "Settings",
     subtitle:
@@ -927,11 +977,6 @@ export const en = {
     editorPick: "Choose program…",
     editorReset: "Use automatic",
     notesTitle: (v: string) => `Release notes — v${v}`,
-    notes: [
-      "Command palette with recent actions and keyboard shortcuts.",
-      "Advanced tools: tidy commits, undo and recover, blame, compare and more.",
-      "Pull requests on GitHub with their checks.",
-    ],
     autosave: "Changes save automatically",
     themeTitle: "Theme",
     themeBody: "Choose the appearance that feels easiest on your eyes.",

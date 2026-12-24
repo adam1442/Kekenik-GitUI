@@ -11,6 +11,7 @@ pub mod paths;
 pub mod redact;
 pub mod secrets;
 pub mod store;
+pub mod update;
 pub mod watch;
 
 #[cfg(test)]

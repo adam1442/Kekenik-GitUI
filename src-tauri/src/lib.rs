@@ -1,6 +1,7 @@
 mod commands;
 mod messages;
 mod startup;
+mod update;
 mod window;
 
 use tauri::{DragDropEvent, Manager, RunEvent, WindowEvent};
@@ -14,7 +15,14 @@ pub fn run() {
             std::process::exit(1);
         }
     };
+    // Without the runtime a window cannot be created; say so in a native dialog.
+    let webview_ready = tauri::webview_version().is_ok_and(|v| !v.is_empty() && v != "0.0.0.0");
+    if cfg!(windows) && !webview_ready {
+        startup::show_blocking_error(&startup::StartupError::WebViewMissing);
+        std::process::exit(1);
+    }
     let state = commands::AppState::new(paths);
+    update::clean_up(&state);
     let log = state.log.clone();
     std::panic::set_hook(Box::new(move |panic| log.error(&panic.to_string())));
     state.log.info(&format!(
@@ -74,6 +82,10 @@ pub fn run() {
             commands::editor_clear,
             commands::open_terminal,
             commands::open_web,
+            update::update_check,
+            update::update_download,
+            update::update_cancel,
+            update::update_install,
         ])
         .build(tauri::generate_context!());
     match app {

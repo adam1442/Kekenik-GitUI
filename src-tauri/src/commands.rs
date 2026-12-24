@@ -6,6 +6,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, RwLock};
 use std::time::Duration;
 
+use crate::update::Updates;
 use kekenik_core::git::allow::{self, Kind};
 use kekenik_core::git::clone;
 use kekenik_core::git::discover::{discover, GitInfo};
@@ -25,8 +26,8 @@ use crate::{messages, startup::Paths};
 
 pub struct AppState {
     pub data_dir: PathBuf,
-    program_dir: PathBuf,
-    replaced: Vec<(&'static str, Option<std::ffi::OsString>)>,
+    pub program_dir: PathBuf,
+    pub replaced: Vec<(&'static str, Option<std::ffi::OsString>)>,
     pub log: Arc<Logger>,
     git: RwLock<GitInfo>,
     /// Repositories opened in this session; git runs nowhere else.
@@ -42,9 +43,12 @@ pub struct AppState {
     watcher: Mutex<Option<Box<dyn std::any::Any + Send>>>,
     operations: Mutex<HashMap<String, Arc<AtomicBool>>>,
     vault: TokenVault,
+    /// Held shared while git runs; an update needs it alone.
+    pub busy: RwLock<()>,
+    pub updates: Updates,
 }
 
-fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
+pub fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(|e| e.into_inner())
 }
 
@@ -65,6 +69,8 @@ impl AppState {
             watcher: Mutex::default(),
             operations: Mutex::default(),
             vault: TokenVault::new(&paths.data_dir),
+            busy: RwLock::default(),
+            updates: Updates::default(),
             data_dir: paths.data_dir,
             program_dir: paths.program_dir,
             replaced: paths.replaced,
@@ -108,7 +114,7 @@ pub struct CommandError {
 }
 
 impl CommandError {
-    fn new(code: &'static str, detail: impl ToString) -> Self {
+    pub fn new(code: &'static str, detail: impl ToString) -> Self {
         Self {
             code,
             detail: detail.to_string(),
@@ -149,7 +155,7 @@ impl From<SecretError> for CommandError {
 }
 
 /// Runs slow work (processes, disk, key derivation) off the UI thread.
-async fn blocking<T: Send + 'static>(
+pub async fn blocking<T: Send + 'static>(
     app: AppHandle,
     task: impl FnOnce(&AppState) -> Result<T, CommandError> + Send + 'static,
 ) -> Result<T, CommandError> {
@@ -401,6 +407,7 @@ pub async fn git_run(
         lock(&state.operations).insert(id.clone(), cancel.clone());
     }
     let result = blocking(app, move |state| {
+        let _running = state.busy.read().unwrap_or_else(|e| e.into_inner());
         let network = matches!(allow::validate(&args), Ok(Kind::Network));
         let request = Request {
             repository: PathBuf::from(bytes::to_os(&repository)),

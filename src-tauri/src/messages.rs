@@ -27,6 +27,11 @@ pub fn window_failed(reason: &str) -> String {
     )
 }
 
+pub const WEBVIEW_MISSING: &str = "Kekenik needs the Microsoft Edge WebView2 Runtime, which is \
+     not installed on this computer.\n\nHow to fix: download the \"Evergreen Standalone Installer\" \
+     (x64) from\nhttps://developer.microsoft.com/microsoft-edge/webview2/\ninstall it, then start \
+     Kekenik again.";
+
 pub const TRUST_TITLE: &str = "Trust this project?";
 pub const TRUST_CONFIRM: &str = "Trust project";
 pub const TRUST_CANCEL: &str = "Keep protection";

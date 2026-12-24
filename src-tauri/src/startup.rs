@@ -19,6 +19,7 @@ pub struct Paths {
 pub enum StartupError {
     Root(RootError),
     Window(String),
+    WebViewMissing,
 }
 
 pub fn prepare() -> Result<Paths, StartupError> {
@@ -65,6 +66,7 @@ pub fn show_blocking_error(error: &StartupError) {
         StartupError::Root(RootError::Translocated(_)) => messages::TRANSLOCATED.to_string(),
         StartupError::Root(RootError::Unknown) => messages::NO_PROGRAM_FOLDER.to_string(),
         StartupError::Window(reason) => messages::window_failed(reason),
+        StartupError::WebViewMissing => messages::WEBVIEW_MISSING.to_string(),
     };
     eprintln!("{}: {text}", messages::ERROR_TITLE);
     rfd::MessageDialog::new()
