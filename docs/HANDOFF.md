@@ -24,7 +24,10 @@ Next: **stage 5, changes and sync UI**. See ROADMAP.
 - Interactive rebase; recovery points have no UI and are never pruned.
 
 ## Not verified
-- Anything visual, and every new Tauri command inside the running app.
+- Only two screens were looked at: the CI artifact `windows-screenshot` shows
+  the first-run Welcome and the signed-out Clone screen on Windows. Dialogs,
+  signed-in states, the light theme and narrow sizes were not seen.
+- Most new Tauri commands have never run inside the app.
 - Real GitHub: sign-in, listing, creating, cloning a private repository and
   pushing with a fine-grained token. Tests fake the API.
 - The wording of the token help against GitHub's current pages.
@@ -32,6 +35,8 @@ Next: **stage 5, changes and sync UI**. See ROADMAP.
 - The token over a corporate proxy (`HTTPS_PROXY` only; no system proxy).
 
 ## Behaviour to know
+- The CI smoke test opens the Clone screen by clicking fixed screen coordinates;
+  if the Welcome layout changes, `clone.png` shows Welcome (the job still passes).
 - The user's global Git config and Git Credential Manager are not used.
 - Rebase swaps "ours" and "theirs"; the conflict UI must label sides for it.
 - `init`/`clone` run in a picked, dropped or `folder_create`d folder, then

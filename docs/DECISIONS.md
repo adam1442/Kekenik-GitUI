@@ -51,3 +51,5 @@
     on the same drive.** A relocated project outside that folder keeps trust
     only when nothing but the drive letter changed.
 25. **The project switcher is a dialog**, because a menu cannot hold a search box.
+26. **The sidebar stays on the Welcome screen** (the design has none), so that
+    Settings and the other views remain visible to a first-time user.
