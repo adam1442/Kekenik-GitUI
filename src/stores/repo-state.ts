@@ -40,22 +40,24 @@ export const useRepoState = create<RepoState>()((set, get) => ({
     // Each part may fail on its own, for example in a folder that just vanished.
     const operation = await currentOperation(repo).catch(() => null);
     const busy = operation !== null || conflicted.length > 0;
+    const same = get().path === repo.path && get().operation === operation;
+    // Choices belong to one operation; a repeated merge starts clean.
+    if (!busy || !same) useDrafts.setState({}, true);
+    // Show the right screen at once; the side names take a few more reads.
+    if (request === latest) {
+      set({
+        path: repo.path,
+        operation,
+        sides: same ? get().sides : null,
+        seen: busy ? [...new Set([...(same ? get().seen : []), ...conflicted])] : [],
+        showChanges: busy && same ? get().showChanges : false,
+      });
+    }
     const sides = busy
       ? await conflictSides(repo, operation, repository.branch).catch(() => null)
       : null;
     const stashes = await listStashes(repo).catch(() => []);
-    if (request !== latest) return;
-    const same = get().path === repo.path && get().operation === operation;
-    // Choices belong to one operation; a repeated merge starts clean.
-    if (!busy || !same) useDrafts.setState({}, true);
-    set({
-      path: repo.path,
-      operation,
-      sides,
-      stashes,
-      seen: busy ? [...new Set([...(same ? get().seen : []), ...conflicted])] : [],
-      showChanges: busy && same ? get().showChanges : false,
-    });
+    if (request === latest) set({ sides, stashes });
   },
 }));
 

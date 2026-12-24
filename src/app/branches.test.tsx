@@ -82,8 +82,12 @@ async function openProject() {
 }
 
 const slow = { timeout: 8000 };
-const click = async (name: string | RegExp) =>
-  fireEvent.click(await screen.findByRole("button", { name }, slow));
+/** A click on a button that is still disabled would be lost on a slow machine. */
+const click = async (name: string | RegExp) => {
+  const button = await screen.findByRole("button", { name }, slow);
+  await waitFor(() => expect(button.hasAttribute("disabled")).toBe(false), slow);
+  fireEvent.click(button);
+};
 
 describe("branches, conflicts and saved work", () => {
   it("merges after confirming, resolves the conflict and completes", async () => {
@@ -97,9 +101,7 @@ describe("branches, conflicts and saved work", () => {
 
     await click("Keep theirs");
     await click("Mark file resolved & next");
-    const complete = await screen.findByRole("button", { name: "Complete merge commit" });
-    await waitFor(() => expect(complete.hasAttribute("disabled")).toBe(false), slow);
-    fireEvent.click(complete);
+    await click("Complete merge commit");
     await waitFor(
       () => expect(project.git("log", "-1", "--format=%P").split(" ")).toHaveLength(2),
       slow,
