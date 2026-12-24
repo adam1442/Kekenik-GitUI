@@ -132,27 +132,38 @@ jobs:
           New-Item -ItemType Directory "$dir/kekenik-data" | Out-Null
           Set-Content "$dir/kekenik-data/repositories.txt" $repo.Replace('\', '/') -NoNewline
           Set-Content "$dir/kekenik-data/settings.json" '{"theme":"dark"}' -NoNewline
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          # Usable means drawn: wait for the blue of the selected sidebar item.
+          $pixel = New-Object System.Drawing.Bitmap 1, 1
+          $canvas = [System.Drawing.Graphics]::FromImage($pixel)
+          function Test-Drawn {
+            $canvas.CopyFromScreen(380, 240, 0, 0, $pixel.Size)
+            $c = $pixel.GetPixel(0, 0)
+            [math]::Abs($c.R - 46) + [math]::Abs($c.G - 67) + [math]::Abs($c.B - 110) -lt 12
+          }
           $watch = [Diagnostics.Stopwatch]::StartNew()
           $app = Start-Process "$dir/kekenik.exe" -PassThru
-          while (-not $app.MainWindowHandle -and $watch.Elapsed.TotalSeconds -lt 60) {
+          while (-not (Test-Drawn) -and $watch.Elapsed.TotalSeconds -lt 25) {
             Start-Sleep -Milliseconds 50
-            $app.Refresh()
           }
-          $started = [int]$watch.ElapsedMilliseconds
+          $drawn = if (Test-Drawn) { "$([int]$watch.ElapsedMilliseconds) ms" } else { 'not detected' }
           Start-Sleep -Seconds 25
-          # The app, its WebView2 processes and any git still running.
-          function Get-Tree($id) {
-            $id
-            Get-CimInstance Win32_Process -Filter "ParentProcessId=$id" |
-              ForEach-Object { Get-Tree $_.ProcessId }
+          # The app, its children, and every WebView2 process using its data.
+          function Get-AppProcesses {
+            $all = @(Get-CimInstance Win32_Process)
+            $ids = @($app.Id) + @($all | Where-Object { $_.CommandLine -like '*smoke*kekenik-data*' } | ForEach-Object ProcessId)
+            do {
+              $more = @($all | Where-Object { $ids -contains $_.ParentProcessId -and $ids -notcontains $_.ProcessId } | ForEach-Object ProcessId)
+              $ids += $more
+            } while ($more.Count)
+            Get-Process -Id ($ids | Sort-Object -Unique) -ErrorAction SilentlyContinue
           }
-          $tree = @(Get-Tree $app.Id)
-          $processes = Get-Process -Id $tree -ErrorAction SilentlyContinue
+          $processes = @(Get-AppProcesses)
           $private = [int](($processes | Measure-Object PrivateMemorySize64 -Sum).Sum / 1MB)
           $working = [int](($processes | Measure-Object WorkingSet64 -Sum).Sum / 1MB)
+          $names = ($processes | Group-Object ProcessName | ForEach-Object { "$($_.Name) x$($_.Count)" }) -join ', '
           $exe = [math]::Round((Get-Item "$dir/kekenik.exe").Length / 1MB, 1)
-          Write-Host "::notice title=Performance::window after $started ms; idle memory $private MB private, $working MB working set, $($processes.Count) processes; exe $exe MB"
-          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          Write-Host "::notice title=Performance::drawn after $drawn; idle memory $private MB private, $working MB working set ($names); exe $exe MB"
           $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
           $image = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
           [System.Drawing.Graphics]::FromImage($image).CopyFromScreen(0, 0, 0, 0, $image.Size)
@@ -275,7 +286,7 @@ jobs:
           Save-Screen 'inspect'
           Show-View 'Tidy up commits'
           Save-Screen 'tidy'
-          $tree = @(Get-Tree $app.Id)
+          $tree = @(Get-AppProcesses | ForEach-Object Id)
           $app.CloseMainWindow() | Out-Null
           if (-not $app.WaitForExit(15000)) { Stop-Process -Id $app.Id; throw 'Did not close' }
           Start-Sleep -Seconds 5
@@ -334,8 +345,9 @@ jobs:
             ${{ runner.temp }}/stashes.png
             ${{ runner.temp }}/branches.png
             ${{ runner.temp }}/conflicts.png
-            ${{ runner.temp }}/scale-1.25.png
-            ${{ runner.temp }}/scale-1.5.png
+            ${{ runner.temp }}/scale-125.png
+            ${{ runner.temp }}/scale-150.png
+            ${{ runner.temp }}/scale-150-light.png
           if-no-files-found: ignore
       - name: Upload Windows executable
         if: runner.os == 'Windows'
