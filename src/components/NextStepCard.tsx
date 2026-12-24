@@ -10,6 +10,7 @@ import { nextStep, type NextStepAction } from "@/app/next-step";
 import { t } from "@/i18n/en";
 import { useApp } from "@/stores/app";
 import { useChanges } from "@/stores/changes";
+import { useSettings } from "@/stores/settings";
 import { usePendingConflicts } from "@/stores/repo-state";
 import { Button } from "./ui/button";
 
@@ -40,6 +41,7 @@ export function NextStepCard() {
   const view = useApp((s) => s.view);
   const pending = usePendingConflicts();
   const [dismissed, setDismissed] = useState("");
+  const guides = useSettings((s) => s.guides);
   const isDesktop = platform?.system.isDesktop ?? false;
   const step = nextStep({
     gitMissing: isDesktop && info !== null && !info.git.usable,
@@ -52,7 +54,14 @@ export function NextStepCard() {
   const onWelcome = step?.id === "open" && view === "changes";
   // History has its own next step in its header; the conflict resolver too.
   const resolving = view === "changes" && pending;
-  if (!step || key === dismissed || onWelcome || resolving || view === "history")
+  if (
+    !guides ||
+    !step ||
+    key === dismissed ||
+    onWelcome ||
+    resolving ||
+    view === "history"
+  )
     return null;
   return (
     <section className="flex shrink-0 animate-enter items-center gap-3 rounded-md border border-primary/40 bg-surface-low p-3 short:py-2">

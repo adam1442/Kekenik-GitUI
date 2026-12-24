@@ -10,7 +10,9 @@ import {
   MoreHorizontal,
   Trash2,
   type LucideIcon,
+  UserSearch,
 } from "lucide-react";
+import { openTool } from "@/stores/tools";
 import { useEffect, useRef, type KeyboardEvent } from "react";
 import { toast } from "sonner";
 import {
@@ -131,6 +133,9 @@ function menuItems(change: FileChange, repository: RepositorySnapshot): Item[] {
       .then(() => toast.success(t.work.copied));
   });
   if (kind !== "untracked" && repository.head !== null) {
+    add(t.tools.file.blame, t.tools.cards.file.hint, UserSearch, () =>
+      openTool("file", { path, tab: "blame" }),
+    );
     add(copy.history, copy.historyHint, History, () =>
       useChanges.getState().show({ kind: "history", path }),
     );

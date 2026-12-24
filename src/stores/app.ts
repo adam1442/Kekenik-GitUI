@@ -4,8 +4,15 @@ import { loadSnapshot } from "@/git/workflows";
 import type { RepositorySnapshot } from "@/git/types";
 import type { AppInfo, Platform, PlatformError, Security } from "@/platform/types";
 
-export type View = "changes" | "history" | "branches" | "stashes" | "settings";
-export const VIEWS: View[] = ["changes", "history", "branches", "stashes", "settings"];
+export type View = "changes" | "history" | "branches" | "stashes" | "settings" | "tools";
+export const VIEWS: View[] = [
+  "changes",
+  "history",
+  "branches",
+  "stashes",
+  "settings",
+  "tools",
+];
 
 export function toPlatformError(error: unknown): PlatformError {
   if (typeof error === "object" && error !== null && "code" in error) {

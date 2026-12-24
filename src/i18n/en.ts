@@ -8,6 +8,7 @@ const plural = (count: number, one: string, many = `${one}s`) =>
 export const en = {
   appName: "Kekenik",
   views: {
+    tools: { label: "Advanced", hint: "Power tools" },
     changes: { label: "Changes", hint: "Your edited files" },
     history: { label: "History", hint: "Past snapshots" },
     branches: { label: "Branches", hint: "Parallel workspaces" },
@@ -912,7 +913,25 @@ export const en = {
   },
   settings: {
     title: "Settings",
-    subtitle: "Appearance and information about this copy of Kekenik.",
+    subtitle:
+      "Appearance, your commit signature, account, data folder and helpful defaults.",
+    guidesTitle: "Beginner guides",
+    guidesBody: "Show the “next step” card and plain-language tips.",
+    guidesLabel: "Show beginner guides",
+    pullTitle: "Getting changes (pull)",
+    pullBody: "What happens when both you and the server have new commits.",
+    editorTitle: "External editor",
+    editorBody:
+      "Used by “Open in editor”. Automatic means Visual Studio Code if found, else the system text editor.",
+    editorAuto: "Automatic",
+    editorPick: "Choose program…",
+    editorReset: "Use automatic",
+    notesTitle: (v: string) => `Release notes — v${v}`,
+    notes: [
+      "Command palette with recent actions and keyboard shortcuts.",
+      "Advanced tools: tidy commits, undo and recover, blame, compare and more.",
+      "Pull requests on GitHub with their checks.",
+    ],
     autosave: "Changes save automatically",
     themeTitle: "Theme",
     themeBody: "Choose the appearance that feels easiest on your eyes.",
@@ -940,12 +959,23 @@ export const en = {
     run: "Run action",
     count: (n: number) => `${plural(n, "action")} available`,
     groups: {
+      recent: "Recently used",
       commit: "Selected commit",
+      sync: "Sync & save",
+      branches: "Branches & saved work",
+      advanced: "Advanced",
       project: "Project",
-      view: "Go to",
+      view: "Navigation",
+      caution: "Caution",
       appearance: "Appearance",
     },
     goTo: (view: string) => `Show ${view}`,
+    destructive: "Destructive",
+    terminal: {
+      label: "Open a terminal here",
+      hint: "Your computer's terminal, in the project folder",
+    },
+    shortcuts: { label: "Keyboard shortcuts", hint: "Every key combination" },
     commit: { label: "Commit…", hint: "Save a snapshot of the checked files" },
     stageAll: { label: "Include all files", hint: "Check every changed file (stage)" },
     unstageAll: { label: "Include no files", hint: "Uncheck every file (unstage)" },
@@ -953,6 +983,224 @@ export const en = {
     discardAll: { label: "Discard all changes…", hint: "Go back to the last commit" },
     useTheme: (theme: string) => `Use ${theme} theme`,
     themeHint: "Change how Kekenik looks",
+  },
+  shortcuts: {
+    title: "Keyboard shortcuts",
+    body: "Mod is Ctrl, or ⌘ on a Mac.",
+    palette: "Open quick actions",
+    commit: "Commit (in the message box)",
+    find: "Search history (on History)",
+    escape: "Close a dialog or menu",
+  },
+  tools: {
+    title: "Advanced tools",
+    subtitle:
+      "Powerful actions. Each one explains what will happen before it does anything.",
+    back: "All tools",
+    choose: "Choose…",
+    loading: "Loading…",
+    none: "Nothing to show.",
+    preview: "Preview",
+    needsCommit: "Make your first commit to use this tool.",
+    cards: {
+      rebase: {
+        label: "Tidy up commits",
+        hint: "Reorder, combine, rename or drop recent commits (interactive rebase)",
+      },
+      reset: {
+        label: "Go back to an earlier commit",
+        hint: "Move your branch back (reset)",
+      },
+      "cherry-pick": {
+        label: "Copy commits from a branch",
+        hint: "Apply chosen commits here (cherry-pick)",
+      },
+      "time-machine": {
+        label: "Time machine",
+        hint: "Recover lost work from safety copies and history (reflog)",
+      },
+      file: {
+        label: "Inspect a file",
+        hint: "Its history, and who changed each line (blame)",
+      },
+      compare: {
+        label: "Compare branches or commits",
+        hint: "See what differs between two points",
+      },
+      remotes: { label: "Server addresses", hint: "Manage remotes, including SSH" },
+      ignore: { label: "Ignored files", hint: "Edit .gitignore" },
+      submodules: { label: "Submodules", hint: "Projects nested inside this one" },
+      lfs: {
+        label: "Large files (LFS)",
+        hint: "Check whether this project uses Git LFS",
+      },
+      "pull-request": {
+        label: "Pull request",
+        hint: "Ask to merge your branch on GitHub and follow its checks",
+      },
+    },
+    published:
+      "Some of these commits are already on the server. Changing them affects anyone who has them, and you will need to force-push.",
+    rebase: {
+      base: "Tidy the commits made after",
+      explain:
+        "The list is in order, oldest first. Drag a row or use the arrows. Your old history is kept as a safety copy.",
+      actions: {
+        pick: "Keep",
+        reword: "Rename",
+        squash: "Combine with above",
+        drop: "Drop",
+      },
+      message: "Message",
+      drag: "Drag to reorder",
+      up: "Move up",
+      down: "Move down",
+      result: "History afterwards (oldest first)",
+      apply: "Apply changes",
+      confirm: "Rewrite history",
+      confirmTitle: "Rewrite these commits?",
+      confirmBody: (dropped: number) =>
+        dropped
+          ? `${plural(dropped, "commit")} will be removed from the branch. A safety copy lets you get everything back.`
+          : "The commits get new identifiers. A safety copy of the old history is kept.",
+      done: "History tidied",
+      unchanged: "Nothing to change",
+      undo: "Undo",
+      action: (subject: string) => `What to do with ${subject}`,
+    },
+    reset: {
+      target: "Go back to",
+      mode: "What happens to your work",
+      leaving: (n: number) => `${plural(n, "commit")} will leave the branch`,
+      edited: (n: number) => `${plural(n, "uncommitted file")} right now`,
+      recovery: "The current position is saved first. Find it in Time machine.",
+      apply: "Go back…",
+    },
+    pick: {
+      source: "Copy from branch",
+      explain:
+        "Check the commits to copy onto your current branch. They are applied oldest first; the originals stay where they are.",
+      apply: (n: number) => `Copy ${plural(n, "commit")}…`,
+      confirmTitle: "Copy these commits here?",
+      confirm: "Copy",
+      done: "Commits copied",
+    },
+    time: {
+      copies: "Safety copies",
+      copiesBody: "Made by Kekenik before anything risky.",
+      reflog: "Where you have been",
+      reflogBody: "Every position your project has had recently (Git reflog).",
+      kinds: {
+        head: "Branch position",
+        branch: "Deleted branch",
+        remote: "Server branch",
+        tag: "Tag",
+        stash: "Saved work",
+        files: "Uncommitted files",
+      },
+      restore: "Restore…",
+      branchHere: "New branch here…",
+      remove: "Delete copy",
+      removeTitle: "Delete this safety copy?",
+      removeBody: "What it holds may be lost for good.",
+      restoreFilesTitle: "Put these files back?",
+      restoreFilesBody:
+        "The saved versions overwrite the files in your folder. Current edits are saved as another safety copy first.",
+      restoreTitle: "Restore",
+      restoreBody: "It comes back as a new item; nothing you have now is changed.",
+      branchName: "New branch name",
+      restored: "Restored",
+    },
+    file: {
+      path: "File",
+      history: "History",
+      blame: "Who changed each line",
+      pick: "Type or choose a file of this project.",
+      truncated: "Only the newest 100 commits are shown.",
+    },
+    compare: {
+      from: "From",
+      to: "To",
+      explain: "Nothing is changed by comparing.",
+      onlyIn: (name: string) => `Only in ${name}`,
+      files: (name: string) => `Files changed by ${name} since they split`,
+      truncated: "Only the newest 100 commits of each side are listed.",
+    },
+    remotes: {
+      explain: "A remote is the address of a copy of this project on a server.",
+      name: "Name",
+      url: "Address",
+      add: "Add remote",
+      save: "Save",
+      remove: "Remove…",
+      removeTitle: (name: string) => `Remove “${name}”?`,
+      removeBody:
+        "Its server branches disappear from this computer. The server itself is not touched.",
+      removeConfirm: "Remove",
+      removed: "Remote removed",
+      restore: "Add it back",
+      saved: "Saved",
+      invalid: "That address is not supported.",
+      sshTitle: "Using SSH",
+      ssh: "Addresses like git@github.com:owner/project.git use your computer's SSH agent. Add your key to the agent (ssh-add) and connect once in a terminal to accept the server's fingerprint. Kekenik never asks for or stores SSH keys.",
+    },
+    ignore: {
+      explain:
+        "Files matching these patterns are not offered for commit. One pattern per line, for example node_modules/ or *.log. Files already committed are not affected.",
+      save: "Save .gitignore",
+      saved: "Ignore rules saved",
+      undo: "Undo",
+      changes: (added: number, removed: number) =>
+        `${plural(added, "line")} added, ${removed} removed`,
+      label: "Contents of .gitignore",
+    },
+    submodules: {
+      explain:
+        "A submodule is another project pinned to one commit inside this one. Kekenik shows their state; download or update them in a terminal, only if you trust this project.",
+      command: "git submodule update --init --recursive",
+      none: "This project has no submodules.",
+      clean: "Unchanged",
+      moved: "Points to a different commit",
+      modified: "Has edits inside",
+      untracked: "Has new files inside",
+    },
+    lfs: {
+      explain:
+        "Git Large File Storage keeps big files on the server and a small placeholder in history.",
+      none: "This project does not use Git LFS (no rule in the top .gitattributes).",
+      uses: "These patterns are stored with Git LFS:",
+      pointers:
+        "These files are still placeholders; their real content is not downloaded:",
+      guide: "Install Git LFS from git-lfs.com, then run these in a terminal:",
+      commands: "git lfs install\ngit lfs pull",
+    },
+    pr: {
+      notGitHub: "This project has no server on github.com.",
+      noBranch: "Switch to a branch first.",
+      explain: (branch: string) =>
+        `A pull request asks to merge “${branch}” into another branch after review.`,
+      push: "Upload your commits first. GitHub only sees what has been pushed.",
+      pushAction: "Upload now",
+      title: "Title",
+      base: "Merge into",
+      body: "Description",
+      draft: "Draft (not ready for review)",
+      commits: (n: number) => `${plural(n, "commit")} will be included`,
+      create: "Create pull request",
+      created: "Pull request created",
+      existing: "Open pull request for this branch",
+      checks: "Checks",
+      noChecks: "No checks have been reported yet.",
+      states: {
+        passed: "Passed",
+        failed: "Failed",
+        running: "Running",
+        skipped: "Skipped",
+      },
+      refresh: "Refresh",
+      open: "Open in browser",
+      copy: "Copy link",
+    },
   },
   /** Labels for the "How to fix" actions of `src/git/errors.ts`. */
   gitFixes: {
@@ -1100,6 +1348,30 @@ export const en = {
     "push-rejected": {
       title: "The server has commits you do not have",
       fix: "Get the latest changes first, then push again.",
+    },
+    "detached-head": {
+      title: "You are not on a branch",
+      fix: "Switch to a branch first, then try again.",
+    },
+    "rebase-too-long": {
+      title: "That is too many commits to tidy at once",
+      fix: "Choose a newer starting point (at most 100 commits).",
+    },
+    "rebase-merges": {
+      title: "This range contains a merge",
+      fix: "Tidying only works on commits in a straight line. Choose a starting point after the merge.",
+    },
+    "rebase-changed": {
+      title: "The history changed while you were planning",
+      fix: "Choose the starting point again to reload the list.",
+    },
+    "rebase-plan": {
+      title: "This plan cannot run",
+      fix: "The oldest kept commit cannot be combined with an earlier one, and messages cannot be empty.",
+    },
+    "rebase-failed": {
+      title: "These changes do not fit together in that order",
+      fix: "Nothing was changed. Keep commits that edit the same lines in their original order.",
     },
     "dirty-tree": {
       title: "Unsaved changes are in the way",

@@ -10,6 +10,7 @@ import { Stashes } from "./stashes/Stashes";
 import { Changes } from "./Changes";
 import { History } from "./history/History";
 import { Settings } from "./Settings";
+import { Tools } from "./tools/Tools";
 import { Welcome } from "./Welcome";
 
 export function Workspace() {
@@ -50,5 +51,6 @@ export function Workspace() {
   }
   if (view === "branches") return <Branches />;
   if (view === "history") return <History />;
+  if (view === "tools") return <Tools />;
   return <Stashes />;
 }

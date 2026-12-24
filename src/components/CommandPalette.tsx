@@ -1,7 +1,11 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { Command } from "cmdk";
 import { Search } from "lucide-react";
-import { usePaletteActions, type PaletteAction } from "@/app/palette-actions";
+import { runAction, useActions, type AppAction } from "@/app/actions";
+import { useApp } from "@/stores/app";
+import { useSettings } from "@/stores/settings";
+import { cn } from "@/utils/cn";
+import { Keys } from "./Keys";
 import { t } from "@/i18n/en";
 
 export function CommandPalette({
@@ -11,11 +15,20 @@ export function CommandPalette({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  const actions = usePaletteActions();
-  const groups = [...new Set(actions.map((a) => a.group))];
-  const run = (action: PaletteAction) => {
+  const actions = useActions();
+  const recent = useSettings((s) => s.recentActions);
+  const isMac = useApp((s) => s.platform?.system.isMac ?? false);
+  const ORDER = Object.keys(t.palette.groups) as AppAction["group"][];
+  const recentActions = recent.flatMap((id) => actions.filter((a) => a.id === id));
+  // A recently used action is listed once, at the top.
+  const rest = actions.filter((a) => !recentActions.includes(a));
+  const groups = ORDER.map((group) => ({
+    group,
+    items: group === "recent" ? recentActions : rest.filter((a) => a.group === group),
+  })).filter(({ items }) => items.length > 0);
+  const run = (action: AppAction) => {
     onOpenChange(false);
-    action.run();
+    runAction(action);
   };
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
@@ -41,30 +54,42 @@ export function CommandPalette({
               <Command.Empty className="p-4 text-center text-on-surface-variant">
                 {t.palette.empty}
               </Command.Empty>
-              {groups.map((group) => (
+              {groups.map(({ group, items }) => (
                 <Command.Group
                   key={group}
                   heading={t.palette.groups[group]}
                   className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-2 [&_[cmdk-group-heading]]:text-label-sm [&_[cmdk-group-heading]]:text-on-surface-variant [&_[cmdk-group-heading]]:uppercase"
                 >
-                  {actions
-                    .filter((a) => a.group === group)
-                    .map((action) => (
-                      <Command.Item
-                        key={action.id}
-                        value={`${action.label} ${action.hint}`}
-                        onSelect={() => run(action)}
-                        className="flex cursor-pointer items-center gap-3 rounded-sm border border-transparent px-3 py-2 data-[selected=true]:border-primary/40 data-[selected=true]:bg-secondary-container data-[selected=true]:text-on-secondary-container"
-                      >
-                        <action.icon className="size-4 shrink-0" aria-hidden />
-                        <span className="flex min-w-0 flex-col">
-                          <span className="text-label-lg">{action.label}</span>
-                          <span className="truncate text-body-sm opacity-75">
-                            {action.hint}
-                          </span>
+                  {items.map((action) => (
+                    <Command.Item
+                      key={action.id}
+                      value={`${action.label} ${action.hint}`}
+                      onSelect={() => run(action)}
+                      className="flex cursor-pointer items-center gap-3 rounded-sm border border-transparent px-3 py-2 data-[selected=true]:border-primary/40 data-[selected=true]:bg-secondary-container data-[selected=true]:text-on-secondary-container"
+                    >
+                      <action.icon
+                        className={cn(
+                          "size-4 shrink-0",
+                          action.destructive && "text-error",
+                        )}
+                        aria-hidden
+                      />
+                      <span className="flex min-w-0 flex-1 flex-col">
+                        <span className="text-label-lg">{action.label}</span>
+                        <span className="truncate text-body-sm opacity-75">
+                          {action.hint}
                         </span>
-                      </Command.Item>
-                    ))}
+                      </span>
+                      {action.destructive && (
+                        <span className="rounded-sm bg-error-container px-2 text-label-sm text-error">
+                          {t.palette.destructive}
+                        </span>
+                      )}
+                      {action.shortcut && (
+                        <Keys shortcut={action.shortcut} isMac={isMac} />
+                      )}
+                    </Command.Item>
+                  ))}
                 </Command.Group>
               ))}
             </Command.List>

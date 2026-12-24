@@ -7,7 +7,10 @@ import {
   Tag,
   Undo2,
   type LucideIcon,
+  GitCompare,
+  ListOrdered,
 } from "lucide-react";
+import { openTool } from "@/stores/tools";
 import { create } from "zustand";
 import type { Commit } from "@/git";
 import type { GraphRow } from "@/git/graph";
@@ -27,7 +30,7 @@ export const useCommitDialog = create<{
 }));
 
 export interface CommitMenuItem {
-  id: CommitDialog | "copy";
+  id: CommitDialog | "copy" | "tidy" | "compare";
   label: string;
   hint: string;
   icon: LucideIcon;
@@ -84,6 +87,18 @@ export function commitMenu(commit: Commit, contained: boolean | null): CommitMen
       hint: words.cherryPickHint,
       icon: CherryIcon,
       run: open("cherry-pick"),
+    },
+    contained === true && {
+      id: "tidy",
+      ...t.tools.cards.rebase,
+      icon: ListOrdered,
+      run: () => openTool("rebase", { revision: commit.oid }),
+    },
+    {
+      id: "compare",
+      ...t.tools.cards.compare,
+      icon: GitCompare,
+      run: () => openTool("compare", { revision: commit.oid }),
     },
     { id: "tag", label: words.tag, hint: words.tagHint, icon: Tag, run: open("tag") },
     {

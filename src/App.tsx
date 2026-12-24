@@ -18,6 +18,8 @@ import { Workspace } from "@/features/Workspace";
 import { t } from "@/i18n/en";
 import type { Platform } from "@/platform/types";
 import { toPlatformError, useApp } from "@/stores/app";
+import { listActions, matchesShortcut, runAction } from "@/app/actions";
+import { ShortcutsHelp } from "@/components/ShortcutsHelp";
 import { useGitHub } from "@/stores/github";
 import { SIDEBAR, useSettings } from "@/stores/settings";
 import { useRepoState } from "@/stores/repo-state";
@@ -72,6 +74,16 @@ export function App({ platform }: { platform: Platform }) {
       if (modifier && event.code === "KeyK") {
         event.preventDefault();
         setPaletteOpen((open) => !open);
+        return;
+      }
+      // Dialogs handle their own keys.
+      if (event.defaultPrevented || document.querySelector('[role="dialog"]')) return;
+      const action = listActions().find(
+        (a) => a.shortcut && matchesShortcut(a.shortcut, event, platform.system.isMac),
+      );
+      if (action) {
+        event.preventDefault();
+        if (!event.repeat) runAction(action);
       }
     };
     // Coming back from the editor should show the latest edits.
@@ -141,6 +153,7 @@ export function App({ platform }: { platform: Platform }) {
       <Dialogs platform={platform} />
       <ChangesDialogs />
       <ConfirmDialog />
+      <ShortcutsHelp isMac={platform.system.isMac} />
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
       <Toaster
         theme={theme}

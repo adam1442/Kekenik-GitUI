@@ -15,6 +15,7 @@ import { useSettings } from "@/stores/settings";
 import { cn } from "@/utils/cn";
 import { GitHubAccount } from "./onboarding/GitHubAccount";
 import { card } from "./settings/card";
+import { EditorCard } from "./settings/EditorCard";
 import { IdentityCard } from "./settings/IdentityCard";
 
 const THEMES = [
@@ -25,6 +26,8 @@ const THEMES = [
 
 export function Settings() {
   const theme = useSettings((s) => s.theme);
+  const guides = useSettings((s) => s.guides);
+  const pullMode = useSettings((s) => s.pullMode);
   const info = useApp((s) => s.info);
   const platform = useApp((s) => s.platform);
   const system = platform?.system;
@@ -68,7 +71,16 @@ export function Settings() {
                 )}
               >
                 <span className="flex w-full justify-between">
-                  <Icon className="size-4" aria-hidden />
+                  {id === "system" ? (
+                    <Icon className="size-4" aria-hidden />
+                  ) : (
+                    <span
+                      className={cn(
+                        "size-4 rounded-full border border-outline-variant",
+                        id === "dark" ? "bg-[#191a1c]" : "bg-[#ffffff]",
+                      )}
+                    />
+                  )}
                   {theme === id && (
                     <CircleCheck className="size-4 text-primary" aria-hidden />
                   )}
@@ -85,8 +97,47 @@ export function Settings() {
               <GitHubAccount platform={platform} />
             </section>
             <IdentityCard system={system} />
+            <EditorCard system={system} />
           </>
         )}
+        <section className={card}>
+          <h2 className="text-headline-md">{t.settings.pullTitle}</h2>
+          <p className="text-body-sm text-on-surface-variant">{t.settings.pullBody}</p>
+          <div
+            role="radiogroup"
+            aria-label={t.settings.pullTitle}
+            className="mt-3 flex flex-col gap-2"
+          >
+            {(["ff-only", "merge", "rebase"] as const).map((id) => (
+              <label key={id} className="flex items-start gap-2">
+                <input
+                  type="radio"
+                  name="pull-mode"
+                  checked={pullMode === id}
+                  onChange={() => void useSettings.getState().update({ pullMode: id })}
+                />
+                <span className="flex flex-col">
+                  <span className="text-label-lg">{t.sync.modes[id].label}</span>
+                  <span className="text-body-sm text-on-surface-variant">
+                    {t.sync.modes[id].hint}
+                  </span>
+                </span>
+              </label>
+            ))}
+          </div>
+        </section>
+        <section className={card}>
+          <h2 className="text-headline-md">{t.settings.guidesTitle}</h2>
+          <p className="text-body-sm text-on-surface-variant">{t.settings.guidesBody}</p>
+          <label className="mt-2 flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={guides}
+              onChange={() => void useSettings.getState().update({ guides: !guides })}
+            />
+            {t.settings.guidesLabel}
+          </label>
+        </section>
         {trusted && (
           <section className={cn(card, "flex items-center justify-between gap-3")}>
             <div>
@@ -127,17 +178,29 @@ export function Settings() {
             </div>
           )}
         </section>
-        <section className={cn(card, "flex items-center gap-3")}>
-          <Logo />
-          <div>
-            <h2 className="text-headline-md">{t.settings.aboutTitle}</h2>
-            <p className="text-body-sm text-on-surface-variant">
-              {info && t.settings.version(info.version)}
-              {info?.git.version && ` · ${info.git.version}`}
-              {info?.git.bundled && ` (${t.settings.bundledGit})`}
-              {info && isDesktop && !info.git.version && ` · ${t.settings.gitMissing}`}
-            </p>
+        <section className={card}>
+          <div className="flex items-center gap-3">
+            <Logo />
+            <div>
+              <h2 className="text-headline-md">{t.settings.aboutTitle}</h2>
+              <p className="text-body-sm text-on-surface-variant">
+                {info && t.settings.version(info.version)}
+                {info?.git.version && ` · ${info.git.version}`}
+                {info?.git.bundled && ` (${t.settings.bundledGit})`}
+                {info && isDesktop && !info.git.version && ` · ${t.settings.gitMissing}`}
+              </p>
+            </div>
           </div>
+          {info && (
+            <div className="mt-3 rounded-sm border border-outline-variant bg-surface-lowest p-3">
+              <h3 className="text-label-md">{t.settings.notesTitle(info.version)}</h3>
+              <ul className="mt-1 list-disc ps-4 text-body-sm text-on-surface-variant">
+                {t.settings.notes.map((note) => (
+                  <li key={note}>{note}</li>
+                ))}
+              </ul>
+            </div>
+          )}
         </section>
       </div>
     </div>

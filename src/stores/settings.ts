@@ -18,6 +18,10 @@ export interface Settings {
   sidebarWidth: number;
   diffSplit: boolean;
   pullMode: PullMode;
+  /** The next-step card and beginner tips. */
+  guides: boolean;
+  /** Ids of the quick actions used last, newest first. */
+  recentActions: string[];
   /** Widths of the history columns; a graph width of 0 is automatic. */
   historyRefsWidth: number;
   historyGraphWidth: number;
@@ -35,6 +39,8 @@ export const DEFAULT_SETTINGS: Settings = {
   sidebarWidth: SIDEBAR.default,
   diffSplit: false,
   pullMode: "ff-only",
+  guides: true,
+  recentActions: [],
   drafts: {},
   historyRefsWidth: REFS_COLUMN.default,
   historyGraphWidth: 0,
@@ -95,6 +101,10 @@ export function parseSettings(text: string | null): Settings {
     pullMode:
       raw.pullMode === "merge" || raw.pullMode === "rebase" ? raw.pullMode : "ff-only",
     drafts: Object.fromEntries(drafts),
+    guides: raw.guides !== false,
+    recentActions: Array.isArray(raw.recentActions)
+      ? raw.recentActions.filter((id) => typeof id === "string").slice(0, 5)
+      : [],
     theme:
       raw.theme === "dark" || raw.theme === "light" || raw.theme === "system"
         ? raw.theme
@@ -127,7 +137,7 @@ export const useSettings = create<SettingsState>()((set, get) => ({
   async update(patch) {
     set(patch);
     const { storage, theme, sidebarWidth, diffSplit, pullMode, drafts } = get();
-    const { historyRefsWidth, historyGraphWidth } = get();
+    const { historyRefsWidth, historyGraphWidth, guides, recentActions } = get();
     const contents = JSON.stringify({
       version: SETTINGS_VERSION,
       theme,
@@ -137,6 +147,8 @@ export const useSettings = create<SettingsState>()((set, get) => ({
       drafts,
       historyRefsWidth,
       historyGraphWidth,
+      guides,
+      recentActions,
     });
     pendingSave = pendingSave
       .then(() => storage?.save(contents))

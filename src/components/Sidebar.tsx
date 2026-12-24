@@ -5,11 +5,13 @@ import {
   GitBranch,
   GraduationCap,
   SlidersHorizontal,
+  Wrench,
   type LucideIcon,
 } from "lucide-react";
 import { t } from "@/i18n/en";
 import { useApp, VIEWS, type View } from "@/stores/app";
 import { useRepoState } from "@/stores/repo-state";
+import { useSettings } from "@/stores/settings";
 import { cn } from "@/utils/cn";
 
 export const VIEW_ICONS: Record<View, LucideIcon> = {
@@ -18,11 +20,13 @@ export const VIEW_ICONS: Record<View, LucideIcon> = {
   branches: GitBranch,
   stashes: Archive,
   settings: SlidersHorizontal,
+  tools: Wrench,
 };
 
 export function Sidebar() {
   const view = useApp((s) => s.view);
   const repository = useApp((s) => s.repository);
+  const guides = useSettings((s) => s.guides);
   const stashes = useRepoState((s) =>
     s.path === repository?.path ? s.stashes.length : 0,
   );
@@ -72,15 +76,17 @@ export function Sidebar() {
           );
         })}
       </nav>
-      <div className="rounded-sm border border-outline-variant bg-surface-container p-3">
-        <p className="flex items-center gap-2 text-label-md">
-          <GraduationCap className="size-4 text-primary" aria-hidden />
-          {t.sidebar.guidesTitle}
-        </p>
-        <p className="mt-1 text-body-sm text-on-surface-variant">
-          {t.sidebar.guidesBody}
-        </p>
-      </div>
+      {guides && (
+        <div className="rounded-sm border border-outline-variant bg-surface-container p-3">
+          <p className="flex items-center gap-2 text-label-md">
+            <GraduationCap className="size-4 text-primary" aria-hidden />
+            {t.sidebar.guidesTitle}
+          </p>
+          <p className="mt-1 text-body-sm text-on-surface-variant">
+            {t.sidebar.guidesBody}
+          </p>
+        </div>
+      )}
     </aside>
   );
 }
