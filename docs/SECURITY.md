@@ -84,3 +84,17 @@ running as the same user can read a process environment or DPAPI data.
 
 The design text "Stored securely in your system keychain" is replaced by the
 wording in Settings: Kekenik does not use an OS keychain.
+
+## Review (stage 10)
+Checked: the command allowlist, file path resolution, CSP and capabilities,
+rendering of repository text, redaction, the GitHub route list and the updater.
+- Repository text is only rendered through React (no HTML injection sinks).
+  Bidirectional override and isolate characters are shown as `[U+202E]` in file
+  names, diffs, conflict panes and commit subjects.
+- Windows drive-relative paths (`C:file`) are refused like absolute paths.
+- CI runs `npm audit` and `cargo audit`, checks that nothing is written outside
+  `kekenik-data/` and that no process is left after closing.
+
+Accepted limits: `style-src 'unsafe-inline'` (needed by Radix and Sonner);
+file access checks and use are not atomic against another program racing the
+app; branch and author names are not scanned for hidden direction characters.
