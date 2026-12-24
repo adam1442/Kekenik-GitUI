@@ -1,22 +1,36 @@
 import {
+  Archive,
+  ArrowDownToLine,
+  ArrowUpFromLine,
+  CircleCheck,
   CloudUpload,
   Download,
   FolderOpen,
   FolderPlus,
+  ListChecks,
+  ListX,
   Monitor,
   Moon,
   RefreshCw,
   RotateCw,
   Search,
   Sun,
+  Trash2,
   type LucideIcon,
 } from "lucide-react";
 import { VIEW_ICONS } from "@/components/Sidebar";
-import { defaultRemote } from "@/git/workflows";
+import { saveForLater, stageFiles, unstageFiles } from "@/features/changes/operations";
+import {
+  fetchUpdates,
+  pullChanges,
+  pushChanges,
+  syncBoth,
+} from "@/features/sync/operations";
 import { t } from "@/i18n/en";
 import { useApp, VIEWS } from "@/stores/app";
+import { useChanges } from "@/stores/changes";
 import { useSettings } from "@/stores/settings";
-import { fetchWithFeedback } from "./actions";
+import { syncState } from "./sync-state";
 
 export interface PaletteAction {
   id: string;
@@ -87,16 +101,63 @@ export function usePaletteActions(): PaletteAction[] {
       icon: RotateCw,
       run: () => void useApp.getState().refresh(),
     });
-    const remote = defaultRemote(repository);
+    const { remote } = syncState(repository);
+    const add = (
+      id: string,
+      { label, hint }: { label: string; hint: string },
+      icon: LucideIcon,
+      run: () => void,
+    ) => actions.push({ id, group: "project", label, hint, icon, run });
     if (remote) {
-      actions.push({
-        id: "fetch",
-        group: "project",
-        label: t.titleBar.fetch(remote),
-        hint: t.titleBar.fetchHint,
-        icon: RefreshCw,
-        run: () => void fetchWithFeedback(),
-      });
+      add(
+        "fetch",
+        { label: t.titleBar.fetch(remote), hint: t.titleBar.fetchHint },
+        RefreshCw,
+        () => void fetchUpdates(),
+      );
+    }
+    if (isDesktop) {
+      if (repository.upstream) {
+        const { hints } = t.sync;
+        const name = remote ?? "";
+        add(
+          "pull",
+          { label: t.sync.pull(name), hint: hints.pull },
+          ArrowDownToLine,
+          () => void pullChanges(),
+        );
+        add(
+          "push",
+          { label: t.sync.push(name), hint: hints.push },
+          ArrowUpFromLine,
+          () => void pushChanges(),
+        );
+        add(
+          "sync",
+          { label: t.sync.sync(name), hint: hints.sync },
+          RefreshCw,
+          () => void syncBoth(),
+        );
+      }
+      const { changes } = repository;
+      if (changes.length > 0) {
+        const show = (target: "commit" | "files") => {
+          useApp.getState().showScreen("main");
+          useApp.getState().setView("changes");
+          useChanges.getState().focusOn(target);
+        };
+        add("commit", t.palette.commit, CircleCheck, () => show("commit"));
+        add("stage-all", t.palette.stageAll, ListChecks, () => void stageFiles(changes));
+        add("unstage-all", t.palette.unstageAll, ListX, () => void unstageFiles(changes));
+        if (repository.head !== null) {
+          add("stash-all", t.palette.stashAll, Archive, () => void saveForLater());
+        }
+        if (changes.every((c) => c.kind !== "conflicted" && !c.submodule)) {
+          add("discard-all", t.palette.discardAll, Trash2, () =>
+            useChanges.getState().show({ kind: "discard", changes }),
+          );
+        }
+      }
     }
   }
   for (const view of VIEWS) {

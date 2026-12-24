@@ -1,18 +1,36 @@
 import { create } from "zustand";
+import type { PullMode } from "@/git/sync";
 import type { Storage } from "@/platform/types";
 import { toPlatformError, useApp } from "./app";
 
 export type ThemePreference = "dark" | "light" | "system";
 
+/** An unfinished commit message. */
+export interface Draft {
+  summary: string;
+  description: string;
+  /** One `Name <email>` per line. */
+  coauthors: string;
+}
+
 export interface Settings {
   theme: ThemePreference;
   sidebarWidth: number;
+  diffSplit: boolean;
+  pullMode: PullMode;
+  /** Unfinished commit messages by project path, newest last. */
+  drafts: Record<string, Draft>;
 }
+
+export const MAX_DRAFTS = 30;
 
 export const SIDEBAR = { default: 220, min: 180, max: 360 } as const;
 export const DEFAULT_SETTINGS: Settings = {
   theme: "system",
   sidebarWidth: SIDEBAR.default,
+  diffSplit: false,
+  pullMode: "ff-only",
+  drafts: {},
 };
 
 export const SETTINGS_VERSION = 1;
@@ -44,7 +62,25 @@ export function parseSettings(text: string | null): Settings {
     // A damaged file must never stop the app from starting.
   }
   const width = Number(raw.sidebarWidth);
+  const text_ = (value: unknown) => (typeof value === "string" ? value : "");
+  const drafts = Object.entries(Object(raw.drafts) as Record<string, unknown>)
+    .slice(-MAX_DRAFTS)
+    .map(([path, value]) => {
+      const draft = Object(value) as Partial<Draft>;
+      return [
+        path,
+        {
+          summary: text_(draft.summary),
+          description: text_(draft.description),
+          coauthors: text_(draft.coauthors),
+        },
+      ] as const;
+    });
   return {
+    diffSplit: raw.diffSplit === true,
+    pullMode:
+      raw.pullMode === "merge" || raw.pullMode === "rebase" ? raw.pullMode : "ff-only",
+    drafts: Object.fromEntries(drafts),
     theme:
       raw.theme === "dark" || raw.theme === "light" || raw.theme === "system"
         ? raw.theme
@@ -76,8 +112,15 @@ export const useSettings = create<SettingsState>()((set, get) => ({
   },
   async update(patch) {
     set(patch);
-    const { storage, theme, sidebarWidth } = get();
-    const contents = JSON.stringify({ version: SETTINGS_VERSION, theme, sidebarWidth });
+    const { storage, theme, sidebarWidth, diffSplit, pullMode, drafts } = get();
+    const contents = JSON.stringify({
+      version: SETTINGS_VERSION,
+      theme,
+      sidebarWidth,
+      diffSplit,
+      pullMode,
+      drafts,
+    });
     pendingSave = pendingSave
       .then(() => storage?.save(contents))
       .catch((error) => useApp.setState({ error: toPlatformError(error) }));

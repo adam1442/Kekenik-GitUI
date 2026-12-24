@@ -5,14 +5,18 @@ import type { PlatformError } from "@/platform/types";
 import { useApp } from "@/stores/app";
 import { Button } from "./ui/button";
 
+/** Title and remedy of an error code. */
+export function errorCopy(code: string): typeof t.errors.io {
+  const entry: unknown = t.errors[code as keyof typeof t.errors];
+  // Only entries with a title describe an error; the rest are labels.
+  return typeof entry === "object" && entry !== null && "title" in entry
+    ? (entry as typeof t.errors.io)
+    : t.errors.io;
+}
+
 /** The explanation of an error: title, how to fix, redacted raw output. */
 export function ErrorText({ error }: { error: PlatformError }) {
-  const entry: unknown = t.errors[error.code as keyof typeof t.errors];
-  // Only entries with a title describe an error; the rest are labels.
-  const copy =
-    typeof entry === "object" && entry !== null && "title" in entry
-      ? (entry as typeof t.errors.io)
-      : t.errors.io;
+  const copy = errorCopy(error.code);
   return (
     <div className="min-w-0 flex-1">
       <h2 className="text-title-md">{copy.title}</h2>

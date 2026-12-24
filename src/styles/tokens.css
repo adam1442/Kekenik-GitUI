@@ -71,3 +71,20 @@
     --motion-exit: 0ms;
   }
 }
+
+/* Syntax colouring in diffs */
+:root[data-theme="dark"] {
+  --syntax-keyword: #cf8e6d;
+  --syntax-string: #6aab73;
+  --syntax-number: #2aacb8;
+  --syntax-title: #56a8f5;
+  --syntax-comment: #7a7e85;
+}
+
+:root[data-theme="light"] {
+  --syntax-keyword: #0033b3;
+  --syntax-string: #067d17;
+  --syntax-number: #1750eb;
+  --syntax-title: #00627a;
+  --syntax-comment: #6e717a;
+}

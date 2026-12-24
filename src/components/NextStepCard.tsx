@@ -1,17 +1,35 @@
 import { Compass, X } from "lucide-react";
 import { useState } from "react";
-import { fetchWithFeedback } from "@/app/actions";
+import {
+  fetchUpdates,
+  pullChanges,
+  pushChanges,
+  syncBoth,
+} from "@/features/sync/operations";
 import { nextStep, type NextStepAction } from "@/app/next-step";
 import { t } from "@/i18n/en";
 import { useApp } from "@/stores/app";
+import { useChanges } from "@/stores/changes";
 import { Button } from "./ui/button";
 
 function run(action: NextStepAction) {
   const app = useApp.getState();
-  if (action === "open") void app.pickRepository();
-  if (action === "changes") app.setView("changes");
-  if (action === "fetch") void fetchWithFeedback();
-  if (action === "publish") app.showDialog({ kind: "publish" });
+  const changes = (target: "commit" | "files") => {
+    app.setView("changes");
+    useChanges.getState().focusOn(target);
+  };
+  const actions: Record<NextStepAction, () => void> = {
+    open: () => void app.pickRepository(),
+    changes: () => changes("files"),
+    commit: () => changes("commit"),
+    fetch: () => void fetchUpdates(),
+    pull: () => void pullChanges(),
+    push: () => void pushChanges(),
+    sync: () => void syncBoth(),
+    "publish-branch": () => void pushChanges(),
+    publish: () => app.showDialog({ kind: "publish" }),
+  };
+  actions[action]();
 }
 
 export function NextStepCard() {

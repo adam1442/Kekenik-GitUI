@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Group, Panel, Separator } from "react-resizable-panels";
 import { toast, Toaster } from "sonner";
+import { useAutoRefresh } from "@/app/auto-refresh";
 import { applyTheme } from "@/app/theme";
 import { CommandPalette } from "@/components/CommandPalette";
 import { ErrorNotice } from "@/components/ErrorNotice";
@@ -8,6 +9,7 @@ import { NextStepCard } from "@/components/NextStepCard";
 import { ProtectionBanner } from "@/components/ProtectionBanner";
 import { Sidebar } from "@/components/Sidebar";
 import { TitleBar } from "@/components/TitleBar";
+import { ChangesDialogs } from "@/features/changes/ChangesDialogs";
 import { GitMissing } from "@/features/GitMissing";
 import { CloneScreen } from "@/features/onboarding/CloneScreen";
 import { Dialogs } from "@/features/onboarding/Dialogs";
@@ -52,6 +54,7 @@ export function App({ platform }: { platform: Platform }) {
   }, [platform]);
 
   useEffect(() => applyTheme(theme), [theme]);
+  useAutoRefresh(platform);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -127,6 +130,7 @@ export function App({ platform }: { platform: Platform }) {
         </Group>
       )}
       <Dialogs platform={platform} />
+      <ChangesDialogs />
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
       <Toaster
         theme={theme}

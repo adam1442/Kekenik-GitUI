@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { initRepository } from "@/git/setup";
-import { defaultRemote, fetchRemote, loadSnapshot } from "@/git/workflows";
+import { loadSnapshot } from "@/git/workflows";
 import type { RepositorySnapshot } from "@/git/types";
 import type { AppInfo, Platform, PlatformError, Security } from "@/platform/types";
 
@@ -40,22 +40,16 @@ interface AppState {
   repository: RepositorySnapshot | null;
   error: PlatformError | null;
   busy: boolean;
-  fetching: boolean;
-  /** Last line git reported while fetching. */
-  progress: string;
   /** Protection of the open project; `null` until known. */
   security: Security | null;
   detectGit(): Promise<void>;
   setTrust(trusted: boolean): Promise<void>;
-  cancelFetch(): void;
   init(platform: Platform): Promise<void>;
   setView(view: View): void;
   clearError(): void;
   pickRepository(): Promise<void>;
   openRepository(path: string): Promise<void>;
   refresh(): Promise<void>;
-  /** Resolves with the remote name on success. */
-  fetch(): Promise<string | null>;
 }
 
 export const useApp = create<AppState>()((set, get) => {
@@ -111,8 +105,6 @@ export const useApp = create<AppState>()((set, get) => {
     set({ busy: false });
   }
 
-  let fetchAbort: AbortController | null = null;
-
   return {
     platform: null,
     view: "changes",
@@ -142,8 +134,6 @@ export const useApp = create<AppState>()((set, get) => {
     repository: null,
     error: null,
     busy: false,
-    fetching: false,
-    progress: "",
     security: null,
     detectGit: () =>
       exclusively(() =>
@@ -161,7 +151,6 @@ export const useApp = create<AppState>()((set, get) => {
         if (get().repository?.path === repository.path) set({ security });
       });
     },
-    cancelFetch: () => fetchAbort?.abort(),
     async init(platform) {
       set({ platform });
       await guard(async () => {
@@ -209,33 +198,6 @@ export const useApp = create<AppState>()((set, get) => {
       } catch (error) {
         set({ error: toPlatformError(error) });
       }
-    },
-    async fetch() {
-      const { repository, fetching } = get();
-      const remote = repository && defaultRemote(repository);
-      if (!repository || !remote || fetching) return null;
-      fetchAbort = new AbortController();
-      set({ fetching: true, progress: "" });
-      const { signal } = fetchAbort;
-      const done = await guard(async (platform) => {
-        try {
-          await fetchRemote(platform.git, repository.path, remote, {
-            signal,
-            onProgress: (progress) => set({ progress }),
-          });
-        } catch (error) {
-          // Stopping on request is not a failure.
-          if (toPlatformError(error).code === "cancelled") return null;
-          throw error;
-        }
-        const next = await loadSnapshot(platform.git, repository.path);
-        // The user may have opened another project while the network was busy.
-        if (get().repository?.path === repository.path) set({ repository: next });
-        return remote;
-      });
-      fetchAbort = null;
-      set({ fetching: false, progress: "" });
-      return done;
     },
   };
 });

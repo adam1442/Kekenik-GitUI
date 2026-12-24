@@ -2,16 +2,13 @@ import {
   ArrowLeft,
   ChevronDown,
   CircleUser,
-  CloudUpload,
   FolderOpen,
   Minus,
-  RefreshCw,
   Search,
   Square,
   X,
 } from "lucide-react";
-import { fetchWithFeedback } from "@/app/actions";
-import { defaultRemote } from "@/git/workflows";
+import { SyncButton } from "@/features/sync/SyncButton";
 import { t } from "@/i18n/en";
 import type { System } from "@/platform/types";
 import { useApp } from "@/stores/app";
@@ -53,21 +50,6 @@ function GitHubButton() {
   );
 }
 
-function PublishButton() {
-  const repository = useApp((s) => s.repository);
-  if (!repository || repository.remotes.length > 0) return null;
-  return (
-    <Button
-      title={t.publish.hint}
-      className="border-primary/50"
-      onClick={() => useApp.getState().showDialog({ kind: "publish" })}
-    >
-      <CloudUpload className="size-4 text-primary" aria-hidden />
-      {t.publish.action}
-    </Button>
-  );
-}
-
 function BranchSwitcher() {
   const repository = useApp((s) => s.repository);
   if (!repository) return null;
@@ -82,56 +64,6 @@ function BranchSwitcher() {
         {repository.branch ?? t.titleBar.detached}
       </span>
     </Button>
-  );
-}
-
-function SyncButton() {
-  const repository = useApp((s) => s.repository);
-  const fetching = useApp((s) => s.fetching);
-  const progress = useApp((s) => s.progress);
-  const remote = repository && defaultRemote(repository);
-  if (!repository || !remote) return null;
-  const { ahead, behind } = repository;
-  return (
-    <>
-      {fetching && (
-        <>
-          <span
-            role="status"
-            className="max-w-48 truncate font-mono text-mono-sm text-on-surface-variant"
-          >
-            {progress}
-          </span>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={t.titleBar.cancel}
-            title={t.titleBar.cancel}
-            onClick={() => useApp.getState().cancelFetch()}
-          >
-            <X className="size-4" aria-hidden />
-          </Button>
-        </>
-      )}
-      <Button
-        title={t.titleBar.fetchHint}
-        className="border-primary/50"
-        disabled={fetching}
-        onClick={() => void fetchWithFeedback()}
-      >
-        <RefreshCw
-          className={cn("size-4 text-primary", fetching && "motion-safe:animate-spin")}
-          aria-hidden
-        />
-        <span>{fetching ? t.titleBar.fetching : t.titleBar.fetch(remote)}</span>
-        {(ahead > 0 || behind > 0) && (
-          <span className="rounded-sm bg-surface-lowest px-1.5 font-mono text-mono-sm text-primary tabular-nums">
-            {ahead > 0 && <span title={t.titleBar.ahead(ahead)}>↑{ahead}</span>}
-            {behind > 0 && <span title={t.titleBar.behind(behind)}> ↓{behind}</span>}
-          </span>
-        )}
-      </Button>
-    </>
   );
 }
 
@@ -170,6 +102,7 @@ export function TitleBar({
   onOpenPalette: () => void;
 }) {
   const onClone = useApp((s) => s.screen === "clone");
+  const repository = useApp((s) => s.repository);
   const overlayTrafficLights = system.isDesktop && system.isMac;
   return (
     <header
@@ -209,8 +142,7 @@ export function TitleBar({
       <div {...drag} className="h-full min-w-4 flex-1" />
       {!onClone && (
         <>
-          <PublishButton />
-          <SyncButton />
+          {repository && system.isDesktop && <SyncButton repository={repository} />}
           {system.isDesktop && <GitHubButton />}
         </>
       )}

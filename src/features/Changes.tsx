@@ -1,112 +1,98 @@
-import { useVirtualizer } from "@tanstack/react-virtual";
 import { CircleCheck, RotateCw } from "lucide-react";
-import { useRef } from "react";
+import { useEffect } from "react";
 import { EmptyState } from "@/components/EmptyState";
 import { Button } from "@/components/ui/button";
-import type { ChangeKind, FileChange } from "@/git/types";
 import { displayPath } from "@/git/bytes";
 import { t } from "@/i18n/en";
 import { useApp } from "@/stores/app";
-import { cn } from "@/utils/cn";
-
-const BADGES: Record<ChangeKind, string> = {
-  added: "bg-git-added text-on-git-added",
-  untracked: "bg-git-added text-on-git-added",
-  modified: "bg-git-modified text-on-git-modified",
-  deleted: "bg-git-deleted text-on-git-deleted",
-  conflicted: "bg-git-deleted text-on-git-deleted",
-  renamed: "bg-git-renamed text-on-git-renamed",
-};
-
-const ROW_HEIGHT = 52;
-
-function FileList({ changes }: { changes: FileChange[] }) {
-  const scroller = useRef<HTMLUListElement>(null);
-  // TanStack Virtual returns unstable functions; this component is not memoised.
-  // eslint-disable-next-line react-hooks/incompatible-library
-  const rows = useVirtualizer({
-    count: changes.length,
-    getScrollElement: () => scroller.current,
-    estimateSize: () => ROW_HEIGHT,
-    overscan: 10,
-  });
-  return (
-    <ul ref={scroller} className="min-h-0 flex-1 overflow-y-auto p-2">
-      <li style={{ height: rows.getTotalSize() }} className="relative">
-        <ul>
-          {rows.getVirtualItems().map((row) => {
-            const change = changes[row.index]!;
-            return (
-              <li
-                key={change.path}
-                className="absolute inset-x-0 top-0 flex items-center gap-3 rounded-sm px-3 hover:bg-surface-high"
-                style={{ height: ROW_HEIGHT, transform: `translateY(${row.start}px)` }}
-              >
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span
-                    className="truncate font-mono text-mono-md select-text"
-                    title={displayPath(change.path)}
-                  >
-                    {displayPath(change.path)}
-                  </span>
-                  {change.originalPath && (
-                    <span className="truncate text-body-sm text-on-surface-variant">
-                      {t.changes.renamedFrom(displayPath(change.originalPath))}
-                    </span>
-                  )}
-                </span>
-                <span
-                  className={cn(
-                    "rounded-sm px-2 text-label-sm leading-5",
-                    BADGES[change.kind],
-                  )}
-                >
-                  {t.changes.status[change.kind]}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
-      </li>
-    </ul>
-  );
-}
+import { useChanges } from "@/stores/changes";
+import { CommitBox } from "./changes/CommitBox";
+import { DiffPanel } from "./changes/DiffPanel";
+import { Checkbox, FileList } from "./changes/FileList";
+import { stageFiles, unstageFiles } from "./changes/operations";
+import { useStats } from "./changes/useStats";
 
 export function Changes() {
   const repository = useApp((s) => s.repository)!;
   const busy = useApp((s) => s.busy);
+  const filter = useChanges((s) => s.filter);
+  const chosen = useChanges((s) => s.selected);
+  const stats = useStats(repository);
   const { changes } = repository;
-  const refresh = (
-    <Button
-      title={t.changes.refreshHint}
-      disabled={busy}
-      onClick={() => void useApp.getState().refresh()}
-    >
-      <RotateCw className="size-4" aria-hidden />
-      {t.changes.refresh}
-    </Button>
-  );
-  if (changes.length === 0) {
-    return (
-      <EmptyState
-        icon={CircleCheck}
-        title={t.changes.emptyTitle}
-        body={t.changes.emptyBody}
-      >
-        {refresh}
-      </EmptyState>
-    );
-  }
+  const needle = filter.trim().toLowerCase();
+  const visible = needle
+    ? changes.filter((c) => displayPath(c.path).toLowerCase().includes(needle))
+    : changes;
+  const selected = changes.find((c) => c.path === chosen) ?? visible[0];
+  const staged = changes.filter((c) => c.staged).length;
+  const all = staged === changes.length && changes.every((c) => !c.unstaged);
+
+  // A filter typed for one project must not hide files of the next one.
+  useEffect(() => useChanges.setState({ filter: "", selected: null }), [repository.path]);
+
   return (
-    <section className="island flex h-full flex-col overflow-hidden">
-      <header className="flex items-center justify-between gap-3 border-b border-outline-variant p-4">
-        <div>
-          <h1 className="text-title-md">{t.changes.title(changes.length)}</h1>
-          <p className="text-body-sm text-on-surface-variant">{t.changes.subtitle}</p>
-        </div>
-        {refresh}
-      </header>
-      <FileList changes={changes} />
-    </section>
+    <div className="grid h-full min-h-0 grid-cols-[minmax(17rem,24rem)_minmax(0,1fr)] gap-2">
+      <div className="flex min-h-0 flex-col gap-2">
+        <section className="island flex min-h-32 flex-1 flex-col overflow-hidden">
+          <header className="flex flex-col gap-2 border-b border-outline-variant p-4">
+            <div className="flex items-center gap-3">
+              <Checkbox
+                checked={changes.length > 0 && all}
+                partial={staged > 0 && !all}
+                disabled={!changes.length}
+                aria-label={t.work.includeAll}
+                onChange={() => void (all ? unstageFiles(changes) : stageFiles(changes))}
+              />
+              <div className="min-w-0 flex-1">
+                <h1 className="text-title-md">{t.changes.title(changes.length)}</h1>
+                <p className="text-body-sm text-on-surface-variant">{t.work.stageHint}</p>
+              </div>
+              <span className="shrink-0 rounded-full bg-secondary-container px-2 text-label-sm leading-5 text-on-secondary-container">
+                {t.work.staged(staged)}
+              </span>
+              <Button
+                variant="ghost"
+                size="icon"
+                title={t.changes.refreshHint}
+                aria-label={t.changes.refresh}
+                disabled={busy}
+                onClick={() => void useApp.getState().refresh()}
+              >
+                <RotateCw className="size-4" aria-hidden />
+              </Button>
+            </div>
+            {changes.length > 0 && (
+              <input
+                type="search"
+                className="h-7 rounded-sm border border-outline-variant bg-surface-lowest px-2 text-body-sm"
+                aria-label={t.work.filter}
+                placeholder={t.work.filter}
+                value={filter}
+                onChange={(e) => useChanges.setState({ filter: e.target.value })}
+              />
+            )}
+          </header>
+          {needle && !visible.length && (
+            <p className="p-4 text-on-surface-variant">{t.work.noMatch}</p>
+          )}
+          <FileList
+            repository={repository}
+            changes={visible}
+            selected={selected?.path ?? null}
+            stats={stats}
+          />
+        </section>
+        <CommitBox key={repository.path} repository={repository} />
+      </div>
+      {selected ? (
+        <DiffPanel key={selected.path} change={selected} />
+      ) : (
+        <EmptyState
+          icon={CircleCheck}
+          title={t.changes.emptyTitle}
+          body={t.changes.emptyBody}
+        />
+      )}
+    </div>
   );
 }

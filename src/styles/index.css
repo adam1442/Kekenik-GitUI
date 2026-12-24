@@ -126,3 +126,33 @@
   border: 1px solid var(--outline-variant);
   border-radius: var(--radius-md);
 }
+
+.hljs-keyword,
+.hljs-literal,
+.hljs-built_in,
+.hljs-selector-tag {
+  color: var(--syntax-keyword);
+}
+.hljs-string,
+.hljs-regexp,
+.hljs-attr,
+.hljs-attribute {
+  color: var(--syntax-string);
+}
+.hljs-number,
+.hljs-symbol,
+.hljs-variable {
+  color: var(--syntax-number);
+}
+.hljs-title,
+.hljs-name,
+.hljs-type,
+.hljs-section,
+.hljs-selector-class {
+  color: var(--syntax-title);
+}
+.hljs-comment,
+.hljs-quote,
+.hljs-meta {
+  color: var(--syntax-comment);
+}

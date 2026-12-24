@@ -1,3 +1,5 @@
+import { cancelSync, fetchUpdates } from "@/features/sync/operations";
+import { useChanges } from "@/stores/changes";
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { RepositorySnapshot } from "@/git/types";
@@ -50,6 +52,7 @@ describe("settings", () => {
     expect(parseSettings("{oops")).toEqual(DEFAULT_SETTINGS);
     expect(parseSettings("null")).toEqual(DEFAULT_SETTINGS);
     expect(parseSettings('{"theme":"pink","sidebarWidth":9999}')).toEqual({
+      ...DEFAULT_SETTINGS,
       theme: "system",
       sidebarWidth: 360,
     });
@@ -68,6 +71,7 @@ describe("settings", () => {
       useSettings.getState().update({ sidebarWidth: 240 }),
     ]);
     expect(parseSettings((await storage.load()).contents)).toEqual({
+      ...DEFAULT_SETTINGS,
       theme: "light",
       sidebarWidth: 240,
     });
@@ -89,9 +93,15 @@ describe("next step", () => {
       "conflicts",
     );
     expect(step({ changes: [{ path: "a", kind: "modified" }] })).toBe("changes");
-    expect(step({ behind: 2, ahead: 1 })).toBe("behind");
-    expect(step({ ahead: 1 })).toBe("ahead");
-    expect(step({ remotes: ["origin"] })).toBe("clean");
+    expect(step({ changes: [{ path: "a", kind: "modified", staged: "modified" }] })).toBe(
+      "commit",
+    );
+    const published = { remotes: ["origin"], upstream: "origin/main" };
+    expect(step({ ...published, behind: 2, ahead: 1 })).toBe("diverged");
+    expect(step({ ...published, behind: 2 })).toBe("behind");
+    expect(step({ ...published, ahead: 1 })).toBe("ahead");
+    expect(step({ remotes: ["origin"], upstream: null })).toBe("publish-branch");
+    expect(step(published)).toBe("clean");
     expect(step({})).toBe("idle");
   });
 });
@@ -140,11 +150,12 @@ describe("app store", () => {
   });
 
   it("stops a fetch without reporting an error", async () => {
+    let started = false;
     const git: GitRunner = {
       run: (_, args, options) =>
         args[0] === "fetch"
           ? new Promise((_resolve, reject) => {
-              options?.onProgress?.("Receiving objects: 1%");
+              started = true;
               options?.signal?.addEventListener("abort", () =>
                 reject({ code: "cancelled", detail: "" }),
               );
@@ -157,10 +168,11 @@ describe("app store", () => {
     };
     await useApp.getState().init(createMemoryPlatform({ git, pick: "/work/demo" }));
     await useApp.getState().pickRepository();
-    const fetching = useApp.getState().fetch();
-    await vi.waitFor(() => expect(useApp.getState().progress).toContain("1%"));
-    useApp.getState().cancelFetch();
-    expect(await fetching).toBeNull();
-    expect(useApp.getState()).toMatchObject({ fetching: false, error: null });
+    const fetching = fetchUpdates();
+    await vi.waitFor(() => expect(started).toBe(true));
+    cancelSync();
+    await fetching;
+    expect(useChanges.getState().syncing).toBe(false);
+    expect(useApp.getState().error).toBeNull();
   });
 });
