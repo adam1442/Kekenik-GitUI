@@ -24,7 +24,15 @@ function SearchBox() {
   const searching = useHistory((s) => s.searching);
   const input = useRef<HTMLInputElement>(null);
 
+  // Only typing searches; showing this box must not clear anything.
+  const typed = useRef(false);
+  const change = (value: string) => {
+    typed.current = true;
+    setText(value);
+  };
+
   useEffect(() => {
+    if (!typed.current) return;
     // Waits for a pause in typing before asking Git.
     const timer = setTimeout(() => void useHistory.getState().search(text), 300);
     return () => clearTimeout(timer);
@@ -51,12 +59,12 @@ function SearchBox() {
         aria-busy={searching}
         placeholder={searching ? words.searching : words.search}
         value={text}
-        onChange={(e) => setText(e.target.value)}
-        onKeyDown={(e) => e.key === "Escape" && setText("")}
+        onChange={(e) => change(e.target.value)}
+        onKeyDown={(e) => e.key === "Escape" && change("")}
         className="min-w-0 flex-1 bg-transparent outline-none"
       />
       {text && (
-        <button type="button" aria-label={words.clearSearch} onClick={() => setText("")}>
+        <button type="button" aria-label={words.clearSearch} onClick={() => change("")}>
           <X className="size-4" aria-hidden />
         </button>
       )}
