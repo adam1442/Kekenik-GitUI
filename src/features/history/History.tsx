@@ -145,45 +145,49 @@ export function History() {
           <SearchBox key={repository.path} />
           <BranchFilter refs={refs} />
         </div>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-body-sm">
-          <span className="text-label-md text-on-surface-variant">{words.lanes}</span>
-          {lanes.slice(0, LEGEND).map(([name, { color, line }]) => (
-            <button
-              key={name}
-              type="button"
-              className="flex items-center gap-1.5 font-mono"
-              onMouseEnter={() => setHighlight(line)}
-              onMouseLeave={() => setHighlight(null)}
-              onFocus={() => setHighlight(line)}
-              onBlur={() => setHighlight(null)}
-              onClick={() => {
-                const row = rows?.find((r) => r.line === line);
-                if (row) void useHistory.getState().show(row.commit.oid);
-              }}
-            >
-              <span
-                className="size-3 rounded-full"
-                style={{ background: laneVar(color) }}
-              />
-              <span className="max-w-40 truncate">{name}</span>
-            </button>
-          ))}
-          {lanes.length > LEGEND && (
-            <span className="text-on-surface-variant">
-              {words.moreLanes(lanes.length - LEGEND)}
+        <div className="flex items-center gap-3 text-body-sm">
+          <div className="flex min-w-0 flex-1 items-center gap-x-4 overflow-x-auto py-0.5 whitespace-nowrap">
+            <span className="text-label-md text-on-surface-variant">{words.lanes}</span>
+            {lanes.slice(0, LEGEND).map(([name, { color, line }]) => (
+              <button
+                key={name}
+                type="button"
+                className="flex items-center gap-1.5 font-mono"
+                onMouseEnter={() => setHighlight(line)}
+                onMouseLeave={() => setHighlight(null)}
+                onFocus={() => setHighlight(line)}
+                onBlur={() => setHighlight(null)}
+                onClick={() => {
+                  const row = rows?.find((r) => r.line === line);
+                  if (row) void useHistory.getState().show(row.commit.oid);
+                }}
+              >
+                <span
+                  className="size-3 rounded-full"
+                  style={{ background: laneVar(color) }}
+                />
+                <span className="max-w-40 truncate">{name}</span>
+              </button>
+            ))}
+            {lanes.length > LEGEND && (
+              <span className="text-on-surface-variant">
+                {words.moreLanes(lanes.length - LEGEND)}
+              </span>
+            )}
+            <span className="flex items-center gap-1.5 border-s border-outline-variant ps-3 text-on-surface-variant">
+              <span className="size-3 rounded-full border-2 border-primary" />
+              {words.mergePoint}
             </span>
-          )}
-          <span className="flex items-center gap-1.5 border-s border-outline-variant ps-3 text-on-surface-variant">
-            <span className="size-3 rounded-full border-2 border-primary" />
-            {words.mergePoint}
-          </span>
+          </div>
           <Button
             variant="ghost"
-            className="ms-auto border-primary/40 bg-secondary-container text-on-secondary-container"
+            title={words.next}
+            className="shrink-0 border-primary/40 bg-secondary-container text-on-secondary-container"
             onClick={() => useApp.getState().setView("changes")}
           >
             <Compass className="size-4" aria-hidden />
-            {words.next}
+            <span className="max-xl:hidden">{words.next}</span>
+            <span className="xl:hidden">{words.nextShort}</span>
           </Button>
         </div>
       </header>

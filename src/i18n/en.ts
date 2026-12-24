@@ -499,6 +499,7 @@ export const en = {
     moreLanes: (n: number) => `+${n} more`,
     mergePoint: "Merge point",
     next: "Next: Inspect a commit or return to Changes",
+    nextShort: "Back to Changes",
     columns: {
       refs: "Branch / Tag",
       graph: "Graph",

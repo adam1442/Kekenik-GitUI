@@ -110,7 +110,7 @@ function Files({ commit }: { commit: Commit }) {
           {words.mergeFiles}
         </p>
       )}
-      <ul className="max-h-[35%] shrink-0 overflow-y-auto px-3 pb-2">
+      <ul className="max-h-40 shrink-0 overflow-y-auto px-3 pb-2">
         {files.map((item) => (
           <li key={item.path}>
             <button
@@ -133,7 +133,7 @@ function Files({ commit }: { commit: Commit }) {
         ))}
       </ul>
       {file && (
-        <div className="m-3 mt-0 flex min-h-40 flex-1 flex-col overflow-hidden rounded-sm border border-outline-variant">
+        <div className="m-3 mt-0 flex min-h-72 flex-1 flex-col overflow-hidden rounded-sm border border-outline-variant">
           {note || !patch ? (
             <p className="p-3 text-on-surface-variant">{note}</p>
           ) : (
@@ -162,8 +162,8 @@ function Details({ row }: { row: GraphRow<Commit> }) {
   const branch = branchName(commit.refs) ?? row.branch;
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex max-h-[55%] shrink-0 flex-col gap-3 overflow-y-auto p-4">
+    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+      <div className="flex shrink-0 flex-col gap-3 p-4">
         <div className="flex items-center gap-2">
           {branch && (
             <span

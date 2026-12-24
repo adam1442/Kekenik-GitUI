@@ -167,6 +167,19 @@ jobs:
           Send '{ENTER}'
           Start-Sleep -Seconds 4
           Save-Screen 'history'
+          Click 1537 189   # maximize
+          Start-Sleep -Seconds 3
+          Save-Screen 'history-max'
+          # Right-click a commit for its menu.
+          $null = $mouse::SetCursorPos(700, 480)
+          Start-Sleep -Milliseconds 500
+          $mouse::mouse_event(8, 0, 0, 0, [UIntPtr]::Zero)
+          $mouse::mouse_event(16, 0, 0, 0, [UIntPtr]::Zero)
+          Start-Sleep -Seconds 2
+          Save-Screen 'history-menu'
+          Send '{ESC}'
+          Click 1849 32    # restore
+          Start-Sleep -Seconds 3
           Click 1365 189
           Start-Sleep -Seconds 1
           Send 'Use Islands Light'
@@ -213,6 +226,8 @@ jobs:
             ${{ runner.temp }}/commit.png
             ${{ runner.temp }}/light.png
             ${{ runner.temp }}/history.png
+            ${{ runner.temp }}/history-max.png
+            ${{ runner.temp }}/history-menu.png
             ${{ runner.temp }}/welcome.png
             ${{ runner.temp }}/clone.png
           if-no-files-found: ignore
