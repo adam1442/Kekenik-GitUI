@@ -27,6 +27,7 @@ pub fn create(app: &AppHandle, label: &str) -> tauri::Result<WebviewWindow> {
         if let Some(state) = store::load_window(data_dir) {
             restore(&window, state);
         }
+        fit_to_screen(&window);
     }
     Ok(window)
 }
@@ -49,6 +50,21 @@ fn restore(window: &WebviewWindow, state: WindowState) {
         let _ = window.set_position(PhysicalPosition::new(state.x, state.y));
     }
     if state.maximized {
+        let _ = window.maximize();
+    }
+}
+
+/// Scaled laptop screens (1366×768 at 125 % or 150 %) are smaller than the
+/// default window, so it is maximized rather than left hanging off the edge.
+fn fit_to_screen(window: &WebviewWindow) {
+    let Ok(Some(monitor)) = window.current_monitor() else {
+        return;
+    };
+    let Ok(size) = window.outer_size() else {
+        return;
+    };
+    let area = monitor.work_area().size;
+    if size.width > area.width || size.height > area.height {
         let _ = window.maximize();
     }
 }

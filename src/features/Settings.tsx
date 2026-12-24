@@ -7,6 +7,7 @@ import {
   Palette,
   Sun,
 } from "lucide-react";
+import type { KeyboardEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n/en";
 import { toPlatformError, useApp } from "@/stores/app";
@@ -24,6 +25,21 @@ const THEMES = [
   { id: "system", icon: Monitor },
 ] as const;
 
+/** Arrow keys move and select within a group of radio buttons. */
+function moveChoice(event: KeyboardEvent<HTMLElement>) {
+  const forward = ["ArrowRight", "ArrowDown"].includes(event.key);
+  if (!forward && !["ArrowLeft", "ArrowUp"].includes(event.key)) return;
+  const choices = [...event.currentTarget.querySelectorAll<HTMLElement>("[role=radio]")];
+  const at = choices.indexOf(document.activeElement as HTMLElement);
+  if (at < 0) return;
+  event.preventDefault();
+  const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
+  const step = forward !== (rtl && /Left|Right/.test(event.key)) ? 1 : -1;
+  const next = choices[(at + step + choices.length) % choices.length];
+  next?.focus();
+  next?.click();
+}
+
 export function Settings() {
   const theme = useSettings((s) => s.theme);
   const guides = useSettings((s) => s.guides);
@@ -34,7 +50,7 @@ export function Settings() {
   const isDesktop = system?.isDesktop ?? false;
   const trusted = useApp((s) => s.security?.trusted ?? false);
   return (
-    <div className="island h-full overflow-y-auto p-6">
+    <div className="island h-full overflow-y-auto p-6 tiny:p-3">
       <div className="mx-auto flex max-w-4xl flex-col gap-6">
         <header className="flex items-end justify-between gap-4 border-b border-outline-variant pb-4">
           <div>
@@ -45,57 +61,64 @@ export function Settings() {
             <p className="text-body-sm text-on-surface-variant">{t.settings.autosave}</p>
           )}
         </header>
-        <section className={card}>
-          <h2 className="flex items-center gap-2 text-headline-md">
-            <Palette className="size-4 text-primary" aria-hidden />
-            {t.settings.themeTitle}
-          </h2>
-          <p className="text-body-sm text-on-surface-variant">{t.settings.themeBody}</p>
-          <div
-            role="radiogroup"
-            aria-label={t.settings.themeTitle}
-            className="mt-3 grid grid-cols-3 gap-2"
-          >
-            {THEMES.map(({ id, icon: Icon }) => (
-              <button
-                key={id}
-                type="button"
-                role="radio"
-                aria-checked={theme === id}
-                onClick={() => void useSettings.getState().update({ theme: id })}
-                className={cn(
-                  "flex flex-col gap-2 rounded-sm border p-3 text-start text-label-md transition-colors",
-                  theme === id
-                    ? "border-primary bg-secondary-container text-on-secondary-container"
-                    : "border-outline-variant bg-surface-high hover:bg-surface-highest",
-                )}
-              >
-                <span className="flex w-full justify-between">
-                  {id === "system" ? (
-                    <Icon className="size-4" aria-hidden />
-                  ) : (
-                    <span
-                      className={cn(
-                        "size-4 rounded-full border border-outline-variant",
-                        id === "dark" ? "bg-[#191a1c]" : "bg-[#ffffff]",
-                      )}
-                    />
+        {/* Side by side on wide windows, as in the design. */}
+        <div className="grid items-start gap-6 xl:grid-cols-2">
+          <section className={card}>
+            <h2 className="flex items-center gap-2 text-headline-md">
+              <Palette className="size-4 text-primary" aria-hidden />
+              {t.settings.themeTitle}
+            </h2>
+            <p className="text-body-sm text-on-surface-variant">{t.settings.themeBody}</p>
+            <div
+              role="radiogroup"
+              aria-label={t.settings.themeTitle}
+              className="mt-3 grid grid-cols-3 gap-2"
+              onKeyDown={moveChoice}
+            >
+              {THEMES.map(({ id, icon: Icon }) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="radio"
+                  aria-checked={theme === id}
+                  tabIndex={theme === id ? 0 : -1}
+                  onClick={() => void useSettings.getState().update({ theme: id })}
+                  className={cn(
+                    "flex flex-col gap-2 rounded-sm border p-3 text-start text-label-md transition-colors",
+                    theme === id
+                      ? "border-primary bg-secondary-container text-on-secondary-container"
+                      : "border-outline-variant bg-surface-high hover:bg-surface-highest",
                   )}
-                  {theme === id && (
-                    <CircleCheck className="size-4 text-primary" aria-hidden />
-                  )}
-                </span>
-                {t.settings.themes[id]}
-              </button>
-            ))}
-          </div>
-        </section>
-        {system && isDesktop && (
-          <>
+                >
+                  <span className="flex w-full justify-between">
+                    {id === "system" ? (
+                      <Icon className="size-4" aria-hidden />
+                    ) : (
+                      <span
+                        className={cn(
+                          "size-4 rounded-full border border-outline-variant",
+                          id === "dark" ? "bg-[#191a1c]" : "bg-[#ffffff]",
+                        )}
+                      />
+                    )}
+                    {theme === id && (
+                      <CircleCheck className="size-4 text-primary" aria-hidden />
+                    )}
+                  </span>
+                  {t.settings.themes[id]}
+                </button>
+              ))}
+            </div>
+          </section>
+          {system && isDesktop && (
             <section className={card}>
               <h2 className="mb-3 text-headline-md">{t.account.title}</h2>
               <GitHubAccount platform={platform} />
             </section>
+          )}
+        </div>
+        {system && isDesktop && (
+          <>
             <IdentityCard system={system} />
             <EditorCard system={system} />
           </>

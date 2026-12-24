@@ -49,7 +49,7 @@ export function Sidebar() {
               aria-current={active ? "page" : undefined}
               onClick={() => useApp.getState().setView(id)}
               className={cn(
-                "flex items-center gap-2 rounded-sm border px-3 py-2 text-start transition-colors",
+                "flex items-center gap-2 rounded-sm border px-3 py-2 text-start transition-colors tiny:py-1",
                 active
                   ? "border-primary/40 bg-secondary-container text-on-secondary-container"
                   : "border-transparent text-on-surface-variant hover:bg-surface-high",
@@ -61,7 +61,7 @@ export function Sidebar() {
               />
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="text-label-lg">{t.views[id].label}</span>
-                <span className="truncate text-body-sm">
+                <span className="truncate text-body-sm tiny:sr-only">
                   {id === "changes" && conflicts
                     ? t.sidebar.resolve(conflicts)
                     : t.views[id].hint}
@@ -77,7 +77,7 @@ export function Sidebar() {
         })}
       </nav>
       {guides && (
-        <div className="rounded-sm border border-outline-variant bg-surface-container p-3">
+        <div className="rounded-sm border border-outline-variant bg-surface-container p-3 tiny:hidden">
           <p className="flex items-center gap-2 text-label-md">
             <GraduationCap className="size-4 text-primary" aria-hidden />
             {t.sidebar.guidesTitle}

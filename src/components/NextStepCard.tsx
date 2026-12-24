@@ -64,7 +64,7 @@ export function NextStepCard() {
   )
     return null;
   return (
-    <section className="flex shrink-0 animate-enter items-center gap-3 rounded-md border border-primary/40 bg-surface-low p-3 short:py-2">
+    <section className="flex shrink-0 animate-enter items-center gap-3 rounded-md border border-primary/40 bg-surface-low p-3 short:py-2 tiny:py-1">
       <span className="flex size-9 shrink-0 items-center justify-center rounded-md border border-primary/40 bg-secondary-container text-primary">
         <Compass className="size-5" aria-hidden />
       </span>
@@ -76,7 +76,7 @@ export function NextStepCard() {
           {step.title}
         </h2>
         <p
-          className="text-body-md text-on-surface-variant short:line-clamp-1"
+          className="text-body-md text-on-surface-variant short:line-clamp-1 tiny:sr-only"
           title={step.body}
         >
           {step.body}

@@ -30,7 +30,7 @@ function RepositorySwitcher({ canOpen }: { canOpen: boolean }) {
       onClick={() => useApp.getState().showDialog({ kind: "switcher" })}
     >
       <FolderOpen className="size-4 shrink-0 text-primary" aria-hidden />
-      <span className="max-w-40 truncate">
+      <span className="max-w-40 truncate max-lg:max-w-28">
         {repository?.name ?? t.titleBar.noRepository}
       </span>
       <ChevronDown className="size-4 shrink-0 text-on-surface-variant" aria-hidden />
@@ -44,7 +44,7 @@ function GitHubButton() {
   return (
     <Button onClick={() => useApp.getState().showScreen("clone")}>
       <CircleUser className="size-4 text-primary" aria-hidden />
-      <span className="max-w-32 truncate">
+      <span className="max-w-32 truncate max-lg:sr-only">
         {user ? `@${user.login}` : stored ? "GitHub" : t.titleBar.signIn}
       </span>
     </Button>
@@ -64,7 +64,7 @@ function BranchSwitcher() {
       onClick={() => useApp.getState().setView("branches")}
     >
       <span className="size-2.5 shrink-0 rounded-full bg-branch-feat-a" aria-hidden />
-      <span className="max-w-44 truncate font-mono text-mono-sm">
+      <span className="max-w-44 truncate font-mono text-mono-sm max-lg:max-w-28">
         {repository.branch ?? t.titleBar.detached}
         {operation && ` (${t.titleBar.operation[operation]})`}
       </span>
@@ -113,7 +113,7 @@ export function TitleBar({
     <header
       {...drag}
       className={cn(
-        "island flex h-12 shrink-0 items-center gap-2 px-3",
+        "island flex h-12 shrink-0 items-center gap-2 px-3 tiny:h-11",
         // Room for the native macOS buttons drawn over the window.
         overlayTrafficLights && "ps-20",
       )}
@@ -133,7 +133,7 @@ export function TitleBar({
       >
         <span className="pointer-events-none flex items-center gap-2">
           <Logo />
-          <span className="text-title-md">{t.appName}</span>
+          <span className="text-title-md max-lg:sr-only">{t.appName}</span>
         </span>
       </div>
       {onClone ? (

@@ -3,6 +3,8 @@
 
 /* Windows of 1366×768 laptops and smaller need a tighter layout. */
 @custom-variant short (@media (max-height: 820px));
+/* The same laptops at 125 % or 150 % scaling: as little as 911×464. */
+@custom-variant tiny (@media (max-height: 620px));
 
 @theme inline {
   --color-primary: var(--primary);
@@ -117,6 +119,11 @@
   button:not(:disabled),
   [role="menuitem"] {
     cursor: pointer;
+  }
+  @media (prefers-contrast: more) {
+    :root {
+      --outline-variant: var(--outline);
+    }
   }
   :focus-visible {
     outline: 2px solid var(--primary);

@@ -31,9 +31,9 @@ export function Changes() {
   useEffect(() => useChanges.setState({ filter: "", selected: null }), [repository.path]);
 
   return (
-    <div className="grid h-full min-h-0 grid-cols-[minmax(17rem,24rem)_minmax(0,1fr)] gap-2">
+    <div className="grid h-full min-h-0 grid-cols-[minmax(17rem,24rem)_minmax(0,1fr)] max-lg:grid-cols-[minmax(14rem,17rem)_minmax(0,1fr)] gap-2">
       <div className="flex min-h-0 flex-col gap-2 overflow-y-auto">
-        <section className="island flex min-h-52 flex-1 flex-col overflow-hidden">
+        <section className="island flex min-h-52 flex-1 flex-col overflow-hidden tiny:min-h-40">
           <header className="flex flex-col gap-2 border-b border-outline-variant p-4 short:p-2">
             <div className="flex items-center gap-3">
               <Checkbox

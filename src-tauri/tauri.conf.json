@@ -17,8 +17,8 @@
         "title": "Kekenik",
         "width": 1280,
         "height": 720,
-        "minWidth": 1024,
-        "minHeight": 640,
+        "minWidth": 860,
+        "minHeight": 460,
         "center": true,
         "decorations": false,
         "dragDropEnabled": true

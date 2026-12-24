@@ -105,7 +105,7 @@ export function CommitBox({ repository }: { repository: RepositorySnapshot }) {
     <form
       onSubmit={(e) => void submit(e)}
       onKeyDown={onKeyDown}
-      className="island flex max-h-[65%] min-h-52 flex-initial flex-col gap-2 p-4 short:p-2"
+      className="island flex max-h-[65%] min-h-52 flex-initial flex-col gap-2 p-4 short:p-2 tiny:max-h-none tiny:shrink-0"
     >
       <div>
         <h2 className="text-title-md">{t.commit.title}</h2>
