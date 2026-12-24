@@ -1,19 +1,37 @@
 import { FolderGit2 } from "lucide-react";
+import { Suspense } from "react";
 import { EmptyState } from "@/components/EmptyState";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n/en";
 import { usePendingConflicts, useRepoState } from "@/stores/repo-state";
-import { Resolver } from "./conflicts/Resolver";
 import { useApp } from "@/stores/app";
-import { Branches } from "./branches/Branches";
-import { Stashes } from "./stashes/Stashes";
+import { lazyView } from "@/app/lazy-view";
 import { Changes } from "./Changes";
-import { History } from "./history/History";
-import { Settings } from "./Settings";
-import { Tools } from "./tools/Tools";
 import { Welcome } from "./Welcome";
 
+// Changes and Welcome are what a start shows; the rest loads on first use.
+const Resolver = lazyView(() => import("./conflicts/Resolver").then((m) => m.Resolver));
+const Branches = lazyView(() => import("./branches/Branches").then((m) => m.Branches));
+const Stashes = lazyView(() => import("./stashes/Stashes").then((m) => m.Stashes));
+const History = lazyView(() => import("./history/History").then((m) => m.History));
+const Settings = lazyView(() => import("./Settings").then((m) => m.Settings));
+const Tools = lazyView(() => import("./tools/Tools").then((m) => m.Tools));
+
+/** Lets tests load every screen up front. */
+export const preloadViews = () =>
+  Promise.all(
+    [Resolver, Branches, Stashes, History, Settings, Tools].map((v) => v.preload()),
+  );
+
 export function Workspace() {
+  return (
+    <Suspense fallback={<div className="island h-full" aria-busy="true" />}>
+      <CurrentView />
+    </Suspense>
+  );
+}
+
+function CurrentView() {
   const view = useApp((s) => s.view);
   const repository = useApp((s) => s.repository);
   const pending = usePendingConflicts();

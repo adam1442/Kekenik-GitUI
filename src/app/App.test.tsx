@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { preloadViews } from "@/features/Workspace";
 import { App } from "@/App";
 import { createMemoryPlatform } from "@/platform/memory";
 import { useApp } from "@/stores/app";
@@ -23,6 +24,9 @@ afterEach(() => {
   cleanup();
   useApp.setState(useApp.getInitialState());
 });
+
+// Screens load on first use in the app; tests load them up front.
+beforeAll(preloadViews);
 
 describe("app shell", () => {
   it("navigates between views and opens the palette with Ctrl+K", async () => {
