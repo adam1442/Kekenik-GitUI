@@ -27,6 +27,23 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+      - run: npm run build:tauri-web
+      - run: node scripts/ci/bundle-size.mjs
+
+  audit:
+    name: Security audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20.20.2
+      - run: npm audit --audit-level=moderate
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-audit
+      - run: cargo audit
+        working-directory: src-tauri
 
   desktop:
     name: Desktop (${{ matrix.os }})
@@ -64,6 +81,10 @@ jobs:
       - run: cargo test --locked --workspace
         working-directory: src-tauri
       - run: npx tauri build --no-bundle -- --locked
+      - name: Note what exists before the app ever runs
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./scripts/ci/portability.ps1 snapshot
       - name: Smoke test the portable executable
         if: runner.os == 'Windows'
         shell: pwsh
@@ -111,8 +132,26 @@ jobs:
           New-Item -ItemType Directory "$dir/kekenik-data" | Out-Null
           Set-Content "$dir/kekenik-data/repositories.txt" $repo.Replace('\', '/') -NoNewline
           Set-Content "$dir/kekenik-data/settings.json" '{"theme":"dark"}' -NoNewline
+          $watch = [Diagnostics.Stopwatch]::StartNew()
           $app = Start-Process "$dir/kekenik.exe" -PassThru
+          while (-not $app.MainWindowHandle -and $watch.Elapsed.TotalSeconds -lt 60) {
+            Start-Sleep -Milliseconds 50
+            $app.Refresh()
+          }
+          $started = [int]$watch.ElapsedMilliseconds
           Start-Sleep -Seconds 25
+          # The app, its WebView2 processes and any git still running.
+          function Get-Tree($id) {
+            $id
+            Get-CimInstance Win32_Process -Filter "ParentProcessId=$id" |
+              ForEach-Object { Get-Tree $_.ProcessId }
+          }
+          $tree = @(Get-Tree $app.Id)
+          $processes = Get-Process -Id $tree -ErrorAction SilentlyContinue
+          $private = [int](($processes | Measure-Object PrivateMemorySize64 -Sum).Sum / 1MB)
+          $working = [int](($processes | Measure-Object WorkingSet64 -Sum).Sum / 1MB)
+          $exe = [math]::Round((Get-Item "$dir/kekenik.exe").Length / 1MB, 1)
+          Write-Host "::notice title=Performance::window after $started ms; idle memory $private MB private, $working MB working set, $($processes.Count) processes; exe $exe MB"
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
           $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
           $image = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
@@ -236,8 +275,12 @@ jobs:
           Save-Screen 'inspect'
           Show-View 'Tidy up commits'
           Save-Screen 'tidy'
+          $tree = @(Get-Tree $app.Id)
           $app.CloseMainWindow() | Out-Null
           if (-not $app.WaitForExit(15000)) { Stop-Process -Id $app.Id; throw 'Did not close' }
+          Start-Sleep -Seconds 5
+          $left = @(Get-Process -Id $tree -ErrorAction SilentlyContinue)
+          if ($left.Count) { throw "Processes left running: $($left.ProcessName -join ', ')" }
           foreach ($file in 'repositories.json', 'window.json', 'logs/kekenik.log') {
             if (-not (Test-Path "$dir/kekenik-data/$file")) { throw "Missing $file" }
           }
@@ -258,6 +301,14 @@ jobs:
           if ($app.HasExited) { throw "Kekenik exited with code $($app.ExitCode)" }
           $app.CloseMainWindow() | Out-Null
           if (-not $app.WaitForExit(15000)) { Stop-Process -Id $app.Id; throw 'Did not close' }
+      - name: Portability, nothing written outside kekenik-data
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./scripts/ci/portability.ps1 verify -AppDir "$env:RUNNER_TEMP/smoke"
+      - name: Picture small, scaled laptop screens
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./scripts/ci/scaled-screens.ps1
       - name: Upload smoke test screenshot
         if: always() && runner.os == 'Windows'
         uses: actions/upload-artifact@v4
@@ -283,6 +334,8 @@ jobs:
             ${{ runner.temp }}/stashes.png
             ${{ runner.temp }}/branches.png
             ${{ runner.temp }}/conflicts.png
+            ${{ runner.temp }}/scale-1.25.png
+            ${{ runner.temp }}/scale-1.5.png
           if-no-files-found: ignore
       - name: Upload Windows executable
         if: runner.os == 'Windows'
