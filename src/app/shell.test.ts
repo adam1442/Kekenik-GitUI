@@ -118,4 +118,18 @@ describe("app store", () => {
     });
     expect(useApp.getState().recent).toEqual(["/work/demo"]);
   });
+
+  it("reopens the last project and ignores one that moved", async () => {
+    const git = {
+      run: async () => ({ code: 0, stderr: "", stdout: "" }),
+    };
+    await useApp.getState().init(createMemoryPlatform({ git, recent: ["/work/last"] }));
+    await vi.waitFor(() => expect(useApp.getState().repository?.name).toBe("last"));
+
+    useApp.setState(useApp.getInitialState());
+    await useApp.getState().init(createMemoryPlatform({ recent: ["/gone"] }));
+    await vi.waitFor(() => expect(useApp.getState().busy).toBe(false));
+    expect(useApp.getState().error).toBeNull();
+    expect(useApp.getState().repository).toBeNull();
+  });
 });

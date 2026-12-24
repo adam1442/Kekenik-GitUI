@@ -107,6 +107,10 @@
     -webkit-font-smoothing: antialiased;
     user-select: none;
   }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--outline-variant) transparent;
+  }
   button:not(:disabled),
   [role="menuitem"] {
     cursor: pointer;

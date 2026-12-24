@@ -70,6 +70,19 @@ jobs:
           $dir = Join-Path $env:RUNNER_TEMP 'smoke'
           New-Item -ItemType Directory $dir | Out-Null
           Copy-Item src-tauri/target/release/kekenik.exe $dir
+          # A real project with edits, remembered as if opened last time.
+          $repo = Join-Path $env:RUNNER_TEMP 'demo-project'
+          git init --quiet --initial-branch=main $repo
+          Set-Content "$repo/readme.txt" 'first'
+          git -C $repo add .
+          git -C $repo -c user.name=ci -c user.email=ci@example.com commit --quiet -m first
+          git -C $repo branch feature/example
+          git -C $repo remote add origin https://example.invalid/demo.git
+          Set-Content "$repo/readme.txt" 'changed'
+          Set-Content "$repo/new file.txt" 'new'
+          New-Item -ItemType Directory "$dir/kekenik-data" | Out-Null
+          Set-Content "$dir/kekenik-data/repositories.txt" $repo.Replace('\', '/') -NoNewline
+          Set-Content "$dir/kekenik-data/settings.json" '{"theme":"dark"}' -NoNewline
           $app = Start-Process "$dir/kekenik.exe" -PassThru
           Start-Sleep -Seconds 25
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing

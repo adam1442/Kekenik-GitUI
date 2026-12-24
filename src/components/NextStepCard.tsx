@@ -17,6 +17,7 @@ export function NextStepCard() {
   const info = useApp((s) => s.info);
   const platform = useApp((s) => s.platform);
   const repository = useApp((s) => s.repository);
+  const view = useApp((s) => s.view);
   const [dismissed, setDismissed] = useState("");
   const isDesktop = platform?.system.isDesktop ?? false;
   const step = nextStep({
@@ -26,7 +27,9 @@ export function NextStepCard() {
   });
   // A dismissed card returns as soon as the advice changes.
   const key = step && `${repository?.path}:${step.id}`;
-  if (!step || key === dismissed) return null;
+  // The welcome screen already offers this and explains it.
+  const onWelcome = step?.id === "open" && view === "changes";
+  if (!step || key === dismissed || onWelcome) return null;
   return (
     <section className="flex shrink-0 animate-enter items-center gap-3 rounded-md border border-primary/40 bg-surface-low p-3">
       <span className="flex size-9 shrink-0 items-center justify-center rounded-md border border-primary/40 bg-secondary-container text-primary">

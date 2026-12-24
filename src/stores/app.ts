@@ -76,6 +76,18 @@ export const useApp = create<AppState>()((set, get) => {
           recent: await platform.system.recentRepositories(),
         });
       });
+      // Continue where the user left off. Not awaited so a large project never
+      // delays the window; a moved folder (common on USB drives) is ignored.
+      const [last] = get().recent;
+      if (last) {
+        void exclusively(async () => {
+          try {
+            await show(platform, await platform.system.openRepository(last));
+          } catch {
+            // It stays in the recent list, where opening it explains the problem.
+          }
+        });
+      }
     },
     setView: (view) => set({ view }),
     clearError: () => set({ error: null }),
