@@ -86,7 +86,11 @@ fn rule(subcommand: &str) -> Option<Rule> {
             ..BASE
         },
         "for-each-ref" => Rule {
-            values: &[("--format=", any_text), ("--contains=", is_revision)],
+            values: &[
+                ("--format=", any_text),
+                ("--contains=", is_revision),
+                ("--merged=", is_revision),
+            ],
             positional: |value| value.starts_with("refs/") && is_revision(value),
             max_positionals: 3,
             ..BASE
@@ -251,6 +255,14 @@ fn rule(subcommand: &str) -> Option<Rule> {
             ],
             positional: is_revision,
             max_positionals: 1,
+            ..WRITE
+        },
+        // Only the form that merges in memory and reports the conflicting files.
+        "merge-tree" => Rule {
+            flags: &["--write-tree", "--name-only", "--no-messages", "-z"],
+            required: &["--write-tree"],
+            positional: is_revision,
+            max_positionals: 2,
             ..WRITE
         },
         // One revision only: a second one would switch branches first.
@@ -615,4 +627,35 @@ pub fn validate_stdin(args: &[String], stdin: Option<&str>) -> Result<(), GitErr
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod merge_preview_tests {
+    use super::validate;
+
+    fn check(args: &[&str]) -> bool {
+        validate(&args.iter().map(|a| a.to_string()).collect::<Vec<_>>()).is_ok()
+    }
+
+    #[test]
+    fn only_the_in_memory_merge_is_allowed() {
+        assert!(check(&[
+            "merge-tree",
+            "--write-tree",
+            "--name-only",
+            "-z",
+            "HEAD",
+            "x"
+        ]));
+        assert!(!check(&["merge-tree", "HEAD", "x"]));
+        assert!(!check(&[
+            "merge-tree",
+            "--write-tree",
+            "--merge-base=x",
+            "HEAD",
+            "x"
+        ]));
+        assert!(check(&["for-each-ref", "--merged=HEAD", "refs/heads"]));
+        assert!(!check(&["for-each-ref", "--merged=--exec=x", "refs/heads"]));
+    }
 }

@@ -2,6 +2,8 @@
   ["status","--porcelain=v2","--branch","-z","--untracked-files=all"],
   ["for-each-ref","--format=%(refname)%00%(objectname)%00%(*objectname)%00%(upstream:short)%00%(upstream:track,nobracket)%00%(HEAD)%00%(creatordate:iso-strict)%00%(contents:subject)%00%(symref)","refs/heads","refs/remotes","refs/tags"],
   ["for-each-ref","--format=%(refname:short)","refs/heads"],
+  ["for-each-ref","--format=%(refname)","--merged=HEAD","refs/heads","refs/remotes"],
+  ["merge-tree","--write-tree","--name-only","--no-messages","-z","HEAD","feature"],
   ["for-each-ref","--format=%(refname)","--contains=0123456789abcdef0123456789abcdef01234567","refs/remotes"],
   ["remote"],
   ["config","--null","--get-regexp","^remote\\..*\\.(url|pushurl)$"],

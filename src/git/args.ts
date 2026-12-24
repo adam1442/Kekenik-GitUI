@@ -50,6 +50,12 @@ export const refArgs = (...patterns: string[]) => [
   `--format=${REF_FORMAT}`,
   ...patterns,
 ];
+export const mergedRefArgs = (revision: string, ...patterns: string[]) => [
+  "for-each-ref",
+  "--format=%(refname)",
+  `--merged=${safe(revision)}`,
+  ...patterns,
+];
 export const localBranchArgs = () => [
   "for-each-ref",
   "--format=%(refname:short)",
@@ -337,6 +343,16 @@ export const mergeArgs = (ref: string, style: MergeStyle) => [
   "--no-edit",
   ...(style === "default" ? [] : [`--${style}`]),
   safe(ref),
+];
+/** Tries a merge without touching files or the index (Git 2.38 or newer). */
+export const mergeTreeArgs = (ours: string, theirs: string) => [
+  "merge-tree",
+  "--write-tree",
+  "--name-only",
+  "--no-messages",
+  "-z",
+  safe(ours),
+  safe(theirs),
 ];
 export const rebaseArgs = (upstream: string) => ["rebase", safe(upstream)];
 export const cherryPickArgs = (oids: string[], mainline?: number) => [

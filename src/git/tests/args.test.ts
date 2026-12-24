@@ -14,6 +14,8 @@ it("matches the commands the Rust allowlist is tested against", async () => {
     args.statusArgs(),
     args.refArgs("refs/heads", "refs/remotes", "refs/tags"),
     args.localBranchArgs(),
+    args.mergedRefArgs("HEAD", "refs/heads", "refs/remotes"),
+    args.mergeTreeArgs("HEAD", "feature"),
     args.containsArgs(oid),
     args.remoteListArgs(),
     args.remoteConfigArgs(),
