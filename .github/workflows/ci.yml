@@ -107,12 +107,36 @@ jobs:
             if (-not (Test-Path "$dir/kekenik-data/$file")) { throw "Missing $file" }
           }
           Get-Content "$dir/kekenik-data/logs/kekenik.log"
+          # Second start with no project: pictures of the first-run screens.
+          Remove-Item "$dir/kekenik-data/repositories*" -Force
+          function Save-Screen($name) {
+            $picture = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
+            [System.Drawing.Graphics]::FromImage($picture).CopyFromScreen(0, 0, 0, 0, $picture.Size)
+            $picture.Save("$env:RUNNER_TEMP/$name.png")
+          }
+          $app = Start-Process "$dir/kekenik.exe" -PassThru
+          Start-Sleep -Seconds 15
+          Save-Screen 'welcome'
+          $null = (New-Object -ComObject WScript.Shell).AppActivate($app.Id)
+          [System.Windows.Forms.SendKeys]::SendWait('^k')
+          Start-Sleep -Seconds 2
+          [System.Windows.Forms.SendKeys]::SendWait('Clone a repository')
+          Start-Sleep -Seconds 1
+          [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+          Start-Sleep -Seconds 3
+          Save-Screen 'clone'
+          if ($app.HasExited) { throw "Kekenik exited with code $($app.ExitCode)" }
+          $app.CloseMainWindow() | Out-Null
+          if (-not $app.WaitForExit(15000)) { Stop-Process -Id $app.Id; throw 'Did not close' }
       - name: Upload smoke test screenshot
         if: always() && runner.os == 'Windows'
         uses: actions/upload-artifact@v4
         with:
           name: windows-screenshot
-          path: ${{ runner.temp }}/smoke.png
+          path: |
+            ${{ runner.temp }}/smoke.png
+            ${{ runner.temp }}/welcome.png
+            ${{ runner.temp }}/clone.png
           if-no-files-found: ignore
       - name: Upload Windows executable
         if: runner.os == 'Windows'
