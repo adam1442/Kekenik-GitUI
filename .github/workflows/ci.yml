@@ -221,6 +221,21 @@ jobs:
           Start-Sleep -Seconds 3
           Show-View 'Show Changes'
           Save-Screen 'conflicts'
+          # Quick actions, settings and the advanced tools.
+          Click 1365 189
+          Start-Sleep -Seconds 1
+          Save-Screen 'palette'
+          Send '{ESC}'
+          Show-View 'Show Settings'
+          Save-Screen 'settings'
+          Show-View 'Show Advanced'
+          Save-Screen 'advanced'
+          Show-View 'Time machine'
+          Save-Screen 'time-machine'
+          Show-View 'Inspect a file'
+          Save-Screen 'inspect'
+          Show-View 'Tidy up commits'
+          Save-Screen 'tidy'
           $app.CloseMainWindow() | Out-Null
           if (-not $app.WaitForExit(15000)) { Stop-Process -Id $app.Id; throw 'Did not close' }
           foreach ($file in 'repositories.json', 'window.json', 'logs/kekenik.log') {
@@ -258,6 +273,12 @@ jobs:
             ${{ runner.temp }}/history-max.png
             ${{ runner.temp }}/history-menu.png
             ${{ runner.temp }}/welcome.png
+            ${{ runner.temp }}/palette.png
+            ${{ runner.temp }}/settings.png
+            ${{ runner.temp }}/advanced.png
+            ${{ runner.temp }}/time-machine.png
+            ${{ runner.temp }}/inspect.png
+            ${{ runner.temp }}/tidy.png
             ${{ runner.temp }}/clone.png
             ${{ runner.temp }}/stashes.png
             ${{ runner.temp }}/branches.png
