@@ -32,6 +32,8 @@ export interface FileChange {
   /** What differs from the staged version, if anything. */
   unstaged?: ChangeKind;
   conflict?: ConflictType;
+  /** Set for executables (`100755`) and links (`120000`). */
+  mode?: string;
   submodule?: { commitChanged: boolean; modified: boolean; untracked: boolean };
 }
 

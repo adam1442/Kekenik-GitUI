@@ -123,6 +123,23 @@ describe("hunks and lines", () => {
     expect(f.git("show", ":w.txt")).toBe("a\r\nB\r\n");
   });
 
+  it("works with automatic CRLF conversion, the default on Windows", async () => {
+    const f = create();
+    f.git("config", "core.autocrlf", "true");
+    f.commit("base", { "w.txt": "a\r\nb\r\nc\r\n" });
+    f.write("w.txt", "A\r\nb\r\nC\r\n");
+    const [file] = (await diffUnstaged(f.repo)).files;
+    const pick = (text: string) =>
+      file!.hunks[0]!.lines.flatMap((l, i) =>
+        l.text.replace("\r", "").toLowerCase() === text ? [i] : [],
+      );
+    await stageSelection(f.repo, file!, [{ hunk: 0, lines: pick("a") }]);
+    expect(f.git("show", ":w.txt")).toBe("A\nb\nc\n");
+    const [rest] = (await diffUnstaged(f.repo)).files;
+    await discardSelection(f.repo, rest!, [{ hunk: 0 }]);
+    expect(f.read("w.txt")).toBe("A\r\nb\r\nc\r\n");
+  });
+
   it("stages part of a new file, then removes part of it again", async () => {
     const f = create();
     f.commit("base");
@@ -185,6 +202,17 @@ describe("discard", () => {
     expect(f.read("old.txt")).toBe("rename me\n");
     expect(f.exists("renamed.txt")).toBe(false);
     expect(f.exists("new file.txt")).toBe(false);
+  });
+
+  it("removes a file that was only marked for adding", async () => {
+    const f = create();
+    f.commit("base");
+    f.write("a.txt", "content\n");
+    f.git("add", "--intent-to-add", "a.txt");
+    const point = await discard(f.repo, ["a.txt"]);
+    expect(f.exists("a.txt")).toBe(false);
+    await restoreRecoveryPoint(f.repo, point!);
+    expect(f.read("a.txt")).toBe("content\n");
   });
 
   it("works before the first commit", async () => {

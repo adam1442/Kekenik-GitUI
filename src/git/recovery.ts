@@ -92,12 +92,6 @@ export async function snapshotChanges(
   only?: string[],
 ): Promise<RecoveryPoint | null> {
   const status = parseStatus(await output(repo, args.statusArgs()));
-  const modes = new Map(
-    parseNul(await output(repo, args.stagedFilesArgs())).map((entry) => [
-      entry.slice(entry.indexOf("\t") + 1),
-      entry.slice(0, 6),
-    ]),
-  );
   const wanted = only && new Set(only);
   const saved = status.changes.filter(
     (change: FileChange) =>
@@ -108,7 +102,7 @@ export async function snapshotChanges(
       !change.submodule &&
       // Nested repositories end in a slash; links would be followed.
       !change.path.endsWith("/") &&
-      modes.get(change.path) !== "120000",
+      change.mode !== "120000",
   );
   if (!saved.length) return null;
 
@@ -121,6 +115,7 @@ export async function snapshotChanges(
     }
   }
   const oids = await hashFiles(repo, paths);
+  const executable = new Set(saved.filter((c) => c.mode === "100755").map((c) => c.path));
   const root = node();
   paths.forEach((path, index) => {
     const parts = path.split("/");
@@ -130,7 +125,7 @@ export async function snapshotChanges(
       if (!folder.folders.has(part)) folder.folders.set(part, node());
       folder = folder.folders.get(part)!;
     }
-    const mode = modes.get(path) === "100755" ? "100755" : "100644";
+    const mode = executable.has(path) ? "100755" : "100644";
     folder.files.set(name, { mode, oid: oids[index]! });
   });
 

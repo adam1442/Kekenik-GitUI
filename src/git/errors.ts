@@ -15,7 +15,8 @@ export type FixAction =
   | "retry"
   | "force-delete"
   | "publish-branch"
-  | "choose-folder";
+  | "choose-folder"
+  | "skip-commit";
 
 /** First match wins, so the more specific causes come first. */
 const RULES: [code: string, pattern: RegExp, fixes: FixAction[]][] = [
@@ -84,6 +85,11 @@ const RULES: [code: string, pattern: RegExp, fixes: FixAction[]][] = [
     ["publish-branch"],
   ],
   ["invalid-name", /is not a valid|not a valid (branch|ref|tag|object) name/i, []],
+  [
+    "not-found",
+    /invalid reference|unknown revision|not something we can merge|did not match any|bad revision/,
+    [],
+  ],
   ["not-a-repository", /not a git repository/i, ["choose-folder"]],
 ];
 

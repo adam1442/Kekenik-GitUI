@@ -83,11 +83,23 @@ export async function discard(
   if (changes.some((c) => c.kind === "conflicted")) throw new GitError("conflicts");
   const point = await snapshotChanges(repo, "discard", paths);
 
-  const untracked = changes.filter((c) => c.kind === "untracked").map((c) => c.path);
-  for (let i = 0; i < untracked.length; i += 100) {
-    await output(repo, args.cleanArgs(untracked.slice(i, i + 100)));
+  // `add --intent-to-add` leaves an empty index entry: restoring from it would
+  // only empty the file, so such a file is treated as untracked.
+  const intended = changes
+    .filter((c) => c.unstaged === "added" && !c.staged)
+    .map((c) => c.path);
+  await withPaths(repo, args.removeCachedArgs(), intended);
+  const untracked = [
+    ...intended,
+    ...changes.filter((c) => c.kind === "untracked").map((c) => c.path),
+  ];
+  // Small batches stay below the command line limit of Windows.
+  for (let i = 0; i < untracked.length; i += 50) {
+    await output(repo, args.cleanArgs(untracked.slice(i, i + 50)));
   }
-  const tracked = changes.filter((c) => c.kind !== "untracked");
+  const tracked = changes.filter(
+    (c) => c.kind !== "untracked" && !intended.includes(c.path),
+  );
   if (!includeStaged) {
     await withPaths(
       repo,

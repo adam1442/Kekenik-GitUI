@@ -38,6 +38,12 @@ function pathAfter(record: string, count: number): string {
   return record.slice(index);
 }
 
+/** The work tree mode in field `index`, when it is not a plain file. */
+function special(record: string, index: number): string | undefined {
+  const mode = record.split(" ", index + 1)[index];
+  return mode === "100755" || mode === "120000" ? mode : undefined;
+}
+
 /** An ordinary or renamed entry of porcelain v2. */
 function tracked(record: string, path: string): FileChange {
   const [x, y] = [record[2]!, record[3]!];
@@ -51,6 +57,8 @@ function tracked(record: string, path: string): FileChange {
   };
   if (staged) change.staged = staged;
   if (unstaged) change.unstaged = unstaged;
+  const mode = special(record, 5);
+  if (mode) change.mode = mode;
   if (sub.startsWith("S")) {
     change.submodule = {
       commitChanged: sub[1] === "C",
@@ -98,6 +106,7 @@ export function parseStatus(output: string): Status {
         path: pathAfter(record, 10),
         kind: "conflicted",
         conflict: CONFLICTS[record.slice(2, 4)],
+        mode: special(record, 6),
       });
     } else if (record.startsWith("? ")) {
       status.changes.push({
