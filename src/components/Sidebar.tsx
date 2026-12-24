@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { t } from "@/i18n/en";
 import { useApp, VIEWS, type View } from "@/stores/app";
+import { useRepoState } from "@/stores/repo-state";
 import { cn } from "@/utils/cn";
 
 export const VIEW_ICONS: Record<View, LucideIcon> = {
@@ -22,9 +23,13 @@ export const VIEW_ICONS: Record<View, LucideIcon> = {
 export function Sidebar() {
   const view = useApp((s) => s.view);
   const repository = useApp((s) => s.repository);
+  const stashes = useRepoState((s) =>
+    s.path === repository?.path ? s.stashes.length : 0,
+  );
   const counts: Partial<Record<View, number>> = {
     changes: repository?.changes.length,
     branches: repository?.branches.length,
+    stashes,
   };
   return (
     <aside className="island flex h-full flex-col justify-between gap-3 overflow-y-auto p-2">

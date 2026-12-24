@@ -26,7 +26,7 @@ interface Done {
   body?: string;
 }
 
-async function network(
+export async function network(
   title: string,
   body: string,
   task: (repo: Repo, options: RunOptions) => Promise<Done | null>,

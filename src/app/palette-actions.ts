@@ -7,6 +7,7 @@ import {
   Download,
   FolderOpen,
   FolderPlus,
+  GitBranch,
   ListChecks,
   ListX,
   Monitor,
@@ -15,12 +16,14 @@ import {
   RotateCw,
   Search,
   Sun,
+  Tag,
   Trash2,
   type LucideIcon,
 } from "lucide-react";
 import { VIEW_ICONS } from "@/components/Sidebar";
 import { commitMenu, inCurrentBranch } from "@/features/history/menu";
 import { useHistory } from "@/stores/history";
+import { useBranchesView } from "@/features/branches/Branches";
 import { saveForLater, stageFiles, unstageFiles } from "@/features/changes/operations";
 import {
   fetchUpdates,
@@ -179,6 +182,30 @@ export function usePaletteActions(): PaletteAction[] {
         }
       }
     }
+  }
+  if (repository?.head) {
+    const branches = (
+      id: string,
+      label: string,
+      hint: string,
+      tab: "branches" | "tags",
+    ) =>
+      actions.push({
+        id,
+        group: "project",
+        label,
+        hint,
+        icon: tab === "tags" ? Tag : GitBranch,
+        run: () => {
+          useApp.getState().showScreen("main");
+          useApp.getState().setView("branches");
+          useBranchesView.setState({ tab });
+        },
+      });
+    const words = t.palette;
+    branches("new-branch", words.newBranch.label, words.newBranch.hint, "branches");
+    branches("merge", words.merge.label, words.merge.hint, "branches");
+    branches("tags", words.tags.label, words.tags.hint, "tags");
   }
   for (const view of VIEWS) {
     actions.push({

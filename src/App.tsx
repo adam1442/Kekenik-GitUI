@@ -3,6 +3,7 @@ import { Group, Panel, Separator } from "react-resizable-panels";
 import { toast, Toaster } from "sonner";
 import { useAutoRefresh } from "@/app/auto-refresh";
 import { applyTheme } from "@/app/theme";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { CommandPalette } from "@/components/CommandPalette";
 import { ErrorNotice } from "@/components/ErrorNotice";
 import { NextStepCard } from "@/components/NextStepCard";
@@ -19,6 +20,7 @@ import type { Platform } from "@/platform/types";
 import { toPlatformError, useApp } from "@/stores/app";
 import { useGitHub } from "@/stores/github";
 import { SIDEBAR, useSettings } from "@/stores/settings";
+import { useRepoState } from "@/stores/repo-state";
 
 /** Called once a resize is finished, not on every pointer move. */
 function saveSidebarWidth() {
@@ -55,6 +57,13 @@ export function App({ platform }: { platform: Platform }) {
 
   useEffect(() => applyTheme(theme), [theme]);
   useAutoRefresh(platform);
+  const repository = useApp((s) => s.repository);
+  // Every new snapshot may start or end a merge, or change the saved work.
+  useEffect(() => {
+    if (!repository) return;
+    const repo = { git: platform.git, files: platform.files, path: repository.path };
+    void useRepoState.getState().sync(repo, repository);
+  }, [platform, repository]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -131,6 +140,7 @@ export function App({ platform }: { platform: Platform }) {
       )}
       <Dialogs platform={platform} />
       <ChangesDialogs />
+      <ConfirmDialog />
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
       <Toaster
         theme={theme}
