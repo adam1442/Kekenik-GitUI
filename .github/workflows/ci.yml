@@ -192,6 +192,33 @@ jobs:
             if (Test-Path "$root/dev.kekenik.app") { throw "App data was written to $root" }
           }
           if (Test-Path $marker) { throw 'An untrusted project ran a program' }
+          # Saved work, branches and a conflicting merge, made outside the app.
+          git -C $repo config --unset core.fsmonitor
+          git -C $repo stash push --quiet --include-untracked -m 'Trying rounded graph lines'
+          function Show-View($label) {
+            Click 1365 189
+            Start-Sleep -Seconds 1
+            Send $label
+            Send '{ENTER}'
+            Start-Sleep -Seconds 4
+          }
+          Show-View 'Use Islands Dark'
+          Show-View 'Show Stashes'
+          Save-Screen 'stashes'
+          Show-View 'Show Branches'
+          Save-Screen 'branches'
+          function Change($greeting, $message) {
+            (Get-Content "$repo/app.ts") -replace "greeting = '[A-Za-z]+'", "greeting = '$greeting'" | Set-Content "$repo/app.ts"
+            git -C $repo commit --quiet --all -m $message
+          }
+          git -C $repo switch --quiet -c feature/wording
+          Change 'Howdy' 'Friendlier greeting'
+          git -C $repo switch --quiet main
+          Change 'Greetings' 'Formal greeting'
+          git -C $repo merge feature/wording
+          Start-Sleep -Seconds 3
+          Show-View 'Show Changes'
+          Save-Screen 'conflicts'
           $app.CloseMainWindow() | Out-Null
           if (-not $app.WaitForExit(15000)) { Stop-Process -Id $app.Id; throw 'Did not close' }
           foreach ($file in 'repositories.json', 'window.json', 'logs/kekenik.log') {
@@ -230,6 +257,9 @@ jobs:
             ${{ runner.temp }}/history-menu.png
             ${{ runner.temp }}/welcome.png
             ${{ runner.temp }}/clone.png
+            ${{ runner.temp }}/stashes.png
+            ${{ runner.temp }}/branches.png
+            ${{ runner.temp }}/conflicts.png
           if-no-files-found: ignore
       - name: Upload Windows executable
         if: runner.os == 'Windows'
