@@ -82,6 +82,7 @@ it("matches the commands the Rust allowlist is tested against", async () => {
     args.rebaseArgs("origin/main"),
     args.cherryPickArgs([oid, oid], 1),
     args.revertArgs([oid], 1),
+    args.cherryPickNoCommitArgs(oid),
     args.sequenceArgs("merge", "continue"),
     args.sequenceArgs("merge", "abort"),
     ...(["rebase", "cherry-pick", "revert"] as const).flatMap((operation) =>

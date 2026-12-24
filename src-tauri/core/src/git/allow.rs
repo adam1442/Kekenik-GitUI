@@ -272,8 +272,9 @@ fn rule(subcommand: &str) -> Option<Rule> {
             max_positionals: 1,
             ..WRITE
         },
+        // `--no-commit` combines commits when tidying up history.
         "cherry-pick" => Rule {
-            flags: SEQUENCE_FLAGS,
+            flags: &["--continue", "--abort", "--skip", "--no-commit"],
             values: &[("--mainline=", is_number)],
             positional: is_revision,
             max_positionals: 400,

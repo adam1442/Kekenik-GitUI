@@ -68,6 +68,7 @@
   ["rebase","origin/main"],
   ["cherry-pick","--mainline=1","0123456789abcdef0123456789abcdef01234567","0123456789abcdef0123456789abcdef01234567"],
   ["revert","--no-edit","--mainline=1","0123456789abcdef0123456789abcdef01234567"],
+  ["cherry-pick","--no-commit","0123456789abcdef0123456789abcdef01234567"],
   ["merge","--continue"],
   ["merge","--abort"],
   ["rebase","--continue"],

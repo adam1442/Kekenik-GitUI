@@ -124,3 +124,93 @@ export async function createRepository(
 /** The name GitHub would give: other characters become dashes. */
 export const repositoryNameFor = (name: string) =>
   name.replace(/[^A-Za-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "");
+
+export interface PullRequest {
+  number: number;
+  title: string;
+  url: string;
+  /** `owner:branch` the changes come from. */
+  head: string;
+  headSha: string;
+  base: string;
+  draft: boolean;
+}
+
+export interface Check {
+  name: string;
+  state: "passed" | "failed" | "running" | "skipped";
+  url: string;
+}
+
+/** `owner/name` of a github.com remote address, or `null`. */
+export function githubSlug(url: string): { owner: string; name: string } | null {
+  const match =
+    /^(?:https:\/\/(?:[^/@]*@)?github\.com\/|git@github\.com:|ssh:\/\/git@github\.com\/)([A-Za-z0-9._-]+)\/([A-Za-z0-9._-]+?)(?:\.git)?\/?$/i.exec(
+      url.trim(),
+    );
+  return match ? { owner: match[1]!, name: match[2]! } : null;
+}
+
+function toPullRequest(raw: Raw): PullRequest {
+  const head = (raw.head ?? {}) as Raw;
+  const base = (raw.base ?? {}) as Raw;
+  return {
+    number: Number(raw.number) || 0,
+    title: text(raw.title),
+    url: text(raw.html_url),
+    head: text(head.label),
+    headSha: text(head.sha),
+    base: text(base.ref),
+    draft: raw.draft === true,
+  };
+}
+
+export async function listPullRequests(
+  transport: GitHubTransport,
+  repo: { owner: string; name: string },
+) {
+  const path = `/repos/${repo.owner}/${repo.name}/pulls?state=open&per_page=100`;
+  const { data } = await call(transport, "GET", path);
+  return (data as Raw[]).map(toPullRequest);
+}
+
+export async function createPullRequest(
+  transport: GitHubTransport,
+  repo: { owner: string; name: string },
+  pull: { title: string; head: string; base: string; body: string; draft: boolean },
+) {
+  const path = `/repos/${repo.owner}/${repo.name}/pulls`;
+  const { data } = await call(transport, "POST", path, pull);
+  return toPullRequest(data as Raw);
+}
+
+const stateOf = (status: string, conclusion: string): Check["state"] => {
+  if (status !== "completed") return "running";
+  if (conclusion === "success") return "passed";
+  return conclusion === "skipped" || conclusion === "neutral" ? "skipped" : "failed";
+};
+
+/** Check runs (Actions and apps) and the older commit statuses of one commit. */
+export async function listChecks(
+  transport: GitHubTransport,
+  repo: { owner: string; name: string },
+  sha: string,
+): Promise<Check[]> {
+  const root = `/repos/${repo.owner}/${repo.name}/commits/${sha}`;
+  const runs = await call(transport, "GET", `${root}/check-runs?per_page=100`);
+  const statuses = await call(transport, "GET", `${root}/status?per_page=100`);
+  const checks = (((runs.data as Raw).check_runs ?? []) as Raw[]).map((raw) => ({
+    name: text(raw.name),
+    state: stateOf(text(raw.status), text(raw.conclusion)),
+    url: text(raw.html_url),
+  }));
+  for (const raw of ((statuses.data as Raw).statuses ?? []) as Raw[]) {
+    const state = text(raw.state);
+    checks.push({
+      name: text(raw.context),
+      state: state === "success" ? "passed" : state === "pending" ? "running" : "failed",
+      url: text(raw.target_url),
+    });
+  }
+  return checks;
+}

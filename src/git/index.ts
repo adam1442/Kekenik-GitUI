@@ -1,5 +1,6 @@
 /** The Git engine. UI code imports from here. */
 export * from "./types";
+export * from "./advanced";
 export * from "./errors";
 export * from "./branches";
 export * from "./changes";

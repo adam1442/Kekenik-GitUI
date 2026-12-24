@@ -360,6 +360,12 @@ export const cherryPickArgs = (oids: string[], mainline?: number) => [
   ...(mainline ? [`--mainline=${mainline}`] : []),
   ...oids.map(safe),
 ];
+/** Applies a commit to the index without committing, to combine commits. */
+export const cherryPickNoCommitArgs = (oid: string) => [
+  "cherry-pick",
+  "--no-commit",
+  safe(oid),
+];
 export const revertArgs = (oids: string[], mainline?: number) => [
   "revert",
   "--no-edit",

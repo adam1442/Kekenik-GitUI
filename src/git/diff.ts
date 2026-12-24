@@ -124,3 +124,7 @@ export async function commitFiles(
     await output(repo, args.nameStatusArgs({ from, to: commit.oid })),
   );
 }
+
+/** What `to` changed in `paths` since it split from `from`. */
+export const diffSinceSplit = (repo: Repo, from: string, to: string, paths: string[]) =>
+  diff(repo, { from: `${from}...${to}`, paths });

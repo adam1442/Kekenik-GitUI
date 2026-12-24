@@ -49,6 +49,25 @@ fn is_new_repository(body: &str) -> bool {
     })
 }
 
+/// `owner/name` and whatever follows it.
+fn repository_route(route: &str) -> Option<Vec<&str>> {
+    let parts: Vec<&str> = route.strip_prefix("/repos/")?.split('/').collect();
+    (parts.len() >= 2 && parts.iter().all(|part| is_name(part))).then(|| parts[2..].to_vec())
+}
+
+/// A pull request: title, the two branches, description and draft state.
+fn is_new_pull_request(body: &str) -> bool {
+    serde_json::from_str::<serde_json::Map<String, serde_json::Value>>(body).is_ok_and(|map| {
+        map.iter().all(|(key, value)| match key.as_str() {
+            "title" | "head" | "base" | "body" => value.is_string(),
+            "draft" => value.is_boolean(),
+            _ => false,
+        }) && ["title", "head", "base"]
+            .iter()
+            .all(|key| map.contains_key(*key))
+    })
+}
+
 pub fn allowed(method: &str, path: &str, body: Option<&str>) -> bool {
     let (route, query) = path.split_once('?').unwrap_or((path, ""));
     if !is_query(query) {
@@ -57,12 +76,19 @@ pub fn allowed(method: &str, path: &str, body: Option<&str>) -> bool {
     match (method, body) {
         ("GET", None) => match route {
             "/user" | "/user/repos" | "/user/starred" => true,
-            _ => route
-                .strip_prefix("/repos/")
-                .and_then(|rest| rest.split_once('/'))
-                .is_some_and(|(owner, name)| is_name(owner) && is_name(name)),
+            _ => repository_route(route).is_some_and(|rest| {
+                matches!(
+                    rest.as_slice(),
+                    [] | ["pulls"] | ["commits", _, "check-runs" | "status"]
+                )
+            }),
         },
-        ("POST", Some(body)) => path == "/user/repos" && is_new_repository(body),
+        ("POST", Some(body)) => {
+            (path == "/user/repos" && is_new_repository(body))
+                || (query.is_empty()
+                    && repository_route(route).is_some_and(|rest| rest == ["pulls"])
+                    && is_new_pull_request(body))
+        }
         _ => false,
     }
 }
@@ -133,6 +159,27 @@ pub fn request(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn allows_pull_requests_and_their_checks_only() {
+        let body = r#"{"title":"t","head":"a","base":"main","body":"","draft":false}"#;
+        assert!(allowed(
+            "GET",
+            "/repos/o/n/pulls?state=open&per_page=100",
+            None
+        ));
+        assert!(allowed("GET", "/repos/o/n/commits/abc123/check-runs", None));
+        assert!(allowed("GET", "/repos/o/n/commits/abc123/status", None));
+        assert!(allowed("POST", "/repos/o/n/pulls", Some(body)));
+        assert!(!allowed("POST", "/repos/o/n/merges", Some(body)));
+        assert!(!allowed(
+            "POST",
+            "/repos/o/n/pulls",
+            Some(r#"{"title":"t"}"#)
+        ));
+        assert!(!allowed("GET", "/repos/o/n/actions/secrets", None));
+        assert!(!allowed("GET", "/repos/o/../pulls", None));
+    }
 
     #[test]
     fn allows_only_the_listed_calls() {
