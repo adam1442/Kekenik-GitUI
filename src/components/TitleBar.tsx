@@ -85,28 +85,50 @@ function BranchSwitcher() {
 function SyncButton() {
   const repository = useApp((s) => s.repository);
   const fetching = useApp((s) => s.fetching);
+  const progress = useApp((s) => s.progress);
   const remote = repository && defaultRemote(repository);
   if (!repository || !remote) return null;
   const { ahead, behind } = repository;
   return (
-    <Button
-      title={t.titleBar.fetchHint}
-      className="border-primary/50"
-      disabled={fetching}
-      onClick={() => void fetchWithFeedback()}
-    >
-      <RefreshCw
-        className={cn("size-4 text-primary", fetching && "motion-safe:animate-spin")}
-        aria-hidden
-      />
-      <span>{fetching ? t.titleBar.fetching : t.titleBar.fetch(remote)}</span>
-      {(ahead > 0 || behind > 0) && (
-        <span className="rounded-sm bg-surface-lowest px-1.5 font-mono text-mono-sm text-primary tabular-nums">
-          {ahead > 0 && <span title={t.titleBar.ahead(ahead)}>↑{ahead}</span>}
-          {behind > 0 && <span title={t.titleBar.behind(behind)}> ↓{behind}</span>}
-        </span>
+    <>
+      {fetching && (
+        <>
+          <span
+            role="status"
+            className="max-w-48 truncate font-mono text-mono-sm text-on-surface-variant"
+          >
+            {progress}
+          </span>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={t.titleBar.cancel}
+            title={t.titleBar.cancel}
+            onClick={() => useApp.getState().cancelFetch()}
+          >
+            <X className="size-4" aria-hidden />
+          </Button>
+        </>
       )}
-    </Button>
+      <Button
+        title={t.titleBar.fetchHint}
+        className="border-primary/50"
+        disabled={fetching}
+        onClick={() => void fetchWithFeedback()}
+      >
+        <RefreshCw
+          className={cn("size-4 text-primary", fetching && "motion-safe:animate-spin")}
+          aria-hidden
+        />
+        <span>{fetching ? t.titleBar.fetching : t.titleBar.fetch(remote)}</span>
+        {(ahead > 0 || behind > 0) && (
+          <span className="rounded-sm bg-surface-lowest px-1.5 font-mono text-mono-sm text-primary tabular-nums">
+            {ahead > 0 && <span title={t.titleBar.ahead(ahead)}>↑{ahead}</span>}
+            {behind > 0 && <span title={t.titleBar.behind(behind)}> ↓{behind}</span>}
+          </span>
+        )}
+      </Button>
+    </>
   );
 }
 

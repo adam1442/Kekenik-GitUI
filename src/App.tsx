@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 import { Group, Panel, Separator } from "react-resizable-panels";
-import { Toaster } from "sonner";
+import { toast, Toaster } from "sonner";
 import { applyTheme } from "@/app/theme";
 import { CommandPalette } from "@/components/CommandPalette";
 import { ErrorNotice } from "@/components/ErrorNotice";
 import { NextStepCard } from "@/components/NextStepCard";
+import { ProtectionBanner } from "@/components/ProtectionBanner";
 import { Sidebar } from "@/components/Sidebar";
 import { TitleBar } from "@/components/TitleBar";
+import { GitMissing } from "@/features/GitMissing";
 import { Workspace } from "@/features/Workspace";
 import { t } from "@/i18n/en";
 import type { Platform } from "@/platform/types";
@@ -24,6 +26,7 @@ function saveSidebarWidth() {
 
 export function App({ platform }: { platform: Platform }) {
   const theme = useSettings((s) => s.theme);
+  const info = useApp((s) => s.info);
   const [ready, setReady] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
 
@@ -37,6 +40,9 @@ export function App({ platform }: { platform: Platform }) {
       }
       await useApp.getState().init(platform);
       if (failure) useApp.setState({ error: toPlatformError(failure) });
+      if (useSettings.getState().recovered) {
+        toast.warning(t.settings.recovered, { id: "recovered", duration: 10_000 });
+      }
       setReady(true);
     })();
   }, [platform]);
@@ -65,37 +71,44 @@ export function App({ platform }: { platform: Platform }) {
   // Wait for saved settings so the sidebar gets its stored width.
   if (!ready) return null;
 
+  const gitMissing = platform.system.isDesktop && info !== null && !info.git.usable;
+
   return (
     <div className="flex h-full flex-col gap-2 p-2">
       <TitleBar system={platform.system} onOpenPalette={() => setPaletteOpen(true)} />
-      <Group
-        orientation="horizontal"
-        className="min-h-0 flex-1"
-        onLayoutChanged={saveSidebarWidth}
-      >
-        <Panel
-          id="sidebar"
-          defaultSize={useSettings.getState().sidebarWidth}
-          minSize={SIDEBAR.min}
-          maxSize={SIDEBAR.max}
-          groupResizeBehavior="preserve-pixel-size"
+      {gitMissing ? (
+        <GitMissing git={info.git} system={platform.system} />
+      ) : (
+        <Group
+          orientation="horizontal"
+          className="min-h-0 flex-1"
+          onLayoutChanged={saveSidebarWidth}
         >
-          <Sidebar />
-        </Panel>
-        <Separator
-          aria-label={t.sidebar.resize}
-          className="w-2 rounded-full transition-colors hover:bg-primary/40"
-        />
-        <Panel id="workspace">
-          <main className="flex h-full min-w-0 flex-col gap-2">
-            <ErrorNotice />
-            <NextStepCard />
-            <div className="min-h-0 flex-1">
-              <Workspace />
-            </div>
-          </main>
-        </Panel>
-      </Group>
+          <Panel
+            id="sidebar"
+            defaultSize={useSettings.getState().sidebarWidth}
+            minSize={SIDEBAR.min}
+            maxSize={SIDEBAR.max}
+            groupResizeBehavior="preserve-pixel-size"
+          >
+            <Sidebar />
+          </Panel>
+          <Separator
+            aria-label={t.sidebar.resize}
+            className="w-2 rounded-full transition-colors hover:bg-primary/40"
+          />
+          <Panel id="workspace">
+            <main className="flex h-full min-w-0 flex-col gap-2">
+              <ErrorNotice />
+              <ProtectionBanner />
+              <NextStepCard />
+              <div className="min-h-0 flex-1">
+                <Workspace />
+              </div>
+            </main>
+          </Panel>
+        </Group>
+      )}
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
       <Toaster
         theme={theme}

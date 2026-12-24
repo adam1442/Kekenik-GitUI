@@ -15,11 +15,31 @@ export const DEFAULT_SETTINGS: Settings = {
   sidebarWidth: SIDEBAR.default,
 };
 
+export const SETTINGS_VERSION = 1;
+
+type Document = Record<string, unknown>;
+
+/** `MIGRATIONS[n]` upgrades a version `n` document to `n + 1`. */
+const MIGRATIONS: ((old: Document) => Document)[] = [
+  // Version 0 had the same fields and no version number.
+  (old) => old,
+];
+
+export function migrate(document: Document): Document {
+  let version = Number(document.version) || 0;
+  let next = document;
+  while (version >= 0 && version < MIGRATIONS.length) {
+    next = MIGRATIONS[version](next);
+    version += 1;
+  }
+  return { ...next, version };
+}
+
 /** Tolerates missing, old or damaged files: bad values fall back to defaults. */
 export function parseSettings(text: string | null): Settings {
   let raw: Partial<Settings> = {};
   try {
-    raw = Object(JSON.parse(text ?? "{}"));
+    raw = migrate(Object(JSON.parse(text ?? "{}")));
   } catch {
     // A damaged file must never stop the app from starting.
   }
@@ -37,6 +57,8 @@ export function parseSettings(text: string | null): Settings {
 
 interface SettingsState extends Settings {
   storage: Storage | null;
+  /** The saved file was damaged and has been restored or reset. */
+  recovered: boolean;
   load(storage: Storage): Promise<void>;
   update(patch: Partial<Settings>): Promise<void>;
 }
@@ -47,14 +69,15 @@ let pendingSave: Promise<unknown> = Promise.resolve();
 export const useSettings = create<SettingsState>()((set, get) => ({
   ...DEFAULT_SETTINGS,
   storage: null,
+  recovered: false,
   async load(storage) {
-    const settings = parseSettings(await storage.load());
-    set({ ...settings, storage });
+    const { contents, recovered } = await storage.load();
+    set({ ...parseSettings(contents), storage, recovered });
   },
   async update(patch) {
     set(patch);
     const { storage, theme, sidebarWidth } = get();
-    const contents = JSON.stringify({ theme, sidebarWidth }, null, 2);
+    const contents = JSON.stringify({ version: SETTINGS_VERSION, theme, sidebarWidth });
     pendingSave = pendingSave
       .then(() => storage?.save(contents))
       .catch((error) => useApp.setState({ error: toPlatformError(error) }));

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { App } from "@/App";
 import { createMemoryPlatform } from "@/platform/memory";
@@ -50,8 +50,41 @@ describe("app shell", () => {
   });
 
   it("keeps native window buttons on macOS", async () => {
-    render(<App platform={createMemoryPlatform({ isDesktop: true, isMac: true })} />);
+    render(
+      <App
+        platform={createMemoryPlatform({
+          isDesktop: true,
+          gitVersion: "git 2",
+          isMac: true,
+        })}
+      />,
+    );
     await screen.findByText("Welcome to Kekenik");
     expect(screen.queryByRole("button", { name: "Close window" })).toBeNull();
+  });
+
+  it("explains how to get Git when it is missing", async () => {
+    render(<App platform={createMemoryPlatform({ isDesktop: true })} />);
+    expect(await screen.findByText("Git is needed")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Check again" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Close window" })).toBeTruthy();
+  });
+
+  it("warns about project automation until the project is trusted", async () => {
+    const git = { run: async () => ({ code: 0, stderr: "", stdout: "" }) };
+    render(
+      <App
+        platform={createMemoryPlatform({
+          git,
+          isDesktop: true,
+          gitVersion: "git 2",
+          recent: ["/work/demo"],
+          security: { trusted: false, blocked: ["filter.x.clean"] },
+        })}
+      />,
+    );
+    expect(await screen.findByText("filter.x.clean")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Trust this project…" }));
+    await waitFor(() => expect(screen.queryByText("filter.x.clean")).toBeNull());
   });
 });

@@ -1,4 +1,11 @@
-import type { GitRunner, Platform } from "./types";
+import type {
+  GitInfo,
+  GitRunner,
+  Identity,
+  Platform,
+  Security,
+  TokenStatus,
+} from "./types";
 
 export interface MemoryOptions {
   git?: GitRunner;
@@ -9,6 +16,10 @@ export interface MemoryOptions {
   /** Folder the fake picker returns. */
   pick?: string | null;
   recent?: string[];
+  recovered?: boolean;
+  security?: Security;
+  /** This computer's own Git identity. */
+  detected?: Identity;
 }
 
 /** Keeps everything in memory. Used by tests and by the plain web preview. */
@@ -22,6 +33,21 @@ export function createMemoryPlatform(options: MemoryOptions = {}): Platform {
     return path;
   };
   const noop = async () => {};
+  const gitInfo = (): GitInfo => ({
+    path: null,
+    version: options.gitVersion ?? null,
+    bundled: false,
+    usable: Boolean(options.gitVersion),
+    minimum: "2.35",
+  });
+  let security = options.security ?? { trusted: false, blocked: [] };
+  let identity: Identity = { name: "", email: "" };
+  let token: TokenStatus = {
+    mode: null,
+    locked: false,
+    unreadable: false,
+    dpapiAvailable: false,
+  };
   return {
     git: options.git ?? {
       run: async () => {
@@ -29,7 +55,10 @@ export function createMemoryPlatform(options: MemoryOptions = {}): Platform {
       },
     },
     storage: {
-      load: async () => settings,
+      load: async () => ({
+        contents: settings,
+        recovered: options.recovered ?? false,
+      }),
       save: async (contents) => {
         settings = contents;
       },
@@ -40,8 +69,25 @@ export function createMemoryPlatform(options: MemoryOptions = {}): Platform {
       info: async () => ({
         version: "0.1.0",
         dataDir: null,
-        gitVersion: options.gitVersion ?? null,
+        git: gitInfo(),
       }),
+      detectGit: async () => gitInfo(),
+      security: async () => security,
+      setTrust: async (_, trusted) => (security = { ...security, trusted }),
+      openDataFolder: noop,
+      identity: {
+        load: async () => identity,
+        detect: async () => options.detected ?? { name: "", email: "" },
+        save: async (next) => {
+          identity = next;
+        },
+      },
+      token: {
+        status: async () => token,
+        save: async (_, mode) => (token = { ...token, mode }),
+        unlock: async () => (token = { ...token, locked: false }),
+        forget: async () => (token = { ...token, mode: null, locked: false }),
+      },
       pickRepository: async () => (options.pick ? remember(options.pick) : null),
       recentRepositories: async () => [...recent],
       openRepository: async (path) => remember(path),

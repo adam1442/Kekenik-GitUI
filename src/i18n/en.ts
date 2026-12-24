@@ -25,6 +25,7 @@ export const en = {
     fetch: (remote: string) => `Fetch ${remote}`,
     fetchHint: "Check for updates without changing your files",
     fetching: "Checking…",
+    cancel: "Stop checking",
     quickActions: "Quick actions…",
     minimize: "Minimize window",
     maximize: "Maximize window",
@@ -43,7 +44,7 @@ export const en = {
     dismiss: "Hide this suggestion",
     gitMissing: {
       title: "Install Git to get started",
-      body: "Kekenik uses the Git program on your computer. Install it from git-scm.com, then restart Kekenik.",
+      body: "Kekenik uses the Git program on your computer. Follow the steps below.",
     },
     open: {
       title: "Open your first project",
@@ -142,6 +143,71 @@ export const en = {
     emptyTitle: "Stashes are not available yet",
     emptyBody: "Setting unfinished edits aside will arrive in a later version.",
   },
+  gitSetup: {
+    missingTitle: "Git is needed",
+    missingBody:
+      "Kekenik uses a free program called Git to keep track of your files. It was not found.",
+    oldTitle: "Your Git is too old",
+    oldBody: (found: string, minimum: string) =>
+      `Kekenik found ${found}, but needs version ${minimum} or newer.`,
+    howTitle: "How to fix",
+    windows: [
+      "Download Git for Windows from https://git-scm.com/download/win and install it.",
+      "No install rights? Unpack MinGit into a folder named git next to Kekenik.",
+    ],
+    mac: [
+      "Open Terminal and run: xcode-select --install",
+      "Or, with Homebrew, run: brew install git",
+    ],
+    linux: ["Install the git package with your system's software manager."],
+    retry: "Check again",
+    retryHint: "Look for Git again after installing it",
+  },
+  protection: {
+    title: "Some project automation is switched off",
+    body: "This project has settings that can run programs on your computer. Kekenik ignores them until you trust it. Trust it only if you know where it came from.",
+    show: "Show the settings",
+    trust: "Trust this project…",
+    trusted: "You trust this project, so its own tools may run.",
+    revoke: "Stop trusting",
+    title2: "Project protection",
+  },
+  identity: {
+    title: "Git identity",
+    body: "Attached to every commit you create so teammates know who wrote the change.",
+    name: "Author name",
+    email: "Commit email",
+    import: (name: string, email: string) => `Use ${name} <${email}> from this computer`,
+    saved: "Identity saved",
+  },
+  account: {
+    title: "GitHub access",
+    body: "Paste a personal access token so Kekenik can reach your private projects on github.com. It is never stored as plain text.",
+    token: "Personal access token",
+    storage: "How should Kekenik remember it?",
+    modes: {
+      dpapi: {
+        label: "Encrypted for this Windows account",
+        hint: "Kept in Kekenik's data folder. On another PC you need to sign in again.",
+      },
+      passphrase: {
+        label: "Protected by a passphrase",
+        hint: "Kept encrypted in Kekenik's data folder. You type the passphrase after each start.",
+      },
+      memory: {
+        label: "Do not save",
+        hint: "Kept in memory only and forgotten when Kekenik closes.",
+      },
+    },
+    passphrase: "Passphrase (at least 8 characters)",
+    save: "Save token",
+    unlock: "Unlock",
+    locked: "A saved token is locked. Enter your passphrase to use it.",
+    unreadable:
+      "The saved sign-in cannot be opened on this computer. Remove it, then paste your token again.",
+    active: "A token is ready. It is checked the first time you fetch.",
+    remove: "Remove token",
+  },
   needsRepository: {
     title: "No project open",
     body: "Open a project folder first.",
@@ -156,9 +222,13 @@ export const en = {
     dataTitle: "Data folder location",
     dataBody: "Kekenik keeps all of its data in this folder beside the program.",
     dataPreview: "Nothing is saved in a web preview.",
+    dataMove: "To move your data, close Kekenik and move its whole folder.",
+    openData: "Open folder",
+    bundledGit: "included with Kekenik",
+    recovered:
+      "Your settings file was damaged. Kekenik kept a copy and restored what it could.",
     aboutTitle: "About Kekenik",
     version: (v: string) => `Version ${v}`,
-    git: (v: string) => v,
     gitMissing: "Git was not found on this computer",
   },
   palette: {
@@ -201,6 +271,35 @@ export const en = {
     storage: {
       title: "Kekenik could not use its data folder",
       fix: "Move Kekenik to a folder you can write to, then restart it.",
+    },
+    "timed-out": {
+      title: "Git took too long and was stopped",
+      fix: "Check your network connection and try again.",
+    },
+    cancelled: { title: "Stopped", fix: "Start the action again when you are ready." },
+    "output-too-large": {
+      title: "This result is too large to show",
+      fix: "Ignore generated folders in your project (for example in .gitignore), then refresh.",
+    },
+    "token-invalid": {
+      title: "That does not look like a token",
+      fix: "Copy the whole token from GitHub: letters, numbers and underscores only.",
+    },
+    "passphrase-weak": {
+      title: "The passphrase is too short",
+      fix: "Use at least 8 characters.",
+    },
+    "passphrase-wrong": {
+      title: "Wrong passphrase",
+      fix: "Try again, or remove the token and paste it once more.",
+    },
+    "token-unreadable": {
+      title: "The saved sign-in cannot be opened",
+      fix: "Remove it and paste your token again.",
+    },
+    "token-unsupported": {
+      title: "This way of saving is not available here",
+      fix: "Choose a passphrase, or do not save the token.",
     },
     "git-failed": {
       title: "Git could not finish the action",

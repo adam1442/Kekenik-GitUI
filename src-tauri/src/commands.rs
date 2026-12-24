@@ -278,14 +278,27 @@ pub struct Security {
     blocked: Vec<String>,
 }
 
+/// Scripts in `.git/hooks`, other than the samples every new project has.
+fn has_hooks(repository: &Path) -> bool {
+    std::fs::read_dir(repository.join(".git/hooks")).is_ok_and(|entries| {
+        entries
+            .flatten()
+            .any(|e| e.path().extension().is_none_or(|x| x != "sample"))
+    })
+}
+
 fn security(state: &AppState, repository: &str) -> Result<Security, CommandError> {
     state.ensure_opened(repository)?;
     let keys = state
         .runner()?
         .local_config_keys(Path::new(&bytes::to_os(repository)))?;
+    let mut blocked = harden::blocked_keys(&keys);
+    if has_hooks(Path::new(&bytes::to_os(repository))) {
+        blocked.push("hooks".to_string());
+    }
     Ok(Security {
         trusted: state.trusted(repository)?,
-        blocked: harden::blocked_keys(&keys),
+        blocked,
     })
 }
 

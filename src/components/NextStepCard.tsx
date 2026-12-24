@@ -21,7 +21,7 @@ export function NextStepCard() {
   const [dismissed, setDismissed] = useState("");
   const isDesktop = platform?.system.isDesktop ?? false;
   const step = nextStep({
-    gitMissing: isDesktop && info !== null && info.gitVersion === null,
+    gitMissing: isDesktop && info !== null && !info.git.usable,
     canOpen: isDesktop,
     repository,
   });

@@ -1,25 +1,73 @@
 export interface GitResult {
   code: number;
+  /** Bytes that are not UTF-8 are escaped; see `git/bytes.ts`. */
   stdout: string;
   stderr: string;
+  /** The output was too large and has been cut off. */
+  truncated?: boolean;
+}
+
+export interface RunOptions {
+  /** Data for git to read, for example NUL-separated paths. */
+  stdin?: string;
+  timeoutMs?: number;
+  /** Aborting stops git; the call rejects with code `cancelled`. */
+  signal?: AbortSignal;
+  /** Receives progress lines while git works. */
+  onProgress?: (line: string) => void;
 }
 
 export interface GitRunner {
   /** Runs `git <args>` inside an opened repository. Never goes through a shell. */
-  run(repository: string, args: readonly string[]): Promise<GitResult>;
+  run(
+    repository: string,
+    args: readonly string[],
+    options?: RunOptions,
+  ): Promise<GitResult>;
 }
 
-/** Persisted settings document. The only place app state may be saved. */
+/** The settings document. The only place app state may be saved. */
 export interface Storage {
-  load(): Promise<string | null>;
+  /** `recovered` means a damaged file was set aside. */
+  load(): Promise<{ contents: string | null; recovered: boolean }>;
   save(contents: string): Promise<void>;
+}
+
+export interface GitInfo {
+  path: string | null;
+  version: string | null;
+  /** The copy in the `git/` folder beside the program. */
+  bundled: boolean;
+  /** Found and new enough. */
+  usable: boolean;
+  minimum: string;
 }
 
 export interface AppInfo {
   version: string;
   /** `null` when nothing is persisted (web preview). */
   dataDir: string | null;
-  gitVersion: string | null;
+  git: GitInfo;
+}
+
+export interface Security {
+  trusted: boolean;
+  /** Settings of the project that stay switched off until it is trusted. */
+  blocked: string[];
+}
+
+export interface Identity {
+  name: string;
+  email: string;
+}
+
+export type TokenMode = "memory" | "dpapi" | "passphrase";
+
+export interface TokenStatus {
+  mode: TokenMode | null;
+  locked: boolean;
+  unreadable: boolean;
+  dpapiAvailable: boolean;
 }
 
 export interface System {
@@ -27,10 +75,29 @@ export interface System {
   isDesktop: boolean;
   isMac: boolean;
   info(): Promise<AppInfo>;
+  /** Looks for Git again, after the user installed it. */
+  detectGit(): Promise<GitInfo>;
   /** Native folder picker. Resolves `null` when the user cancels. */
   pickRepository(): Promise<string | null>;
   recentRepositories(): Promise<string[]>;
   openRepository(path: string): Promise<string>;
+  security(repository: string): Promise<Security>;
+  /** Granting trust is confirmed by a native dialog. */
+  setTrust(repository: string, trusted: boolean): Promise<Security>;
+  openDataFolder(): Promise<void>;
+  identity: {
+    load(): Promise<Identity>;
+    /** What this computer's own Git uses, for a one-time copy. */
+    detect(): Promise<Identity>;
+    save(identity: Identity): Promise<void>;
+  };
+  /** The GitHub token. It can be stored but never read back. */
+  token: {
+    status(): Promise<TokenStatus>;
+    save(token: string, mode: TokenMode, passphrase: string): Promise<TokenStatus>;
+    unlock(passphrase: string): Promise<TokenStatus>;
+    forget(): Promise<TokenStatus>;
+  };
   window: {
     minimize(): Promise<void>;
     toggleMaximize(): Promise<void>;

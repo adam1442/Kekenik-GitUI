@@ -1,24 +1,65 @@
-import { invoke } from "@tauri-apps/api/core";
+import { Channel, invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import type { AppInfo, GitResult, Platform } from "./types";
+import type { GitRunner, Platform } from "./types";
+
+let operations = 0;
+
+const git: GitRunner = {
+  async run(repository, args, { stdin, timeoutMs, signal, onProgress } = {}) {
+    if (signal?.aborted) throw { code: "cancelled", detail: "" };
+    const operationId = signal ? `op-${Date.now()}-${++operations}` : null;
+    const progress = new Channel<string>();
+    if (onProgress) progress.onmessage = onProgress;
+    const cancel = () => void invoke("git_cancel", { operationId });
+    const result = invoke<Awaited<ReturnType<GitRunner["run"]>>>("git_run", {
+      repository,
+      args,
+      stdin,
+      timeoutMs,
+      operationId,
+      onProgress: progress,
+    });
+    // Sent after `git_run`, so Rust already knows the operation.
+    signal?.addEventListener("abort", cancel, { once: true });
+    try {
+      return await result;
+    } finally {
+      signal?.removeEventListener("abort", cancel);
+    }
+  },
+};
 
 export function createTauriPlatform(): Platform {
   const isMac = navigator.userAgent.includes("Mac");
   return {
-    git: {
-      run: (repository, args) => invoke<GitResult>("git_run", { repository, args }),
-    },
+    git,
     storage: {
-      load: () => invoke<string | null>("settings_load"),
+      load: () => invoke("settings_load"),
       save: (contents) => invoke("settings_save", { contents }),
     },
     system: {
       isDesktop: true,
       isMac,
-      info: () => invoke<AppInfo>("app_info"),
-      pickRepository: () => invoke<string | null>("repo_pick"),
-      recentRepositories: () => invoke<string[]>("repo_recent"),
-      openRepository: (path) => invoke<string>("repo_open", { path }),
+      info: () => invoke("app_info"),
+      detectGit: () => invoke("git_detect"),
+      pickRepository: () => invoke("repo_pick"),
+      recentRepositories: () => invoke("repo_recent"),
+      openRepository: (path) => invoke("repo_open", { path }),
+      security: (repository) => invoke("repo_security", { repository }),
+      setTrust: (repository, trusted) => invoke("repo_trust", { repository, trusted }),
+      openDataFolder: () => invoke("open_data_folder"),
+      identity: {
+        load: () => invoke("identity_load"),
+        detect: () => invoke("identity_detect"),
+        save: (identity) => invoke("identity_save", { identity }),
+      },
+      token: {
+        status: () => invoke("token_status"),
+        save: (token, mode, passphrase) =>
+          invoke("token_save", { token, mode, passphrase }),
+        unlock: (passphrase) => invoke("token_unlock", { passphrase }),
+        forget: () => invoke("token_forget"),
+      },
       window: {
         minimize: () => getCurrentWindow().minimize(),
         toggleMaximize: () => getCurrentWindow().toggleMaximize(),

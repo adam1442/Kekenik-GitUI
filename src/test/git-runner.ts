@@ -16,19 +16,64 @@ const env = {
   LC_ALL: "C",
 };
 
+const ESCAPE = 0x10ff00;
+const utf8 = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
+
+/** Mirrors `bytes::decode` in Rust. */
+export function decodeBytes(bytes: Uint8Array): string {
+  let out = "";
+  for (let i = 0; i < bytes.length;) {
+    const lead = bytes[i];
+    const length = lead < 0x80 ? 1 : lead < 0xe0 ? 2 : lead < 0xf0 ? 3 : 4;
+    let text: string | null = null;
+    try {
+      text = utf8.decode(bytes.subarray(i, i + length));
+    } catch {
+      // Not UTF-8: escape this byte and continue with the next.
+    }
+    const code = text?.codePointAt(0) ?? 0;
+    if (text !== null && !(code >= ESCAPE + 0x80 && code <= ESCAPE + 0xff)) {
+      out += text;
+      i += length;
+    } else {
+      out += String.fromCodePoint(ESCAPE + lead);
+      i += 1;
+    }
+  }
+  return out;
+}
+
+export function encodeText(text: string): Buffer {
+  return Buffer.concat(
+    Array.from(text, (char) => {
+      const code = char.codePointAt(0)!;
+      return code >= ESCAPE + 0x80 && code <= ESCAPE + 0xff
+        ? Buffer.from([code - ESCAPE])
+        : Buffer.from(char, "utf8");
+    }),
+  );
+}
+
 /** Spawns the real `git`, mirroring what the Rust runner does. */
 export const nodeGitRunner: GitRunner = {
-  run: (repository, args) =>
+  run: (repository, args, { stdin, signal, timeoutMs } = {}) =>
     new Promise((resolve, reject) => {
-      execFile(
+      const child = execFile(
         "git",
         ["-c", "core.quotepath=false", ...args],
-        { cwd: repository, env },
+        { cwd: repository, env, encoding: "buffer", signal, timeout: timeoutMs },
         (error, stdout, stderr) => {
+          if (signal?.aborted) return reject({ code: "cancelled", detail: "" });
+          if (error?.killed) return reject({ code: "timed-out", detail: "" });
           if (error && typeof error.code !== "number") return reject(error);
-          resolve({ code: error ? Number(error.code) : 0, stdout, stderr });
+          resolve({
+            code: error ? Number(error.code) : 0,
+            stdout: decodeBytes(stdout),
+            stderr: stderr.toString(),
+          });
         },
       );
+      child.stdin?.end(stdin === undefined ? undefined : encodeText(stdin));
     }),
 };
 

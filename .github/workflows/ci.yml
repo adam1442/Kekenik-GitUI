@@ -78,7 +78,10 @@ jobs:
           git -C $repo -c user.name=ci -c user.email=ci@example.com commit --quiet -m first
           git -C $repo branch feature/example
           git -C $repo remote add origin https://example.invalid/demo.git
-          Set-Content "$repo/readme.txt" 'changed'
+          Set-Content "$repo/readme.txt" 'again'
+          # A project setting that runs a program; it must stay off.
+          $marker = (Join-Path $env:RUNNER_TEMP 'executed').Replace('\', '/')
+          git -C $repo config core.fsmonitor "echo x > '$marker' #"
           Set-Content "$repo/new file.txt" 'new'
           New-Item -ItemType Directory "$dir/kekenik-data" | Out-Null
           Set-Content "$dir/kekenik-data/repositories.txt" $repo.Replace('\', '/') -NoNewline
@@ -95,7 +98,13 @@ jobs:
           foreach ($root in $env:APPDATA, $env:LOCALAPPDATA) {
             if (Test-Path "$root/dev.kekenik.app") { throw "App data was written to $root" }
           }
-          Stop-Process -Id $app.Id
+          if (Test-Path $marker) { throw 'An untrusted project ran a program' }
+          $app.CloseMainWindow() | Out-Null
+          if (-not $app.WaitForExit(15000)) { Stop-Process -Id $app.Id; throw 'Did not close' }
+          foreach ($file in 'repositories.json', 'window.json', 'logs/kekenik.log') {
+            if (-not (Test-Path "$dir/kekenik-data/$file")) { throw "Missing $file" }
+          }
+          Get-Content "$dir/kekenik-data/logs/kekenik.log"
       - name: Upload smoke test screenshot
         if: always() && runner.os == 'Windows'
         uses: actions/upload-artifact@v4

@@ -18,4 +18,4 @@ export const localBranchArgs = () => [
 
 export const remoteListArgs = () => ["remote"];
 
-export const fetchArgs = (remote: string) => ["fetch", "--prune", remote];
+export const fetchArgs = (remote: string) => ["fetch", "--prune", "--progress", remote];

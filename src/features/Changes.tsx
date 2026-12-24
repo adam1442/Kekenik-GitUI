@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { EmptyState } from "@/components/EmptyState";
 import { Button } from "@/components/ui/button";
 import type { ChangeKind, FileChange } from "@/git/types";
+import { displayPath } from "@/git/bytes";
 import { t } from "@/i18n/en";
 import { useApp } from "@/stores/app";
 import { cn } from "@/utils/cn";
@@ -44,13 +45,13 @@ function FileList({ changes }: { changes: FileChange[] }) {
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span
                     className="truncate font-mono text-mono-md select-text"
-                    title={change.path}
+                    title={displayPath(change.path)}
                   >
-                    {change.path}
+                    {displayPath(change.path)}
                   </span>
                   {change.originalPath && (
                     <span className="truncate text-body-sm text-on-surface-variant">
-                      {t.changes.renamedFrom(change.originalPath)}
+                      {t.changes.renamedFrom(displayPath(change.originalPath))}
                     </span>
                   )}
                 </span>

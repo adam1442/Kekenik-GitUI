@@ -1,9 +1,21 @@
-import { CircleCheck, HardDrive, Monitor, Moon, Palette, Sun } from "lucide-react";
+import {
+  CircleCheck,
+  FolderOpen,
+  HardDrive,
+  Monitor,
+  Moon,
+  Palette,
+  Sun,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/Logo";
 import { t } from "@/i18n/en";
-import { useApp } from "@/stores/app";
+import { toPlatformError, useApp } from "@/stores/app";
 import { useSettings } from "@/stores/settings";
 import { cn } from "@/utils/cn";
+import { AccountCard } from "./settings/AccountCard";
+import { card } from "./settings/card";
+import { IdentityCard } from "./settings/IdentityCard";
 
 const THEMES = [
   { id: "dark", icon: Moon },
@@ -11,12 +23,12 @@ const THEMES = [
   { id: "system", icon: Monitor },
 ] as const;
 
-const card = "rounded-md border border-outline-variant bg-surface-container p-4";
-
 export function Settings() {
   const theme = useSettings((s) => s.theme);
   const info = useApp((s) => s.info);
-  const isDesktop = useApp((s) => s.platform?.system.isDesktop ?? false);
+  const system = useApp((s) => s.platform?.system);
+  const isDesktop = system?.isDesktop ?? false;
+  const trusted = useApp((s) => s.security?.trusted ?? false);
   return (
     <div className="island h-full overflow-y-auto p-6">
       <div className="mx-auto flex max-w-4xl flex-col gap-6">
@@ -65,6 +77,25 @@ export function Settings() {
             ))}
           </div>
         </section>
+        {system && isDesktop && (
+          <>
+            <AccountCard system={system} />
+            <IdentityCard system={system} />
+          </>
+        )}
+        {trusted && (
+          <section className={cn(card, "flex items-center justify-between gap-3")}>
+            <div>
+              <h2 className="text-headline-md">{t.protection.title2}</h2>
+              <p className="text-body-sm text-on-surface-variant">
+                {t.protection.trusted}
+              </p>
+            </div>
+            <Button onClick={() => void useApp.getState().setTrust(false)}>
+              {t.protection.revoke}
+            </Button>
+          </section>
+        )}
         <section className={card}>
           <h2 className="flex items-center gap-2 text-headline-md">
             <HardDrive className="size-4 text-primary" aria-hidden />
@@ -74,6 +105,23 @@ export function Settings() {
           <p className="mt-3 truncate rounded-sm border border-outline-variant bg-surface-lowest px-3 py-2 font-mono text-mono-md select-text">
             {info?.dataDir ?? t.settings.dataPreview}
           </p>
+          {system && info?.dataDir && (
+            <div className="mt-3 flex items-center gap-3">
+              <Button
+                onClick={() =>
+                  void system.openDataFolder().catch((error) => {
+                    useApp.setState({ error: toPlatformError(error) });
+                  })
+                }
+              >
+                <FolderOpen className="size-4" aria-hidden />
+                {t.settings.openData}
+              </Button>
+              <span className="text-body-sm text-on-surface-variant">
+                {t.settings.dataMove}
+              </span>
+            </div>
+          )}
         </section>
         <section className={cn(card, "flex items-center gap-3")}>
           <Logo />
@@ -81,8 +129,9 @@ export function Settings() {
             <h2 className="text-headline-md">{t.settings.aboutTitle}</h2>
             <p className="text-body-sm text-on-surface-variant">
               {info && t.settings.version(info.version)}
-              {info?.gitVersion && ` · ${t.settings.git(info.gitVersion)}`}
-              {info && isDesktop && !info.gitVersion && ` · ${t.settings.gitMissing}`}
+              {info?.git.version && ` · ${info.git.version}`}
+              {info?.git.bundled && ` (${t.settings.bundledGit})`}
+              {info && isDesktop && !info.git.version && ` · ${t.settings.gitMissing}`}
             </p>
           </div>
         </section>

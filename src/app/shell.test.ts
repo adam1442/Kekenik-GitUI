@@ -2,8 +2,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { RepositorySnapshot } from "@/git/types";
 import { createMemoryPlatform } from "@/platform/memory";
+import type { GitRunner } from "@/platform/types";
 import { useApp } from "@/stores/app";
-import { DEFAULT_SETTINGS, parseSettings, useSettings } from "@/stores/settings";
+import { DEFAULT_SETTINGS, migrate, parseSettings, useSettings } from "@/stores/settings";
 import { nextStep } from "./next-step";
 import { applyTheme, resolveTheme } from "./theme";
 
@@ -54,6 +55,11 @@ describe("settings", () => {
     });
   });
 
+  it("upgrades documents without a version", () => {
+    expect(migrate({ theme: "dark" })).toEqual({ theme: "dark", version: 1 });
+    expect(migrate({ version: 9 })).toEqual({ version: 9 });
+  });
+
   it("persists through the platform storage only", async () => {
     const { storage } = createMemoryPlatform();
     await useSettings.getState().load(storage);
@@ -61,7 +67,7 @@ describe("settings", () => {
       useSettings.getState().update({ theme: "light" }),
       useSettings.getState().update({ sidebarWidth: 240 }),
     ]);
-    expect(parseSettings(await storage.load())).toEqual({
+    expect(parseSettings((await storage.load()).contents)).toEqual({
       theme: "light",
       sidebarWidth: 240,
     });
@@ -131,5 +137,30 @@ describe("app store", () => {
     await vi.waitFor(() => expect(useApp.getState().busy).toBe(false));
     expect(useApp.getState().error).toBeNull();
     expect(useApp.getState().repository).toBeNull();
+  });
+
+  it("stops a fetch without reporting an error", async () => {
+    const git: GitRunner = {
+      run: (_, args, options) =>
+        args[0] === "fetch"
+          ? new Promise((_resolve, reject) => {
+              options?.onProgress?.("Receiving objects: 1%");
+              options?.signal?.addEventListener("abort", () =>
+                reject({ code: "cancelled", detail: "" }),
+              );
+            })
+          : Promise.resolve({
+              code: 0,
+              stderr: "",
+              stdout: args[0] === "remote" ? "origin\n" : "",
+            }),
+    };
+    await useApp.getState().init(createMemoryPlatform({ git, pick: "/work/demo" }));
+    await useApp.getState().pickRepository();
+    const fetching = useApp.getState().fetch();
+    await vi.waitFor(() => expect(useApp.getState().progress).toContain("1%"));
+    useApp.getState().cancelFetch();
+    expect(await fetching).toBeNull();
+    expect(useApp.getState()).toMatchObject({ fetching: false, error: null });
   });
 });

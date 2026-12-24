@@ -8,16 +8,12 @@ export function ErrorNotice() {
   const error = useApp((s) => s.error);
   const { clearError, refresh, repository } = useApp.getState();
   if (!error) return null;
-  const known = [
-    "git-not-found",
-    "not-a-repository",
-    "folder-missing",
-    "unsafe-directory",
-    "not-allowed",
-    "storage",
-    "git-failed",
-  ] as const;
-  const copy = t.errors[known.find((code) => code === error.code) ?? "io"];
+  const entry: unknown = t.errors[error.code as keyof typeof t.errors];
+  // Only entries with a title describe an error; the rest are labels.
+  const copy =
+    typeof entry === "object" && entry !== null && "title" in entry
+      ? (entry as typeof t.errors.io)
+      : t.errors.io;
   return (
     <div
       role="alert"
