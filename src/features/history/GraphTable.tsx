@@ -1,4 +1,5 @@
 /** The list of commits with the graph: virtualised, keyboard driven. */
+import { revealHidden } from "@/git/bytes";
 import * as Context from "@radix-ui/react-context-menu";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import {
@@ -284,7 +285,9 @@ export function GraphTable({ highlight }: { highlight: number | null }) {
                             {t.history.workingHint(repository.changes.length)}
                           </span>
                         ) : (
-                          <span title={commit.subject}>{commit.subject}</span>
+                          <span title={revealHidden(commit.subject)}>
+                            {revealHidden(commit.subject)}
+                          </span>
                         )}
                       </div>
                       {!working && (

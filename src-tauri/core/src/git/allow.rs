@@ -331,10 +331,11 @@ fn is_number(value: &str) -> bool {
 fn escapes(path: &str) -> bool {
     let bytes = path.as_bytes();
     path.starts_with(['/', '\\'])
-        || (bytes.len() > 2
+        || (bytes.len() > 1
             && bytes[0].is_ascii_alphabetic()
             && bytes[1] == b':'
-            && matches!(bytes[2], b'/' | b'\\'))
+            // Windows also resolves `C:file` against another folder.
+            && (cfg!(windows) || matches!(bytes.get(2), Some(b'/' | b'\\'))))
         || path.split(['/', '\\']).any(|part| part == "..")
 }
 
@@ -658,5 +659,21 @@ mod merge_preview_tests {
         ]));
         assert!(check(&["for-each-ref", "--merged=HEAD", "refs/heads"]));
         assert!(!check(&["for-each-ref", "--merged=--exec=x", "refs/heads"]));
+    }
+}
+
+#[cfg(test)]
+mod escape_tests {
+    use super::escapes;
+
+    #[test]
+    fn paths_that_leave_the_project() {
+        for path in ["/a", "\\a", "C:/a", "c:\\a", "a/../b", ".."] {
+            assert!(escapes(path), "{path}");
+        }
+        for path in ["a", "src/a..b", "main..feature", "dir/c:d"] {
+            assert!(!escapes(path), "{path}");
+        }
+        assert_eq!(escapes("C:secret"), cfg!(windows));
     }
 }

@@ -18,7 +18,7 @@ import {
   type Choice,
   type Sides,
 } from "@/git/conflicts";
-import { displayPath } from "@/git/bytes";
+import { displayPath, revealHidden } from "@/git/bytes";
 import { conflictVersions, hasConflictMarkers, type ConflictVersions } from "@/git/merge";
 import type { FileChange, Operation } from "@/git/types";
 import { t } from "@/i18n/en";
@@ -364,16 +364,16 @@ function ConflictFile({
           className="min-h-0 flex-1 overflow-auto p-2 font-mono text-mono-md select-text"
           dir="ltr"
         >
-          <span className="text-on-surface-variant">{context(-1)}</span>
+          <span className="text-on-surface-variant">{revealHidden(context(-1))}</span>
           <span
             className={cn(
               "my-1 block rounded-xs",
               side === "mine" ? "bg-primary/15" : "bg-git-modified/15",
             )}
           >
-            {text ? text.replace(/\r?\n$/, "") : words.empty}
+            {text ? revealHidden(text.replace(/\r?\n$/, "")) : words.empty}
           </span>
-          <span className="text-on-surface-variant">{context(1)}</span>
+          <span className="text-on-surface-variant">{revealHidden(context(1))}</span>
         </pre>
       </div>
     );

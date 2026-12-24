@@ -1,4 +1,5 @@
 /** The rows of one diff: virtualized, coloured, with block and line actions. */
+import { revealHidden } from "@/git/bytes";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -40,7 +41,7 @@ function Code({ cell, highlight }: { cell: Cell; highlight: Highlighter | null }
             token.changed && ["rounded-xs", MARK[line.type]],
           )}
         >
-          {token.text}
+          {revealHidden(token.text)}
         </span>
       ))}
       {long && <em className="text-on-surface-variant"> {t.diff.cut}</em>}

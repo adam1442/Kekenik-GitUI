@@ -1,3 +1,4 @@
+import { revealHidden } from "@/git/bytes";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n/en";
@@ -46,7 +47,7 @@ export function SearchResults() {
               </span>
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate" dir="auto">
-                  {commit.subject}
+                  {revealHidden(commit.subject)}
                 </span>
                 <span className="truncate text-body-sm opacity-75">
                   <code className="font-mono">{shortHash(commit.oid)}</code> ·{" "}

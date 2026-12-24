@@ -4,8 +4,20 @@
  */
 const ESCAPED = /[\u{10FF80}-\u{10FFFF}]+/gu;
 
+// Direction overrides and isolates can make text read differently from what it
+// does ("Trojan Source"). Plain right-to-left marks are left alone.
+const DIRECTION_CONTROLS = /[\u202A-\u202E\u2066-\u2069]/g;
+
+/** Makes hidden direction controls visible. For display only. */
+export const revealHidden = (text: string) =>
+  text.replace(
+    DIRECTION_CONTROLS,
+    (char) => `[U+${char.codePointAt(0)!.toString(16).toUpperCase()}]`,
+  );
+
 /** For showing a path to people. Never pass the result back to git. */
-export const displayPath = (path: string) => path.replace(ESCAPED, "\uFFFD");
+export const displayPath = (path: string) =>
+  revealHidden(path.replace(ESCAPED, "\uFFFD"));
 
 /** The original bytes of text decoded from git or a file. */
 export function encodeBytes(text: string): Uint8Array {

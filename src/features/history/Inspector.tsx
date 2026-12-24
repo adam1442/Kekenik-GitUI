@@ -1,4 +1,5 @@
 /** Everything about the selected commit: message, parents, files and diff. */
+import { revealHidden } from "@/git/bytes";
 import { ChevronRight, Copy, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -188,7 +189,7 @@ function Details({ row }: { row: GraphRow<Commit> }) {
           </Button>
         </div>
         <h2 className="text-title-md break-words select-text" dir="auto">
-          {commit.subject}
+          {revealHidden(commit.subject)}
         </h2>
         {commit.body && (
           <p

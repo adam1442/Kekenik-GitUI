@@ -6,7 +6,7 @@ import {
   nodeGitRunner,
   tempRepository,
 } from "@/test/git-runner";
-import { displayPath } from "./bytes";
+import { displayPath, revealHidden } from "./bytes";
 import { loadSnapshot } from "./workflows";
 
 describe("bytes that are not UTF-8", () => {
@@ -39,5 +39,13 @@ describe("bytes that are not UTF-8", () => {
     } finally {
       repo.remove();
     }
+  });
+});
+
+describe("revealHidden", () => {
+  it("shows direction overrides and leaves right-to-left marks alone", () => {
+    expect(revealHidden("a\u202Eb\u2066c")).toBe("a[U+202E]b[U+2066]c");
+    expect(revealHidden("سلام\u200F")).toBe("سلام\u200F");
+    expect(displayPath("x\u202Egpj.exe")).toBe("x[U+202E]gpj.exe");
   });
 });
