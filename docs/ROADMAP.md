@@ -49,4 +49,7 @@
 - [x] Portable packages, signing, in-app updater (release dry run green)
 - [ ] First real release and an update between two releases checked by hand
 ## 10. QA
-- [ ] Manual test passes on all systems, accessibility, performance, RTL check
+- [x] Security review, audit in CI, portability and leak checks
+- [x] Scaled small screens, bundle budget, recorded startup and memory
+- [x] README, engine journey test, manual test list (`docs/QA.md`)
+- [ ] Manual test passes on all systems (`docs/QA.md`), screen reader, RTL check

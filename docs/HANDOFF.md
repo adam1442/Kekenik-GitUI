@@ -1,8 +1,35 @@
 # Handoff
 
-## State: stage 9 (release, portable packages, updater) built; no release published yet
-Next: **the owner adds the signing secrets and tries two releases by hand**
-(below), then stage 10, QA.
+## State: stage 10 (QA) done as far as CI can check; no release published yet
+Next: **a person runs `docs/QA.md` on Windows 10**, adds the signing secrets and
+tries two releases. The Release run started on `c8e016e` failed only because
+the secrets are not set.
+
+## Done in stage 10
+- Small screens: minimum window 860×460, maximized when it does not fit, `tiny`
+  variant (height ≤ 620). CI pictures the viewports of 1366×768 at 125 % and
+  150 % (`scale-*.png`).
+- Accessibility: arrow keys in the theme picker, stronger borders under
+  `prefers-contrast`. Token contrast was computed: see "Known limits".
+- Security: direction overrides shown in names/diffs/subjects, drive-relative
+  paths refused, Vite 7.3.8, `npm audit` + `cargo audit` job.
+- Performance: secondary screens load on first use, bundle budget, startup,
+  memory and leftover-process checks in CI (`docs/PERFORMANCE.md`).
+- `scripts/ci/portability.ps1` fails on anything written outside `kekenik-data/`.
+- Settings puts Theme and Account side by side on wide windows.
+- Engine journey test, README (English, Persian), manual test list.
+
+### Not done / not verified
+- Nothing was operated by hand: keyboard-only use, screen reader, real GitHub
+  account, updater, real 125 %/150 % Windows scaling (CI emulates the viewport).
+- At small sizes only the Changes screen is pictured.
+- No RTL language exists yet; logical properties are used but RTL is untested.
+
+### Known limits
+- Contrast below 4.5:1 in a few token pairs from the design: `primary` and
+  `error` text on `surface-high`/`highest` (dark, 3.6–4.2).
+- At 150 % the commit fields scroll (the Commit button stays visible) and the
+  file filter is hidden.
 
 ## Done in stage 9
 - `.github/workflows/release.yml` (version, notes, prerelease, dry_run) and
@@ -72,7 +99,6 @@ Tidy and Inspect a file, Time machine with reflog rows.
 - Time machine shows commit dates, not the time of each reflog move.
 - Safety copies are never pruned.
 - Submodules and LFS only explain; commands are run in the terminal.
-- Settings is one column; the design puts Theme and Account side by side.
 - A custom editor gets only the file path as its argument.
 
 ## Done in stage 7
