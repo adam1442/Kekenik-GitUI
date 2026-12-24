@@ -15,3 +15,5 @@
    portable core stage.
 9. **CSP:** Tauri's style rewriting is disabled because Radix and Sonner inject
    styles at runtime. Script protection is unchanged.
+10. **Last project reopens on start**; a failure is silent because USB drive
+    paths change, and the entry stays in the recent list.

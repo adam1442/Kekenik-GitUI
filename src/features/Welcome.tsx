@@ -61,6 +61,11 @@ export function Welcome() {
             ))}
           </ol>
         </section>
+        {isDesktop && (
+          <p className="border-t border-outline-variant pt-3 text-body-sm text-on-surface-variant">
+            {copy.nextStep}
+          </p>
+        )}
       </div>
     </div>
   );

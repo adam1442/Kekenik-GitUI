@@ -44,7 +44,7 @@ export function NextStepCard() {
         </h2>
         <p className="text-body-md text-on-surface-variant">{step.body}</p>
       </div>
-      {step.action && (
+      {step.action && !(step.action.kind === "changes" && view === "changes") && (
         <Button onClick={() => run(step.action!.kind)}>{step.action.label}</Button>
       )}
       <Button

@@ -89,6 +89,7 @@ export const en = {
     openAction: "Browse folder",
     desktopOnly:
       "Opening folders works in the Kekenik desktop app, not in a web preview.",
+    nextStep: "Next step: open a project folder to get started.",
     stepsTitle: "How Git works in 3 simple steps",
     stepsSubtitle: "Most day-to-day work follows this safe, repeatable loop.",
     steps: [
@@ -175,7 +176,6 @@ export const en = {
   errors: {
     howToFix: "How to fix",
     details: "Show technical details",
-    retry: "Try again",
     dismiss: "Dismiss",
     fetched: (remote: string) => `Checked ${remote} for updates`,
     "git-not-found": {
@@ -185,6 +185,10 @@ export const en = {
     "not-a-repository": {
       title: "This folder is not a Git project",
       fix: "Choose the folder that contains your project's hidden .git folder.",
+    },
+    "folder-missing": {
+      title: "The project folder is missing",
+      fix: "It may have been moved or renamed, or its drive removed. Open it again from its new location.",
     },
     "unsafe-directory": {
       title: "Git does not trust this folder",

@@ -30,6 +30,8 @@ pub struct Output {
 pub enum GitError {
     NotAllowed(String),
     NotFound,
+    /// The repository folder was moved, deleted or is on a removed drive.
+    MissingFolder(String),
     Io(String),
 }
 
@@ -162,6 +164,10 @@ fn execute(mut command: Command) -> Result<Output, GitError> {
 /// Validates `args` and runs them inside `repository`.
 pub fn run(repository: &Path, args: &[String]) -> Result<Output, GitError> {
     validate(args)?;
+    // Otherwise a missing folder looks exactly like a missing Git.
+    if !repository.is_dir() {
+        return Err(GitError::MissingFolder(repository.display().to_string()));
+    }
     let mut git = command(Some(repository));
     git.args(FIXED_ARGS).args(args);
     execute(git)
@@ -223,6 +229,15 @@ mod tests {
         ] {
             assert!(validate(&args(list)).is_err(), "{list:?}");
         }
+    }
+
+    #[test]
+    fn tells_a_missing_folder_from_a_missing_git() {
+        let folder = Path::new("/kekenik/does/not/exist");
+        assert!(matches!(
+            run(folder, &args(&["remote"])),
+            Err(GitError::MissingFolder(_))
+        ));
     }
 
     #[test]

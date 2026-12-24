@@ -40,6 +40,7 @@ impl From<git::GitError> for CommandError {
         match error {
             git::GitError::NotAllowed(what) => Self::new("not-allowed", what),
             git::GitError::NotFound => Self::new("git-not-found", ""),
+            git::GitError::MissingFolder(path) => Self::new("folder-missing", path),
             git::GitError::Io(detail) => Self::new("io", detail),
         }
     }

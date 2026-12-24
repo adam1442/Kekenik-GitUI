@@ -11,6 +11,7 @@ export function ErrorNotice() {
   const known = [
     "git-not-found",
     "not-a-repository",
+    "folder-missing",
     "unsafe-directory",
     "not-allowed",
     "storage",
@@ -44,7 +45,7 @@ export function ErrorNotice() {
             void refresh();
           }}
         >
-          {t.errors.retry}
+          {t.changes.refresh}
         </Button>
       )}
       <Button
