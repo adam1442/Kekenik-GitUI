@@ -33,3 +33,11 @@ export function openTool(tool: ToolId, target: ToolTarget = {}) {
   useApp.getState().showScreen("main");
   useApp.getState().setView("tools");
 }
+
+// A file or commit of one project means nothing in another.
+useApp.subscribe((state, previous) => {
+  const before = previous.repository?.path;
+  if (before && state.repository?.path !== before) {
+    useTools.setState({ tool: null, target: {} });
+  }
+});

@@ -111,6 +111,10 @@ export async function interactiveRebase(
     await run(repo, args.sequenceArgs("cherry-pick", "abort"));
     await run(repo, args.resetArgs("hard", "HEAD"));
     await output(repo, args.switchArgs(branch));
+    // A missing name or a busy repository has its own explanation and fix.
+    if (error instanceof GitError && ["identity", "lock"].includes(error.code)) {
+      throw error;
+    }
     const detail = error instanceof GitError ? error.detail : String(error);
     throw new GitError("rebase-failed", detail);
   }
