@@ -313,6 +313,8 @@ fn replaces_a_running_program_and_rolls_back_around_a_locked_file() {
     assert!(swap(&[item("kekenik.exe"), item("git")]).is_err());
     assert!(fs::metadata(&exe).unwrap().len() > 3, "old program is back");
     drop(lock);
+    // Rolling back discards what was staged; the updater stages again.
+    write(&dir.path().join("new/kekenik.exe"), "new");
     let swapped = swap(&[item("kekenik.exe"), item("git")]).unwrap();
     assert_eq!(read(&exe), "new");
     let updates = dir.path().join("updates");
