@@ -60,6 +60,20 @@ counts as picked. `folder_create` makes one folder inside a picked one. A clone
 needs a destination that does not exist yet; if it fails or is cancelled, Rust
 removes exactly that destination (`core/src/git/clone.rs`).
 
+## Updates (`core/src/update.rs`, `src-tauri/src/update.rs`)
+- The page can only ask to check, download, cancel and install; it supplies no
+  address, path or key. Addresses are fixed to this repository's releases over
+  HTTPS, without any token.
+- `latest.json` is verified (minisign, key compiled from `src-tauri/updater.pub`)
+  before it is parsed, and must name a newer version, so an old signed manifest
+  cannot downgrade. Each package is checked for size, SHA-256 and its own
+  signature after the download and again before installing.
+- Only direct children of the program folder are replaced, never
+  `kekenik-data`; zip entries that leave the staging folder are refused. No git
+  runs while files are swapped.
+- Not protected: someone who holds the private key, or who can already write to
+  the program folder.
+
 ## GitHub token
 Never returned to the webview, never in arguments or URLs. Stored only as DPAPI
 data (Windows) or Argon2id (64 MiB, 3 passes) + AES-256-GCM; otherwise memory.

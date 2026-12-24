@@ -72,3 +72,10 @@ with `window::create`.
 | `src/git/advanced.ts` | interactive rebase, compare, LFS detection |
 | `src/features/tools/` | the Advanced screen, one file per tool |
 | `src/stores/tools.ts` | `openTool(id, target)`, used by menus and the palette |
+
+## Release and update
+`.github/workflows/release.yml` builds each system, then signs and publishes in
+one job (`scripts/release/`). The app's updater is `kekenik-core::update`
+(manifest, verification, staging, swap with rollback; tested without a
+webview), the commands in `src-tauri/src/update.rs`, the state in
+`src/stores/update.ts` and the card `features/settings/AboutCard.tsx`.

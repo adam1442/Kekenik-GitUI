@@ -23,6 +23,7 @@ copy) is detected and explained.
 | `github-token.json` | encrypted token, only if the user chose to save it |
 | `editor.txt` | path of the preferred editor, if one was picked |
 | `logs/` | `kekenik.log` plus three rotated files, secrets redacted |
+| `updates/` | a downloaded update and the note of what to delete after it |
 | `tmp/` | `TMPDIR`/`TEMP`/`TMP` of the app and git; emptied at start |
 | `webview/` | WebView2 or WebKitGTK profile |
 | `cache/`, `share/` | Linux only: `XDG_CACHE_HOME` and `XDG_DATA_HOME` |
@@ -32,8 +33,8 @@ Projects stored on the same drive as Kekenik are also remembered relative to it,
 so they are found again after the drive letter changes.
 
 ## Git
-1. `git/` beside the program (Windows MinGit: `git/cmd/git.exe`; to be added by
-   the release workflow), then 2. the system Git. Minimum 2.35.
+1. `git/` beside the program (the Windows package ships MinGit:
+   `git/cmd/git.exe`), then 2. the system Git. Minimum 2.35.
 
 ## What can still be written outside the folder
 This list comes from how the platforms work; it has not been audited with a file

@@ -133,3 +133,19 @@
   must stay beside the program.
 - **Submodules and LFS are read-only** with commands to copy: updating them runs
   code paths (other repositories, filters) the allowlist does not cover.
+
+## Release and updater (stage 9)
+- **Own portable updater.** The official Tauri updater
+  (v2.tauri.app/plugin/updater, checked for this stage) installs NSIS/MSI on
+  Windows, which a portable folder cannot use. It is not a dependency; its
+  signing tool and minisign format are used.
+- **The manifest is signed too**, so version and notes cannot be forged.
+- **Signing happens only in the publish job**; build jobs never see the key.
+- **The version is written at release time.** The tag points to a commit holding
+  it; `main` is not changed, so the repository keeps a development version.
+- **Release notes come from the workflow input** (`src/release-notes.json`),
+  replacing the list that was in `en.ts`.
+- **A `git/` folder is replaced only if it has `KEKENIK-MINGIT.txt`**, so a
+  user's own Git is never deleted.
+- **Manual update checks only**; nothing is contacted at start.
+
