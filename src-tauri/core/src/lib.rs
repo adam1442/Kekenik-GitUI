@@ -1,6 +1,7 @@
 //! Everything in Kekenik's Rust side that does not need Tauri, so it can be
 //! built and tested without a webview.
 
+pub mod appimage;
 pub mod bytes;
 pub mod files;
 pub mod git;

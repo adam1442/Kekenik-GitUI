@@ -33,6 +33,7 @@ fn get(mut command: impl FnMut() -> Command) -> Identity {
 fn portable(git: &Path, data_dir: &Path) -> Command {
     let mut command = Command::new(git);
     command.current_dir(data_dir);
+    crate::appimage::leave(&mut command);
     harden::base_environment(&mut command, data_dir);
     command
         .args(["config", "--file"])
@@ -49,6 +50,7 @@ pub fn load(git: &Path, data_dir: &Path) -> Identity {
 pub fn detect(git: &Path, data_dir: &Path) -> Identity {
     get(|| {
         let mut command = Command::new(git);
+        crate::appimage::leave(&mut command);
         command
             .current_dir(data_dir)
             .args(["config", "--global", "--includes"]);

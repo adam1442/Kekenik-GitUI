@@ -752,6 +752,7 @@ fn launch(state: &AppState, mut command: std::process::Command) -> Result<(), Co
             None => command.env_remove(name),
         };
     }
+    kekenik_core::appimage::leave(&mut command);
     let mut child = command.spawn()?;
     std::thread::spawn(move || child.wait());
     Ok(())

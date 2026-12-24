@@ -63,6 +63,7 @@ fn probe(path: &Path) -> Option<String> {
     }
     let mut command = Command::new(path);
     command.arg("--version");
+    crate::appimage::leave(&mut command);
     super::run::hide_console(&mut command);
     let output = command.output().ok()?;
     let text = String::from_utf8_lossy(&output.stdout).trim().to_string();

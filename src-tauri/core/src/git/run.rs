@@ -155,6 +155,7 @@ impl Runner {
     fn command(&self, repository: &Path) -> Command {
         let mut command = Command::new(&self.git);
         command.current_dir(repository).args(["--no-pager"]);
+        crate::appimage::leave(&mut command);
         hide_console(&mut command);
         own_process_group(&mut command);
         command
