@@ -216,6 +216,8 @@ jobs:
           git -C $repo switch --quiet main
           Change 'Greetings' 'Formal greeting'
           git -C $repo merge feature/wording
+          # The conflict is the point; do not let its exit code fail the step.
+          $global:LASTEXITCODE = 0
           Start-Sleep -Seconds 3
           Show-View 'Show Changes'
           Save-Screen 'conflicts'

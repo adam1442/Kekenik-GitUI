@@ -139,12 +139,19 @@ export function Resolver() {
           <p className="text-body-sm text-git-modified">{words.reversed}</p>
         )}
         <div className="flex max-h-20 flex-wrap items-center gap-2 overflow-y-auto">
-          <progress
-            className="h-2 w-40 accent-git-added"
-            max={files.length || 1}
-            value={done}
+          <div
+            role="progressbar"
             aria-label={words.progress(done, files.length)}
-          />
+            aria-valuemin={0}
+            aria-valuemax={files.length}
+            aria-valuenow={done}
+            className="h-2 w-40 overflow-hidden rounded-full bg-surface-highest"
+          >
+            <div
+              className="h-full rounded-full bg-git-added transition-[width]"
+              style={{ width: `${(done / (files.length || 1)) * 100}%` }}
+            />
+          </div>
           {files.map((path) => {
             const open = conflicted.some((c) => c.path === path);
             const Icon = open ? CircleAlert : CircleCheck;

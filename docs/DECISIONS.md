@@ -92,3 +92,22 @@
   Case is ignored; for file names only for ASCII letters.
 - The graph table is `dir="ltr"`: lanes and their connectors are directional.
   Messages use `dir="auto"`. Mirroring it for RTL languages is left for later.
+
+## Branches, conflicts and saved work (stage 7)
+- **Choices are applied to the work tree file, not to the index stages.** The
+  stages hold normalised text (for example LF with `core.autocrlf`). Replacing
+  marker blocks in the file Git wrote keeps line endings, byte order mark and
+  non-UTF-8 bytes. Stages 1/2/3 decide which sides exist.
+- **Editing in the result box keeps line endings.** A textarea only has `\n`;
+  `applyEdit` puts the original terminators back on unchanged lines.
+- **A file is written only when marked resolved**, and only if it still has the
+  content the choices were made on.
+- **"Mine" always means the user's own work.** During a rebase that is Git's
+  `theirs`. Names come from `MERGE_HEAD`/`ORIG_HEAD`/the reflog, so no new
+  native command was needed.
+- **Merge preview uses `git merge-tree --write-tree`** (Git 2.38+). On older Git
+  the dialog says that overlaps cannot be predicted. The allowlist requires
+  `--write-tree`; it only writes loose objects.
+- **Drag to merge uses pointer events.** Tauri's file drop handler disables HTML
+  drag and drop on Windows.
+- **Tags live in a tab of Branches**; there is no design screen for them.

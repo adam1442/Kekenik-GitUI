@@ -51,3 +51,15 @@ with `window::create`.
 
 `git log` pages → `src/git/graph/layout.ts` (lanes) → `stores/history.ts` →
 `features/history/` (one SVG per visible row). Search is `src/git/search.ts`.
+
+## Branches, conflicts and saved work
+
+| Path | Role |
+| --- | --- |
+| `src/git/overview.ts` | merged branches, protected names, merge preview |
+| `src/git/conflicts.ts` | marker blocks, line-ending-safe edits, side names |
+| `src/features/branches/` | list, four action cards, diagrams, tags, menus |
+| `src/features/conflicts/` | resolver; replaces Changes while conflicts or an operation are pending |
+| `src/features/stashes/` | "Saved for later" |
+| `src/stores/repo-state.ts` | paused operation, side names and stashes, reread after every snapshot |
+| `src/stores/confirm.ts` | the one confirmation dialog |

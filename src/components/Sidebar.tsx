@@ -26,6 +26,7 @@ export function Sidebar() {
   const stashes = useRepoState((s) =>
     s.path === repository?.path ? s.stashes.length : 0,
   );
+  const conflicts = repository?.changes.filter((c) => c.kind === "conflicted").length;
   const counts: Partial<Record<View, number>> = {
     changes: repository?.changes.length,
     branches: repository?.branches.length,
@@ -56,7 +57,11 @@ export function Sidebar() {
               />
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="text-label-lg">{t.views[id].label}</span>
-                <span className="truncate text-body-sm">{t.views[id].hint}</span>
+                <span className="truncate text-body-sm">
+                  {id === "changes" && conflicts
+                    ? t.sidebar.resolve(conflicts)
+                    : t.views[id].hint}
+                </span>
               </span>
               {!!counts[id] && (
                 <span className="min-w-6 rounded-full bg-surface-highest px-2 text-center text-label-sm leading-5 text-on-surface tabular-nums">

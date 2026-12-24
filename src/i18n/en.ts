@@ -46,6 +46,7 @@ export const en = {
     behind: (n: number) => `${plural(n, "commit")} not yet downloaded`,
   },
   sidebar: {
+    resolve: (n: number) => `Resolve ${plural(n, "conflict")}`,
     navigation: "Workspace views",
     guidesTitle: "Beginner guides",
     guidesBody: "Plain-language labels and next-step hints are turned on.",
@@ -509,7 +510,7 @@ export const en = {
         `Start a fresh line of work from “${from}” without affecting other branches.`,
       placeholder: "e.g. feat/dark-scrollbar",
       label: "New branch name",
-      button: "Create and switch",
+      button: "Create",
       invalid: "Names cannot contain spaces or characters such as ~ ^ : ? * [",
       exists: "A branch with this name already exists.",
     },
