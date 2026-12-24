@@ -93,6 +93,9 @@ export function createMemoryPlatform(options: MemoryOptions = {}): Platform {
       security: async () => security,
       setTrust: async (_, trusted) => (security = { ...security, trusted }),
       openDataFolder: noop,
+      openTerminal: noop,
+      openWeb: noop,
+      editor: { get: async () => null, pick: async () => null, clear: noop },
       showFile: noop,
       watch: noop,
       identity: {

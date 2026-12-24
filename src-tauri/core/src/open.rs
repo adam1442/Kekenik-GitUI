@@ -98,10 +98,120 @@ pub fn reveal(file: &Path) -> Command {
     }
 }
 
+/// A terminal window of the user's own, started in `folder`. Nothing is typed
+/// into it.
+pub fn terminal(folder: &Path) -> Command {
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt as _;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        let system = std::env::var_os("SystemRoot").unwrap_or_else(|| "C:\\Windows".into());
+        let system = PathBuf::from(system).join("System32");
+        // `start` gives PowerShell a console of its own. Full paths, so that a
+        // program planted in the project folder is never picked up.
+        let mut command = Command::new(system.join("cmd.exe"));
+        command
+            .args(["/d", "/c", "start", ""])
+            .arg(system.join("WindowsPowerShell\\v1.0\\powershell.exe"))
+            .arg("-NoLogo")
+            .creation_flags(CREATE_NO_WINDOW)
+            .current_dir(folder);
+        command
+    }
+    #[cfg(not(windows))]
+    {
+        let mut command = if cfg!(target_os = "macos") {
+            let mut command = Command::new("/usr/bin/open");
+            command.args(["-a", "Terminal"]).arg(folder);
+            command
+        } else {
+            let known = [
+                "/usr/bin/x-terminal-emulator",
+                "/usr/bin/gnome-terminal",
+                "/usr/bin/konsole",
+                "/usr/bin/xfce4-terminal",
+                "/usr/bin/xterm",
+            ];
+            let program = known.iter().find(|path| Path::new(path).is_file());
+            Command::new(program.unwrap_or(&known[0]))
+        };
+        command.current_dir(folder);
+        command
+    }
+}
+
+/// Whether a picked file can be used as an editor. Scripts would need a shell.
+pub fn is_editor(program: &Path) -> bool {
+    if cfg!(windows) {
+        program.is_file()
+            && program
+                .extension()
+                .is_some_and(|e| e.eq_ignore_ascii_case("exe"))
+    } else if cfg!(target_os = "macos") {
+        program.extension() == Some(OsStr::new("app")) || program.is_file()
+    } else {
+        program.is_file()
+    }
+}
+
+/// Opens `file` with the editor the user chose.
+pub fn with_editor(program: &Path, file: &Path) -> Command {
+    let bundle = cfg!(target_os = "macos") && program.extension() == Some(OsStr::new("app"));
+    let mut command = if bundle {
+        let mut command = Command::new("/usr/bin/open");
+        command.arg("-a").arg(program);
+        command
+    } else {
+        Command::new(program)
+    };
+    #[cfg(windows)]
+    command.arg(native(file));
+    #[cfg(not(windows))]
+    command.arg(file);
+    command
+}
+
+/// Only pages on github.com may be handed to the browser.
+pub fn is_web_address(url: &str) -> bool {
+    url.len() < 2000
+        && url.strip_prefix("https://github.com/").is_some_and(|rest| {
+            rest.bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b"-._~/#?=&%+".contains(&b))
+        })
+}
+
+pub fn browser(url: &str) -> Command {
+    let program = if cfg!(windows) {
+        "explorer.exe"
+    } else if cfg!(target_os = "macos") {
+        "/usr/bin/open"
+    } else {
+        "xdg-open"
+    };
+    let mut command = Command::new(program);
+    command.arg(url);
+    command
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::testing::TempDir;
+
+    #[test]
+    fn only_github_pages_reach_the_browser() {
+        assert!(is_web_address("https://github.com/o/n/pull/1"));
+        assert!(!is_web_address("https://github.com.evil.example/"));
+        assert!(!is_web_address("file:///etc/passwd"));
+        assert!(!is_web_address("https://github.com/a\" b"));
+    }
+
+    #[test]
+    fn a_terminal_starts_in_the_project() {
+        let temp = TempDir::new();
+        assert_eq!(terminal(temp.path()).get_current_dir(), Some(temp.path()));
+        assert!(!is_editor(&temp.path().join("missing.exe")));
+    }
 
     #[test]
     fn reveals_the_nearest_existing_folder_of_a_deleted_file() {

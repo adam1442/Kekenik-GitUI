@@ -40,6 +40,11 @@
     "allow-drop-listen",
     "allow-file-read-base64",
     "allow-file-show",
-    "allow-repo-watch"
+    "allow-repo-watch",
+    "allow-editor-get",
+    "allow-editor-pick",
+    "allow-editor-clear",
+    "allow-open-terminal",
+    "allow-open-web"
   ]
 }

@@ -69,6 +69,11 @@ pub fn run() {
             commands::repo_forget,
             commands::github_api,
             commands::drop_listen,
+            commands::editor_get,
+            commands::editor_pick,
+            commands::editor_clear,
+            commands::open_terminal,
+            commands::open_web,
         ])
         .build(tauri::generate_context!());
     match app {

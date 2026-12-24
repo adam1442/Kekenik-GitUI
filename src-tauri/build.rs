@@ -30,6 +30,11 @@ const COMMANDS: &[&str] = &[
     "file_read_base64",
     "file_show",
     "repo_watch",
+    "editor_get",
+    "editor_pick",
+    "editor_clear",
+    "open_terminal",
+    "open_web",
 ];
 
 fn main() {

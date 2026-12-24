@@ -534,9 +534,84 @@ pub async fn file_show(
         let command = if reveal {
             open::reveal(&file)
         } else {
-            open::editor(&file, std::env::var_os("PATH").as_deref())
+            match chosen_editor(state) {
+                Some(program) => open::with_editor(&program, &file),
+                None => open::editor(&file, std::env::var_os("PATH").as_deref()),
+            }
         };
         launch(state, command)
+    })
+    .await
+}
+
+/// The editor picked in Settings, if it still exists on this computer.
+fn chosen_editor(state: &AppState) -> Option<PathBuf> {
+    let saved = std::fs::read_to_string(state.data_dir.join(EDITOR_FILE)).ok()?;
+    let program = PathBuf::from(bytes::to_os(saved.trim_end_matches('\n')));
+    open::is_editor(&program).then_some(program)
+}
+
+const EDITOR_FILE: &str = "editor.txt";
+
+#[tauri::command]
+pub async fn editor_get(app: AppHandle) -> Result<Option<String>, CommandError> {
+    blocking(app, |state| {
+        Ok(chosen_editor(state).map(|path| path.to_string_lossy().into_owned()))
+    })
+    .await
+}
+
+/// The program can only be chosen in a native dialog, never by the page.
+#[tauri::command]
+pub async fn editor_pick(app: AppHandle) -> Result<Option<String>, CommandError> {
+    let dialog = app.clone();
+    blocking(app, move |state| {
+        let Some(file) = dialog.dialog().file().blocking_pick_file() else {
+            return Ok(chosen_editor(state).map(|path| path.to_string_lossy().into_owned()));
+        };
+        let program = file
+            .into_path()
+            .map_err(|error| CommandError::new("io", error))?;
+        if !open::is_editor(&program) {
+            return Err(CommandError::new("not-allowed", program.display()));
+        }
+        std::fs::write(
+            state.data_dir.join(EDITOR_FILE),
+            bytes::from_os(program.as_os_str()),
+        )?;
+        Ok(Some(program.to_string_lossy().into_owned()))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn editor_clear(app: AppHandle) -> Result<(), CommandError> {
+    blocking(app, |state| {
+        match std::fs::remove_file(state.data_dir.join(EDITOR_FILE)) {
+            Err(error) if error.kind() != std::io::ErrorKind::NotFound => Err(error.into()),
+            _ => Ok(()),
+        }
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn open_terminal(app: AppHandle, repository: String) -> Result<(), CommandError> {
+    blocking(app, move |state| {
+        state.ensure_opened(&repository)?;
+        let folder = PathBuf::from(bytes::to_os(&repository));
+        launch(state, open::terminal(&folder))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn open_web(app: AppHandle, url: String) -> Result<(), CommandError> {
+    blocking(app, move |state| {
+        if !open::is_web_address(&url) {
+            return Err(CommandError::new("not-allowed", url));
+        }
+        launch(state, open::browser(&url))
     })
     .await
 }

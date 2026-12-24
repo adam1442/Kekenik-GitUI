@@ -132,6 +132,16 @@ export interface System {
   /** Granting trust is confirmed by a native dialog. */
   setTrust(repository: string, trusted: boolean): Promise<Security>;
   openDataFolder(): Promise<void>;
+  /** Opens the computer's own terminal in the project folder. */
+  openTerminal(repository: string): Promise<void>;
+  /** Opens a github.com page in the browser. */
+  openWeb(url: string): Promise<void>;
+  /** The preferred editor; `null` means automatic. Picked in a native dialog. */
+  editor: {
+    get(): Promise<string | null>;
+    pick(): Promise<string | null>;
+    clear(): Promise<void>;
+  };
   /** Opens a project file in an editor, or selects it in the file manager. */
   showFile(repository: string, path: string, reveal: boolean): Promise<void>;
   /**

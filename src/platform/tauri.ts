@@ -67,6 +67,13 @@ export function createTauriPlatform(): Platform {
       security: (repository) => invoke("repo_security", { repository }),
       setTrust: (repository, trusted) => invoke("repo_trust", { repository, trusted }),
       openDataFolder: () => invoke("open_data_folder"),
+      openTerminal: (repository) => invoke("open_terminal", { repository }),
+      openWeb: (url) => invoke("open_web", { url }),
+      editor: {
+        get: () => invoke("editor_get"),
+        pick: () => invoke("editor_pick"),
+        clear: () => invoke("editor_clear"),
+      },
       showFile: (repository, path, reveal) =>
         invoke("file_show", { repository, path, reveal }),
       watch(repository, handler) {
