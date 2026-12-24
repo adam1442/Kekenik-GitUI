@@ -35,7 +35,8 @@
 - [x] Search, branch filter, keyboard, paging; 20,000-commit performance test
 - [ ] History checked by hand on Windows 10
 ## 7. Branches, conflicts, stashes
-- [ ] Create, switch, merge, delete; conflict resolver; stashes
+- [x] Create, switch, merge, delete; conflict resolver; stashes; tags
+- [ ] Branches, conflicts and stashes checked by hand on Windows 10
 ## 8. Advanced tools
 - [ ] Reset, revert, cherry-pick, rebase, tags, reflog recovery
 ## 9. Release and updater

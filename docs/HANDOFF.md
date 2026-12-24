@@ -1,7 +1,42 @@
 # Handoff
 
-## State: stage 6 (commit graph) built, seen on CI pictures, not yet tried by a person
-Next: **stage 7, branches, conflicts, stashes**. See ROADMAP.
+## State: stage 7 (branches, conflicts, stashes, tags) built, seen on CI pictures, not yet tried by a person
+Next: **stage 8, advanced tools** (rebase, reflog/recovery list). See ROADMAP.
+
+## Done in stage 7
+- Branches screen `src/features/branches/`: local/server list with ahead/behind,
+  merged and protected marks, filter, four action cards with diagrams from real
+  counts, merge preview (incoming commits, files, predicted conflicts),
+  drag-to-merge with confirmation, right-click menu, rename and detach.
+- Tags tab: create (with note), upload, delete locally (undo) and on the server.
+- Conflict resolver `src/features/conflicts/`: merge, rebase, cherry-pick,
+  revert and stash conflicts; per block mine/theirs/both, editable result,
+  progress, complete/cancel/skip; delete/modify, binary, large and submodule.
+- Saved for later `src/features/stashes/`: name, list, per-file diff, apply and
+  keep or remove, delete with undo.
+- Engine: `overview.ts`, `conflicts.ts`; `merge-tree` and `--merged=` allowlisted.
+- Tests: `git/tests/conflicts.test.ts`, `app/branches.test.tsx` (real git).
+
+### Seen on Windows (CI `branches.png`, `stashes.png`, `conflicts.png`)
+Dark theme, 1280x720 window: branch list with cards for the current branch,
+saved work with diff, resolver for a one-file merge conflict.
+
+### Not seen or not verified
+- Merge, switch and delete cards for another branch, merge and delete dialogs,
+  Tags tab, branch menu, drag and drop (tested in jsdom only), rebase resolver,
+  delete/modify and binary views, light theme of the new screens.
+- Tag upload and server deletion against real GitHub.
+
+### Known limits
+- Toast "Undo" is the only way to reach recovery points (no list yet).
+- Resolved files of an operation are forgotten by the progress bar after a
+  restart. A resolved file cannot be reopened (cancel and merge again).
+- Unsaved choices in the resolver are lost when the app closes.
+- Submodule conflicts can only be marked as resolved. Large files offer a whole
+  side or an external editor.
+- On Git older than 2.38 the merge dialog cannot predict conflicts.
+- Rebase cannot be started from the UI (only pull with rebase).
+- Upstream of a branch cannot be changed from the UI.
 
 ## Done in stage 6
 - Lane layout `src/git/graph/` (pure, incremental; exact-picture tests including
@@ -54,12 +89,6 @@ dimming.
 - Tests: `src/app/changes.test.tsx` (real git), `changes-logic.test.ts`.
 
 ## Not done
-- Conflict resolver (stage 7). Conflicted files can only be edited outside,
-  marked as fixed, or the merge aborted from the toast. No "continue" button for
-  a rebase that stopped on a conflict: there is no UI for it yet.
-- Restart shows no "operation in progress" banner.
-- Branch actions and the stash list have no UI ("Save for later" can
-  be undone from its toast only).
 - Recovery points have no list and are never pruned.
 - Choosing a preferred editor. Interactive rebase. Apache/GPL licence texts.
 

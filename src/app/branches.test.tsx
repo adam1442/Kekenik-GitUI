@@ -157,4 +157,21 @@ describe("branches, conflicts and saved work", () => {
     fireEvent.click(buttons.at(-1)!);
     await waitFor(() => expect(project.git("branch")).not.toContain("feature"), slow);
   }, 30_000);
+
+  it("asks before merging a branch dragged onto another", async () => {
+    // jsdom has neither pointer events with positions nor hit testing.
+    window.PointerEvent ??= class extends MouseEvent {} as typeof PointerEvent;
+    const project = await openProject();
+    useApp.getState().setView("branches");
+    const from = await screen.findByRole("button", { name: /^feature/ }, slow);
+    const onto = document.querySelector<HTMLElement>(
+      '[data-drop-branch="refs/heads/main"]',
+    )!;
+    document.elementFromPoint = () => onto;
+    fireEvent.pointerDown(from, { button: 0, clientX: 0, clientY: 0 });
+    fireEvent.pointerMove(from, { clientX: 0, clientY: 60 });
+    fireEvent.pointerUp(from);
+    expect(await screen.findByText("Merge “feature” into “main”?")).toBeTruthy();
+    expect(project.git("status", "--porcelain")).toBe("");
+  }, 30_000);
 });
