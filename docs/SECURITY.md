@@ -32,6 +32,18 @@ through links (`core/src/files.rs`).
 Limits: this is a list of known keys, so a new Git feature needs a new entry.
 Git's global and system config are trusted.
 
+## GitHub API (`core/src/github.rs`)
+The webview has no network access (the CSP is unchanged). `github_api` sends a
+fixed list of requests to `https://api.github.com` only: the user, their own and
+starred repositories, one repository, and creating one. Redirects are not
+followed. Certificates are checked against the system store.
+
+## Creating, downloading and dropping folders
+A dropped folder comes from the system's drop event, not from the page, and
+counts as picked. `folder_create` makes one folder inside a picked one. A clone
+needs a destination that does not exist yet; if it fails or is cancelled, Rust
+removes exactly that destination (`core/src/git/clone.rs`).
+
 ## GitHub token
 Never returned to the webview, never in arguments or URLs. Stored only as DPAPI
 data (Windows) or Argon2id (64 MiB, 3 passes) + AES-256-GCM; otherwise memory.

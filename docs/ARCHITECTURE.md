@@ -13,6 +13,8 @@ React UI (src/features, src/components)
 | Path | Role |
 | --- | --- |
 | `src/app` | theme, next-step logic, palette actions, app tests |
+| `src/github` | GitHub REST calls and parsing, over an injected transport |
+| `src/features/onboarding` | sign-in, clone, create, publish, dialogs |
 | `src/git` | argument builders, porcelain parsers, workflows, redaction |
 | `src/platform` | the only boundary to the outside world |
 | `src/i18n/en.ts` | every user-facing string |

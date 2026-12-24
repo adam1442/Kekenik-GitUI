@@ -1,43 +1,48 @@
 # Handoff
 
-## State: stage 3 (Git engine) complete
-Next: **stage 4, onboarding**, then stage 5 (changes and sync UI). See ROADMAP.
+## State: stage 4 (onboarding) built, not yet tried by a person
+Next: **stage 5, changes and sync UI**. See ROADMAP.
 
-## Done
-- `src/git/` (import from `@/git`): init, clone with progress, open, status,
-  stage/unstage/discard (file, hunk, line), commit, amend, undo, diffs, paged
-  log, blame, file history, reflog, branches, fetch/pull/push, remotes, tags,
-  merge and conflicts, continue/abort/skip, rebase, cherry-pick, revert, reset,
-  stash, submodule status, error classifier, recovery points.
-- Real-git tests in `src/git/tests/`, run by CI on Linux, Windows and macOS.
-- Rust: allowlist for all engine commands (checked against
-  `core/git-commands.json`), path confinement, `core/src/files.rs`, commands
-  `folder_pick`, `repo_adopt`, `file_read`, `file_write`, `repo_state_exists`.
-- Error copy for every code in `en.ts` (`errors`, `gitFixes`).
+## Done in stage 4
+- Welcome (three cards, recent projects, Commit/Push/Pull), first-run name and
+  email, folder drop, open with "set up Git here".
+- Sign in/out with a token, repository list (All/Yours/Starred, search, paging,
+  virtualised), clone by list or address with progress, cancel and cleanup.
+- Create repository (README, .gitignore, licence), Publish to GitHub, project
+  switcher (search, remove from list), trust prompt, relative paths.
+- Code: `src/features/onboarding/`, `src/github/`, `src/app/projects.ts`,
+  `src/stores/{github,clone}.ts`, `useApp.screen` / `useApp.dialog`.
+- Tests: `src/app/onboarding.test.tsx` (real git, fake GitHub).
+- From stage 3: the Git engine (`@/git`). Changes, history, branches beyond a
+  list, conflicts and stashes have no UI yet.
 
 ## Not done
-- No new screens. The UI still only shows status and fetch; the engine is not
-  wired to it. Fix-action buttons are not rendered yet.
-- Interactive rebase (reorder, squash, edit).
-- Recovery points have no UI and are never pruned.
+- Apache/GPL licences (long texts) are not offered.
+- "How to fix" buttons for Git errors (`gitFixes`) are still not rendered.
+- Publishing is only offered for projects without any remote. A project with a
+  remote but an unpublished branch waits for the push UI.
+- Interactive rebase; recovery points have no UI and are never pruned.
 
 ## Not verified
-- The new Tauri commands compile in CI but no UI calls them, so they have never
-  run inside the app. Exercise them when wiring stage 4 and 5.
-- No push or clone against a real GitHub repository with a saved token, or over
-  SSH. Tests use local bare repositories.
-- Visuals and the items from stage 2 (dialogs, portability on real machines).
+- Anything visual, and every new Tauri command inside the running app.
+- Real GitHub: sign-in, listing, creating, cloning a private repository and
+  pushing with a fine-grained token. Tests fake the API.
+- The wording of the token help against GitHub's current pages.
+- Cancel and cleanup of a large clone on Windows; folder drop on any system.
+- The token over a corporate proxy (`HTTPS_PROXY` only; no system proxy).
 
 ## Behaviour to know
 - The user's global Git config and Git Credential Manager are not used.
 - Rebase swaps "ours" and "theirs"; the conflict UI must label sides for it.
-- After `clone`/`init`: `system.pickFolder()` -> engine call with that folder as
-  the runner path -> `system.adoptRepository(folder, name | null)`. New projects
-  are untrusted.
-- Restoring a `files` recovery point rewrites the work tree copies; what was
-  staged is kept in the point's parent commit but not restored to the index.
-- Recovery points of kind `files` need a Git identity (`commit-tree`). Without
-  one, discard fails with `identity` and changes nothing.
+- `init`/`clone` run in a picked, dropped or `folder_create`d folder, then
+  `adoptRepository`. New projects are untrusted.
+- A failed "Create repository" can leave the new folder behind; the next try
+  with the same name reports that it exists.
+- Publish removes `origin` again when the upload fails. Retrying reuses the
+  GitHub repository if it is still empty and has the chosen visibility.
+- Restoring a `files` recovery point rewrites work tree copies; what was staged
+  is kept in the point's parent commit but not restored to the index.
+- Recovery points of kind `files` need a Git identity.
 - Submodule contents are not part of recovery points.
 - A multi-commit revert whose current step was committed by hand may be reported
   as a cherry-pick.
@@ -52,5 +57,4 @@ Next: **stage 4, onboarding**, then stage 5 (changes and sync UI). See ROADMAP.
 
 ## Known limitations
 - MinGit is not bundled yet (release stage).
-- Token mode and identity UI have no component tests.
 - `npm audit` advisories were not reviewed.

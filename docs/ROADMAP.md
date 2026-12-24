@@ -21,7 +21,9 @@
 - [x] Real-git tests on Windows, Linux and macOS
 - [x] Cancellation, timeouts, progress, one-operation-per-repository queue
 ## 4. Onboarding
-- [ ] Sign in, clone, create repository, Git identity, full welcome screen
+- [x] Sign in, clone, open, create, publish, Git identity, full welcome screen
+- [x] Folder drop, project switcher with search and remove, trust prompt
+- [ ] Onboarding checked by hand on Windows with a real GitHub account
 ## 5. Changes and sync
 - [ ] Stage, diff viewer, commit, discard with recovery, pull, push, sync menu
 ## 6. Commit graph

@@ -40,3 +40,14 @@
     machine format.
 20. **Submodule status comes from `ls-files` and `status`**, so git never runs
     inside a submodule with uninspected configuration.
+21. **GitHub API calls are made by Rust (`ureq`), not the webview.** The token
+    can then stay unreadable to the page, and the CSP needs no remote origin.
+22. **Drag and drop uses Tauri's native event** (`dragDropEnabled`), the only way
+    to get a real path. It disables HTML5 drag and drop inside the webview, so
+    later screens (for example rebase ordering) must use pointer events.
+23. **`.gitignore` and licence texts are built in** (short licences only), so
+    creating a project works offline.
+24. **Projects are remembered relative to the program's parent folder, anywhere
+    on the same drive.** A relocated project outside that folder keeps trust
+    only when nothing but the drive letter changed.
+25. **The project switcher is a dialog**, because a menu cannot hold a search box.

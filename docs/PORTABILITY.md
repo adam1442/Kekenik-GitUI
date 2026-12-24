@@ -50,5 +50,6 @@ monitor on a real machine.
 - Your projects, naturally.
 
 ## Moving to another computer
-Copy the whole program folder. A token saved with Windows encryption (DPAPI)
+Copy the whole program folder. Projects on the same drive are found again when
+the drive letter or mount point changes. A token saved with Windows encryption (DPAPI)
 cannot be opened elsewhere: sign in again, or use passphrase mode.
