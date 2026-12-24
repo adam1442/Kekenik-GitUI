@@ -11,9 +11,20 @@
 6. **Version pins.** Vite 7.3.7 and Vitest 4.1.12 as required; jsdom 26.1.0
    because newer releases fail on Node 20; Rust 1.100.1 (`rust-toolchain.toml`).
 7. **Fetch only** in the sync area until pull and push exist (no dead controls).
-8. **System Git** from `PATH` for now; bundling a portable Git is decided in the
-   portable core stage.
+8. **Git discovery:** `git/` beside the program first, then the system (2.35+).
 9. **CSP:** Tauri's style rewriting is disabled because Radix and Sonner inject
    styles at runtime. Script protection is unchanged.
 10. **Last project reopens on start**; a failure is silent because USB drive
     paths change, and the entry stays in the recent list.
+11. **Core crate** (`src-tauri/core`) so logic is testable without WebKit.
+12. **Data location is not configurable.** The design's "Change location" button
+    is not built: a pointer to another place would itself need a place outside
+    the folder, or could silently split data. Move the whole folder instead.
+13. **Native-dialog strings live in Rust** (`src/messages.rs`): they appear
+    before the webview exists, or must not be alterable by it (trust prompt).
+14. **Config overrides via `GIT_CONFIG_COUNT`**, not `-c`: keys containing `=`
+    stay intact, children inherit them and nothing appears in arguments.
+15. **Settings migrations are in TypeScript** (schema owner); Rust migrates its
+    own documents.
+16. **Token mode "memory" is always offered** and passphrase mode works on all
+    systems; there is no OS keychain dependency.

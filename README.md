@@ -12,4 +12,6 @@ npm run tauri dev   # needs Rust and the Tauri 2 system packages
 ```
 
 CI builds a Windows executable (`kekenik-windows-x64` artifact). It needs Git
-for Windows and the WebView2 runtime, and creates `kekenik-data/` beside itself.
+2.35+ (installed, or MinGit unpacked into `git/` beside it) and the WebView2
+runtime, and keeps everything in `kekenik-data/` beside itself. See
+`docs/PORTABILITY.md` and `docs/SECURITY.md`.

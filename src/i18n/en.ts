@@ -262,7 +262,7 @@ export const en = {
     },
     "unsafe-directory": {
       title: "Git does not trust this folder",
-      fix: "The folder belongs to another user account, which is common on USB drives. Run the safe.directory command shown in the technical details.",
+      fix: "The folder belongs to another user account, which is common on USB drives. If you trust it, run in a terminal: git config --file <Kekenik data folder>/gitconfig --add safe.directory <project folder>. Settings shows the data folder. (The --global command in the details does not affect Kekenik.)",
     },
     "not-allowed": {
       title: "Kekenik blocked this action",

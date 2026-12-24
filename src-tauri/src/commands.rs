@@ -223,7 +223,12 @@ fn register(state: &AppState, folder: PathBuf) -> Result<String, CommandError> {
             other => other.into(),
         })?;
     if output.code != 0 {
-        return Err(CommandError::new("not-a-repository", output.stderr));
+        let code = if output.stderr.contains("dubious ownership") {
+            "unsafe-directory"
+        } else {
+            "not-a-repository"
+        };
+        return Err(CommandError::new(code, output.stderr));
     }
     let root = output.stdout.trim_end_matches(['\n', '\r']).to_string();
     store::remember_repository(&state.data_dir, &root)?;

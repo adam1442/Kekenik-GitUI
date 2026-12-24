@@ -8,12 +8,16 @@
 - [x] ESLint, Prettier, Vitest
 - [x] CI green on Windows, Linux and macOS
 ## 2. Portable core
-- [ ] Read-only data folder handling, data location display and change
-- [ ] Portable Git (bundled or located), Git config and credentials in the data folder
-- [ ] Portability of WebView data on macOS; secrets storage
+- [x] Data folder per system, blocking screen when read-only, no profile fallback
+- [x] Versioned JSON with atomic writes, recovery, migrations; rotating logs; tmp
+- [x] Git discovery (`git/` beside the program, then system; 2.35+) and setup screen
+- [x] Git identity and config in the data folder; encrypted or in-memory token
+- [x] Hardened runner: allowlist, untrusted config, cancel, timeout, queue, progress
+- [x] Restrictive capabilities and CSP; portability and security docs
+- [ ] Portability and translocation checked by hand on real machines
 ## 3. Git engine
 - [ ] Log, diff, show, stash, branch builders and parsers; allowlist extensions
-- [ ] Cancellation, timeouts, progress, one-operation-per-repository queue
+- [x] Cancellation, timeouts, progress, one-operation-per-repository queue
 ## 4. Onboarding
 - [ ] Sign in, clone, create repository, Git identity, full welcome screen
 ## 5. Changes and sync
@@ -25,6 +29,7 @@
 ## 8. Advanced tools
 - [ ] Reset, revert, cherry-pick, rebase, tags, reflog recovery
 ## 9. Release and updater
+- [ ] Add MinGit as `git/` to the Windows package
 - [ ] Portable packages, signing, in-app updater
 ## 10. QA
 - [ ] Manual test passes on all systems, accessibility, performance, RTL check

@@ -1,0 +1,37 @@
+# Security model
+
+## What the webview may do
+Only the commands listed in `src-tauri/build.rs` and granted in
+`capabilities/default.json` (no `core:default`), under a CSP without remote
+origins. It cannot choose folders (native dialog), edit the repository list, or
+grant trust without a native confirmation.
+
+## Running git
+- No shell. Exact allowlist per subcommand (`core/src/git/allow.rs`); `-c`,
+  `--exec`, `--upload-pack`, `--receive-pack` are rejected.
+- Only repositories opened in this session.
+- `GIT_TERMINAL_PROMPT=0`, empty `GIT_ASKPASS`, `LC_ALL=C`, no credential
+  helpers, `protocol.ext.allow=never`, `GIT_OPTIONAL_LOCKS=0` for reads.
+- One changing or network operation per repository; timeout; cancel kills the
+  process tree; output is bounded.
+
+## Untrusted repositories (`core/src/git/harden.rs`)
+Every project starts untrusted. Before each command the local and worktree
+config is listed, and keys that can start programs (filters, fsmonitor, merge
+drivers, hooks, remote helpers, ssh command and others) are overridden through
+`GIT_CONFIG_COUNT`. Submodule working trees are not inspected.
+
+Limits: this is a list of known keys, so a new Git feature needs a new entry.
+When `diff`, `log` or `show` are added, pass `--no-ext-diff --no-textconv` for
+untrusted repositories. Git's global and system config are trusted.
+
+## GitHub token
+Never returned to the webview, never in arguments or URLs. Stored only as DPAPI
+data (Windows) or Argon2id (64 MiB, 3 passes) + AES-256-GCM; otherwise memory.
+It is sent as an `extraheader` limited to `https://github.com/`, through the
+environment, only for network commands. An untrusted repository that sets
+`http.*`, `url.*`, a proxy or a push URL does not receive it. Other programs
+running as the same user can read a process environment or DPAPI data.
+
+The design text "Stored securely in your system keychain" is replaced by the
+wording in Settings: Kekenik does not use an OS keychain.

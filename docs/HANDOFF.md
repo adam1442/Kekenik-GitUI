@@ -1,44 +1,47 @@
 # Handoff
 
-## State: stage 1 (foundation) complete
-Next: **stage 2, portable core** (see ROADMAP).
+## State: stage 2 (portable core) complete
+Next: **stage 3, Git engine** (see ROADMAP).
 
 ## Done
-- Scaffold, design export, docs, design tokens (dark, light, Match OS).
-- App shell: custom title bar, repository switcher, branch button (opens the
-  Branches view), Fetch button, command palette, resizable sidebar, next-step
-  card, error notice with redacted details.
-- Working features: open a folder through the native dialog, reopen the last one,
-  list changed files and local branches, fetch, theme setting.
-- `platform/` interfaces with Tauri and in-memory implementations.
-- Rust: allowlisted git runner, portable `kekenik-data/`, recent repositories.
-- CI on three systems, Windows executable artifact, Windows smoke test.
+- `src-tauri/core` (tested with real git): data root, versioned storage, logs,
+  redaction, token vault, git discovery, allowlist, hardening, runner, queue,
+  identity, non-UTF-8 escaping.
+- Tauri layer: startup dialogs, `window::create`, window state, commands,
+  per-command permissions, strict CSP.
+- UI: Git setup screen, project protection banner and trust, cancellable fetch
+  with progress, Settings cards (GitHub token, identity, data folder).
+- CI: all of the above on three systems; Windows smoke test also checks that an
+  untrusted project's program does not run and that data files are written.
 
-## Checking the UI without a browser
-The Windows job starts the real executable with a demo repository and uploads
-the `windows-screenshot` artifact. Download it through the GitHub API and open
-the PNG. It covers only the Changes view in the dark theme at 1280x720.
-If `read_file` shows a stale picture, copy the file to a new name.
+## Not verified
+- By a person: everything visual except the CI screenshot of the Changes view.
+- The read-only, translocation and Git-missing dialogs on real machines.
+- DPAPI is covered only by the Windows unit test; no fetch from a private GitHub
+  repository with a saved token has been tried.
+- Which files the OS writes outside the data folder (no file-monitor audit).
 
-## Local tools
-`rustup` minimal profile installs `cargo` and `rustfmt` for the lockfile and
-formatting without compiling Tauri. Std-only modules test with
-`rustc --edition 2021 --test src-tauri/src/<git|paths|store>.rs`.
+## Behaviour to know
+- The user's global Git config and Git Credential Manager are not used. Users
+  who relied on them must enter a token; proxy, `url.insteadOf` and
+  `safe.directory` entries belong in `kekenik-data/gitconfig`.
+- Untrusted projects use `ssh -o BatchMode=yes`, ignoring a custom `GIT_SSH`.
+  SSH keys that need a passphrase must be loaded in an SSH agent.
+- A lost trust flag after moving drives is possible only if the path changed
+  outside the relative-path case; the user can trust again.
+
+## Working here
+- `cargo test -p kekenik-core` and `cargo clippy -p kekenik-core --target
+  x86_64-pc-windows-gnu` work locally (install rustup, minimal profile).
+- **Never `cargo check` the Tauri crate in the sandbox**: it froze it for about
+  15 minutes. Push early and let CI compile.
+- The `windows-screenshot` CI artifact shows the running app. Copy it to a new
+  file name before opening it with `read_file`.
 
 ## Known limitations
-- If the program folder is read-only, startup fails without a message window.
-- Git comes from `PATH`. Its global config and Git Credential Manager (Windows
-  Credential Manager) are outside `kekenik-data/`: not fully portable yet.
-- WKWebView on macOS keeps its own data outside `kekenik-data/`.
-- No timeout or cancel for git commands; a fetch waiting for SSH input may hang.
-- Branch switching, commit, pull, push, history, stashes, clone and create are
-  not built; their controls are hidden or show an explanatory empty state.
-- The history of `design/` had one sample token in a mockup; it was replaced by
-  `ghp_EXAMPLE` before the first commit.
-- Command palette shortcut hints from the design are not shown (only Ctrl/Cmd+K
-  exists).
-- `npm audit` reports advisories that were not reviewed.
-
-## Next step
-Stage 2: graceful read-only handling, data location, portable Git and
-credential storage inside the data folder.
+- MinGit is not bundled yet (release stage).
+- `add` is allowlisted but has no UI. Commit, pull, push, clone, branch
+  switching, history and stashes are not built.
+- When allowlisting `diff`, `log`, `show`, read `docs/SECURITY.md` first.
+- Token mode and identity UI have no component tests.
+- `npm audit` advisories were not reviewed.

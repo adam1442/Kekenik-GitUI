@@ -17,29 +17,24 @@ React UI (src/features, src/components)
 | `src/platform` | the only boundary to the outside world |
 | `src/i18n/en.ts` | every user-facing string |
 | `src/styles` | `tokens.css` (CSS variables) and the Tailwind theme |
-| `src-tauri/src/git.rs` | allowlisted git execution |
-| `src-tauri/src/paths.rs` | location of `kekenik-data/` |
-| `src-tauri/src/store.rs` | settings and recent repositories |
-| `src-tauri/src/commands.rs` | everything the webview can call |
+| `src-tauri/core/` | Tauri-independent crate: paths, storage, logging, secrets |
+| `src-tauri/core/src/git/` | allowlist, hardening, discovery, runner, queue, identity |
+| `src-tauri/src/` | startup, window helper, commands (thin layer) |
 
 ## Adding a Git operation
 1. Builder in `src/git/args.ts`, parser and workflow beside it, real-git test.
-2. Extend `rules` in `src-tauri/src/git.rs` with exact flags and a positional
-   validator, plus accept and reject tests.
+2. Add a rule in `core/src/git/allow.rs` (exact flags, positional validator,
+   `Kind`) with accept and reject tests. Read `docs/SECURITY.md` first.
+3. A network subcommand is classified by `Kind::Network`; also add it to the
+   `network` check in `commands::git_run`, or it gets no token.
 
-`git.rs`, `paths.rs` and `store.rs` depend only on `std`, so they can be tested
-without the Tauri libraries: `rustc --edition 2021 --test src-tauri/src/git.rs`.
+`cargo test -p kekenik-core` (in `src-tauri/`) needs no system libraries.
+Do **not** type-check the whole Tauri crate in the agent sandbox: it exhausts the
+2 GB of memory and freezes it. CI does that.
 
-## Trust model
-A repository is opened only through the native folder dialog (run from Rust) or
-from `repositories.txt`, which only Rust writes. The webview cannot add paths.
-Repository-local Git configuration is still honoured by Git (for example a
-custom `sshCommand` runs during fetch), so opening a hostile repository carries
-the same risk as using it in a terminal.
-
-## Data folder
-`kekenik-data/` beside the executable (beside the `.app` or AppImage):
-`settings.json`, `repositories.txt`, `webview/`.
+## Trust and data
+See `docs/SECURITY.md` and `docs/PORTABILITY.md`. Every window must be created
+with `window::create`.
 
 ## Two web builds
 - `npm run build` → `dist/`, one self-contained HTML file (web preview, no Git).
