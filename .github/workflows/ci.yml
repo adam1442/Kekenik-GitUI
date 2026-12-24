@@ -62,6 +62,34 @@ jobs:
       - run: cargo test --locked
         working-directory: src-tauri
       - run: npx tauri build --no-bundle -- --locked
+      - name: Smoke test the portable executable
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Set-DisplayResolution -Width 1920 -Height 1080 -Force
+          $dir = Join-Path $env:RUNNER_TEMP 'smoke'
+          New-Item -ItemType Directory $dir | Out-Null
+          Copy-Item src-tauri/target/release/kekenik.exe $dir
+          $app = Start-Process "$dir/kekenik.exe" -PassThru
+          Start-Sleep -Seconds 25
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $image = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
+          [System.Drawing.Graphics]::FromImage($image).CopyFromScreen(0, 0, 0, 0, $image.Size)
+          $image.Save("$env:RUNNER_TEMP/smoke.png")
+          if ($app.HasExited) { throw "Kekenik exited with code $($app.ExitCode)" }
+          if (-not (Test-Path "$dir/kekenik-data/webview")) { throw 'WebView data is not beside the program' }
+          foreach ($root in $env:APPDATA, $env:LOCALAPPDATA) {
+            if (Test-Path "$root/dev.kekenik.app") { throw "App data was written to $root" }
+          }
+          Stop-Process -Id $app.Id
+      - name: Upload smoke test screenshot
+        if: always() && runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-screenshot
+          path: ${{ runner.temp }}/smoke.png
+          if-no-files-found: ignore
       - name: Upload Windows executable
         if: runner.os == 'Windows'
         uses: actions/upload-artifact@v4

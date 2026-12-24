@@ -6,7 +6,7 @@
 - [x] App shell: title bar, switchers, palette, resizable sidebar, empty states
 - [x] Platform interfaces (Tauri and in-memory)
 - [x] ESLint, Prettier, Vitest
-- [ ] CI green on Windows, Linux and macOS
+- [x] CI green on Windows, Linux and macOS
 ## 2. Portable core
 - [ ] Read-only data folder handling, data location display and change
 - [ ] Portable Git (bundled or located), Git config and credentials in the data folder
