@@ -25,8 +25,7 @@ type Slug = { owner: string; name: string };
 
 /** Errors from GitHub carry their own code and explanation. */
 function report(error: unknown) {
-  const { code } = toPlatformError(error);
-  const copy = errorCopy((error as { code?: string }).code ?? code);
+  const copy = errorCopy(toPlatformError(error).code);
   notify({ kind: "error", title: copy.title, body: copy.fix });
 }
 
@@ -58,7 +57,9 @@ function ForBranch({ slug, remote, head }: { slug: Slug; remote: string; head: s
   const repository = useApp((s) => s.repository)!;
   const transport = useApp((s) => s.platform!.github);
   const pulls = useLoad(() => listPullRequests(transport, slug), [slug, head]);
-  const existing = pulls.data?.find((p) => p.head === `${slug.owner}:${head}`);
+  const existing = pulls.data?.find(
+    (p) => p.head.toLowerCase() === `${slug.owner}:${head}`.toLowerCase(),
+  );
   const unpushed = !repository.upstream || repository.ahead > 0;
   return (
     <div className="flex flex-col gap-3">

@@ -39,7 +39,7 @@ describe("app shell", () => {
     expect(screen.getByRole("dialog")).toBeTruthy();
     fireEvent.click(screen.getByText("Show Settings"));
     expect(screen.queryByRole("dialog")).toBeNull();
-    expect(screen.getByRole("radiogroup")).toBeTruthy();
+    expect(screen.getByRole("radiogroup", { name: "Theme" })).toBeTruthy();
   });
 
   it("hides desktop-only controls in a web preview", async () => {

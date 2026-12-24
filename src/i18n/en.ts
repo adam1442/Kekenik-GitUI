@@ -195,7 +195,7 @@ export const en = {
     steps: [
       "Open this address in your web browser (GitHub → Settings → Developer settings → Fine-grained tokens).",
       "Choose an expiry date and which repositories Kekenik may use. Select only what you need.",
-      "Under Repository permissions set Contents to “Read and write”. Add Administration “Read and write” only if you want to publish new repositories, and Account permission Starring “Read” to list starred ones.",
+      "Under Repository permissions set Contents to “Read and write”. For pull requests also set Pull requests “Read and write”, plus Actions and Commit statuses “Read”. Add Administration “Read and write” only if you want to publish new repositories, and Account permission Starring “Read” to list starred ones.",
       "Click Generate token, copy the text starting with github_pat_ and paste it above.",
     ],
     revoke: "Tokens let you revoke access anytime without changing your GitHub password.",

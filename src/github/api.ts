@@ -196,10 +196,21 @@ export async function listChecks(
   repo: { owner: string; name: string },
   sha: string,
 ): Promise<Check[]> {
-  const root = `/repos/${repo.owner}/${repo.name}/commits/${sha}`;
-  const runs = await call(transport, "GET", `${root}/check-runs?per_page=100`);
+  const base = `/repos/${repo.owner}/${repo.name}`;
+  const root = `${base}/commits/${sha}`;
+  let runs: Raw[];
+  try {
+    const { data } = await call(transport, "GET", `${root}/check-runs?per_page=100`);
+    runs = ((data as Raw).check_runs ?? []) as Raw[];
+  } catch (error) {
+    if ((error as GitHubError).code !== "github-forbidden") throw error;
+    // Fine-grained tokens may not read check runs; Actions runs are allowed.
+    const query = `head_sha=${sha}&per_page=100`;
+    const { data } = await call(transport, "GET", `${base}/actions/runs?${query}`);
+    runs = ((data as Raw).workflow_runs ?? []) as Raw[];
+  }
   const statuses = await call(transport, "GET", `${root}/status?per_page=100`);
-  const checks = (((runs.data as Raw).check_runs ?? []) as Raw[]).map((raw) => ({
+  const checks = runs.map((raw) => ({
     name: text(raw.name),
     state: stateOf(text(raw.status), text(raw.conclusion)),
     url: text(raw.html_url),

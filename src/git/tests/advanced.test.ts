@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { githubSlug } from "@/github/api";
+import { githubSlug, listChecks } from "@/github/api";
 import {
   compare,
   interactiveRebase,
@@ -102,5 +102,29 @@ describe("comparing and helpers", () => {
     expect(githubSlug("https://github.com/me/app.js.git")).toEqual(slug);
     expect(githubSlug("git@github.com:me/app.js")).toEqual(slug);
     expect(githubSlug("https://github.com.evil.example/me/app.js")).toBeNull();
+  });
+});
+
+describe("checks of a commit", () => {
+  const reply = (status: number, body: object) => ({
+    status,
+    body: JSON.stringify(body),
+    more: false,
+  });
+  it("uses Actions runs when the token may not read check runs", async () => {
+    const run = { name: "CI", status: "completed", conclusion: "success" };
+    const checks = await listChecks(
+      {
+        request: async (_, path) =>
+          path.includes("check-runs")
+            ? reply(403, { message: "Resource not accessible" })
+            : path.includes("actions/runs")
+              ? reply(200, { workflow_runs: [run] })
+              : reply(200, { statuses: [] }),
+      },
+      { owner: "o", name: "n" },
+      "abc",
+    );
+    expect(checks).toEqual([{ name: "CI", state: "passed", url: "" }]);
   });
 });

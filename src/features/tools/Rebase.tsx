@@ -95,11 +95,14 @@ function Plan({
 
   // What the history will look like, with the messages that will be used.
   const result: { key: string; message: string }[] = [];
+  /** The combined message as it stands after each "combine" row. */
+  const combined = new Map<string, string>();
   const steps: RebaseStep[] = rows.map(({ oid, action, message, commit }) => {
     const own = message ?? messageOf(commit);
     const previous = result.at(-1);
     if (action === "squash" && previous) {
       previous.message = message ?? `${previous.message}\n\n${messageOf(commit)}`;
+      combined.set(oid, previous.message);
       return { oid, action, message };
     }
     if (action !== "drop") result.push({ key: oid, message: own });
@@ -190,13 +193,7 @@ function Plan({
                 dir="auto"
                 rows={3}
                 className={field}
-                value={
-                  row.message ??
-                  (row.action === "reword"
-                    ? messageOf(row.commit)
-                    : (result.find((r) => r.message.includes(messageOf(row.commit)))
-                        ?.message ?? messageOf(row.commit)))
-                }
+                value={row.message ?? combined.get(row.oid) ?? messageOf(row.commit)}
                 onChange={(event) => change(row.oid, { message: event.target.value })}
               />
             )}

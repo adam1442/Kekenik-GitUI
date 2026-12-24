@@ -76,6 +76,11 @@ export function App({ platform }: { platform: Platform }) {
         setPaletteOpen((open) => !open);
         return;
       }
+      // Typing must never start a Git action (Ctrl+S is a habit from editors).
+      const typing = (event.target as Element | null)?.closest?.(
+        "input:not([type=checkbox]):not([type=radio]), textarea, select",
+      );
+      if (typing) return;
       // Dialogs handle their own keys.
       if (event.defaultPrevented || document.querySelector('[role="dialog"]')) return;
       const action = listActions().find(

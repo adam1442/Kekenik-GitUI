@@ -79,7 +79,7 @@ pub fn allowed(method: &str, path: &str, body: Option<&str>) -> bool {
             _ => repository_route(route).is_some_and(|rest| {
                 matches!(
                     rest.as_slice(),
-                    [] | ["pulls"] | ["commits", _, "check-runs" | "status"]
+                    [] | ["pulls"] | ["actions", "runs"] | ["commits", _, "check-runs" | "status"]
                 )
             }),
         },
@@ -171,6 +171,7 @@ mod tests {
         assert!(allowed("GET", "/repos/o/n/commits/abc123/check-runs", None));
         assert!(allowed("GET", "/repos/o/n/commits/abc123/status", None));
         assert!(allowed("POST", "/repos/o/n/pulls", Some(body)));
+        assert!(allowed("GET", "/repos/o/n/actions/runs?head_sha=abc", None));
         assert!(!allowed("POST", "/repos/o/n/merges", Some(body)));
         assert!(!allowed(
             "POST",

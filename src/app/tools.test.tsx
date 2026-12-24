@@ -125,6 +125,11 @@ describe("shortcuts", () => {
 
   it("run actions and open the help overlay", async () => {
     await start();
+    // Not while typing.
+    const box = document.body.appendChild(document.createElement("textarea"));
+    fireEvent.keyDown(box, { code: "Digit5", ctrlKey: true });
+    expect(useApp.getState().view).toBe("changes");
+    box.remove();
     fireEvent.keyDown(window, { code: "Digit5", ctrlKey: true });
     expect(useApp.getState().view).toBe("tools");
     expect(useSettings.getState().recentActions[0]).toBe("view-tools");
