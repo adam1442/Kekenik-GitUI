@@ -79,6 +79,8 @@ jobs:
           Set-Content "$repo/app.ts" "export function greet(name: string) {`n  const greeting = 'Hello';`n  return greeting + name;`n}"
           git -C $repo add .
           git -C $repo -c user.name=ci -c user.email=ci@example.com commit --quiet -m first
+          git -C $repo config user.name ci
+          git -C $repo config user.email ci@example.com
           git -C $repo branch feature/example
           git -C $repo remote add origin https://example.invalid/demo.git
           Set-Content "$repo/readme.txt" 'again'
@@ -130,6 +132,16 @@ jobs:
           Start-Sleep -Seconds 2
           Save-Screen 'discard'
           Send '{ESC}'
+          # Include app.ts and commit it with Ctrl+Enter.
+          Click 593 502    # the checkbox of the first file
+          Start-Sleep -Seconds 2
+          Click 747 669    # the summary field
+          Send 'Welcome people by name'
+          Send '^{ENTER}'
+          Start-Sleep -Seconds 2
+          Save-Screen 'commit'
+          $subject = git -C $repo log -1 --format=%s
+          if ($subject -ne 'Welcome people by name') { throw "The commit was not made: $subject" }
           Click 1365 189   # "Quick actions"
           Start-Sleep -Seconds 1
           Send 'Use Islands Light'
@@ -172,6 +184,7 @@ jobs:
             ${{ runner.temp }}/smoke.png
             ${{ runner.temp }}/refresh.png
             ${{ runner.temp }}/discard.png
+            ${{ runner.temp }}/commit.png
             ${{ runner.temp }}/light.png
             ${{ runner.temp }}/welcome.png
             ${{ runner.temp }}/clone.png

@@ -29,16 +29,26 @@ Next: **stage 6, commit graph** (History view). See ROADMAP.
 - Recovery points have no list and are never pruned.
 - Choosing a preferred editor. Interactive rebase. Apache/GPL licence texts.
 
+## Seen on Windows (CI artifact `windows-screenshot`, 1280×720 window)
+Changes screen in dark and light, unified diff with colouring and word marks,
+discard dialog, the watcher picking up a new file, and staging plus Ctrl+Enter
+commit (`commit.png`). Looking at these found two bugs the tests could not:
+missing command permissions (now covered by `src/platform/commands.test.ts`)
+and a squashed file list in short windows. **Always look at the pictures after
+changing the UI or adding a command.**
+
 ## Not verified
-- Behaviour by hand: menus, dialogs, toasts, split view, light theme, narrow
-  window, keyboard use, Persian and other right-to-left file content.
+- By hand: row and right-click menus, sync menu, split view, line selection,
+  image preview, history dialog, narrow window, keyboard use, Persian and other
+  right-to-left file content.
 - "Open in editor" and "Show in file manager" have never run.
 - Real GitHub: sign-in, clone, push and pull with a fine-grained token.
+- macOS and Linux windows have not been looked at.
 
 ## Behaviour to know
-- The CI smoke test pictures the Changes screen (`smoke.png`), then creates a
-  file and pictures it again (`refresh.png`). It opens Clone by fixed screen
-  coordinates.
+- The CI smoke test drives the app by fixed screen coordinates; a layout change
+  can break it (the commit step fails the job, the other pictures only look
+  wrong). Synthetic keys have no `event.code`, so it cannot press Ctrl+K.
 - Syntax colouring is per line.
 - The watcher holds a handle on the project folder; on Windows this may block
   renaming it or ejecting its drive while Kekenik shows it.
