@@ -1089,7 +1089,9 @@ export const en = {
       copies: "Safety copies",
       copiesBody: "Made by Kekenik before anything risky.",
       reflog: "Where you have been",
-      reflogBody: "Every position your project has had recently (Git reflog).",
+      reflogBody:
+        "Every position your project has had recently, newest move first (Git reflog).",
+      commitMade: (date: string) => `commit made ${date}`,
       kinds: {
         head: "Branch position",
         branch: "Deleted branch",

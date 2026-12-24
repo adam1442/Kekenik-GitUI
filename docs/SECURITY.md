@@ -47,6 +47,13 @@ fixed list of requests to `https://api.github.com` only: the user, their own and
 starred repositories, one repository, and creating one. Redirects are not
 followed. Certificates are checked against the system store.
 
+## Programs started for the user
+`open_terminal` starts the system terminal in an opened project and types
+nothing into it. `editor_pick` stores only a program chosen in a native dialog
+(`.exe` on Windows). `open_web` accepts only `https://github.com/` addresses.
+Pull requests add three GET routes and one POST (`/repos/{o}/{n}/pulls`, body
+limited to title, head, base, body and draft).
+
 ## Creating, downloading and dropping folders
 A dropped folder comes from the system's drop event, not from the page, and
 counts as picked. `folder_create` makes one folder inside a picked one. A clone

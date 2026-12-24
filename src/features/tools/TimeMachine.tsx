@@ -110,7 +110,7 @@ export function TimeMachine() {
                   {entry.message}
                 </span>
                 <span className="text-body-sm text-on-surface-variant">
-                  {when(entry.date)} · {short(entry.oid)}
+                  {short(entry.oid)} · {words.commitMade(when(entry.date))}
                 </span>
               </span>
               <Button onClick={() => setNaming(entry.oid)}>{words.branchHere}</Button>

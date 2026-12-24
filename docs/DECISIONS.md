@@ -111,3 +111,25 @@
 - **Drag to merge uses pointer events.** Tauri's file drop handler disables HTML
   drag and drop on Windows.
 - **Tags live in a tab of Branches**; there is no design screen for them.
+
+## Advanced tools (stage 8)
+- **Interactive rebase replays with `cherry-pick` on a detached HEAD**, not
+  `git rebase -i`. Git runs its sequence editor through a shell and Kekenik
+  runs none. The branch moves only after every step worked; a conflict aborts
+  everything and changes nothing, so there is no half-finished state to manage.
+  Needs a clean work tree and a straight range of at most 100 commits. Hooks of
+  a trusted project run for every replayed commit.
+- **One action registry** (`src/app/actions.ts`) feeds the palette, keyboard
+  shortcuts, the Advanced screen and the shortcuts overlay. Commit actions stay
+  in `features/history/menu.ts`, which the palette and inspector share.
+- **Shortcuts are ignored while typing**, so Ctrl+S in a message box never
+  stashes the work. They match `event.code`, like Ctrl+K.
+- **Tidy rows are dragged with pointer events** (see drag to merge above).
+- **The preferred editor is picked in a native dialog** and stored by Rust in
+  `kekenik-data/editor.txt`; the webview can never name a program to run.
+- **Terminal:** Windows uses `cmd /c start` with the full path of PowerShell to
+  get a new console, so nothing in the project folder is picked up.
+- **No "Change location" for the data folder** (design button removed): the data
+  must stay beside the program.
+- **Submodules and LFS are read-only** with commands to copy: updating them runs
+  code paths (other repositories, filters) the allowlist does not cover.

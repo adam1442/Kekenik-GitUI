@@ -21,6 +21,7 @@ copy) is detected and explained.
 | `settings.json`, `repositories.json`, `window.json` | versioned JSON; `.bak` is the previous copy, `.corrupt` a damaged one |
 | `gitconfig` | Git name and email used by Kekenik (`GIT_CONFIG_GLOBAL`) |
 | `github-token.json` | encrypted token, only if the user chose to save it |
+| `editor.txt` | path of the preferred editor, if one was picked |
 | `logs/` | `kekenik.log` plus three rotated files, secrets redacted |
 | `tmp/` | `TMPDIR`/`TEMP`/`TMP` of the app and git; emptied at start |
 | `webview/` | WebView2 or WebKitGTK profile |

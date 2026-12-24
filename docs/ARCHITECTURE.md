@@ -12,7 +12,7 @@ React UI (src/features, src/components)
 
 | Path | Role |
 | --- | --- |
-| `src/app` | theme, next-step and sync-button logic, palette actions, app tests |
+| `src/app` | theme, next-step and sync-button logic, action registry, app tests |
 | `src/features/changes` | file list, diff viewer, commit box, dialogs, Git actions |
 | `src/features/sync` | sync button, fetch/pull/push with progress |
 | `src/github` | GitHub REST calls and parsing, over an injected transport |
@@ -63,3 +63,12 @@ with `window::create`.
 | `src/features/stashes/` | "Saved for later" |
 | `src/stores/repo-state.ts` | paused operation, side names and stashes, reread after every snapshot |
 | `src/stores/confirm.ts` | the one confirmation dialog |
+
+## Advanced tools and actions
+
+| Path | Role |
+| --- | --- |
+| `src/app/actions.ts` | action registry: labels, shortcuts, availability, recent |
+| `src/git/advanced.ts` | interactive rebase, compare, LFS detection |
+| `src/features/tools/` | the Advanced screen, one file per tool |
+| `src/stores/tools.ts` | `openTool(id, target)`, used by menus and the palette |
