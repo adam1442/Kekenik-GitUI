@@ -52,6 +52,8 @@ interface AppState {
   refresh(): Promise<void>;
 }
 
+let refreshes = 0;
+
 export const useApp = create<AppState>()((set, get) => {
   /** Runs an action, turning any failure into a visible error. */
   async function guard<T>(task: (platform: Platform) => Promise<T>): Promise<T | null> {
@@ -192,9 +194,13 @@ export const useApp = create<AppState>()((set, get) => {
     async refresh() {
       const { platform, repository } = get();
       if (!platform || !repository) return;
+      const request = ++refreshes;
       try {
         const next = await loadSnapshot(platform.git, repository.path);
-        if (get().repository?.path === repository.path) set({ repository: next });
+        // A slower, older read must not replace a newer one.
+        if (request === refreshes && get().repository?.path === repository.path) {
+          set({ repository: next });
+        }
       } catch (error) {
         set({ error: toPlatformError(error) });
       }

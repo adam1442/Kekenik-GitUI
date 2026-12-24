@@ -17,7 +17,6 @@ import {
   undoAmend,
   undoLastCommit,
   unstage,
-  status,
   type FileChange,
   type FixAction,
   type Repo,
@@ -164,6 +163,12 @@ export const saveForLater = (changes?: FileChange[]) =>
     });
   });
 
+/** Node reports `ENOENT`; Rust puts the system's error number in the text. */
+const isMissingFile = (error: unknown) => {
+  const { code, detail } = error as { code?: string; detail?: string };
+  return code === "ENOENT" || Boolean(detail?.includes("(os error 2)"));
+};
+
 const escapeIgnore = (path: string) =>
   path.replace(/[*?[\\]/g, "\\$&").replace(/ $/, "\\ ");
 
@@ -173,15 +178,15 @@ export const ignore = (path: string, byExtension = false) =>
     const extension = path.slice(path.lastIndexOf("."));
     const line = byExtension ? `*${escapeIgnore(extension)}` : `/${escapeIgnore(path)}`;
     let text = "";
-    const listed = (await status(repo)).changes.some((c) => c.path === ".gitignore");
     try {
       const content = await repo.files.read(repo.path, ".gitignore");
-      if (content.text === null)
+      if (content.text === null) {
         throw new GitError("io", ".gitignore is not a text file");
+      }
       text = content.text;
     } catch (error) {
-      // A missing file is created; one git already reports must be readable.
-      if (listed || error instanceof GitError) throw error;
+      // Only a missing file may be created; anything else would lose its lines.
+      if (!isMissingFile(error)) throw error;
     }
     const newline = text.includes("\r\n") ? "\r\n" : "\n";
     const gap = text && !text.endsWith("\n") ? newline : "";

@@ -42,7 +42,10 @@ export function CommitBox({ repository }: { repository: RepositorySnapshot }) {
   const summary = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (focus?.target === "commit") summary.current?.focus();
+    if (focus?.target !== "commit") return;
+    summary.current?.focus();
+    // Handled once, or every later visit would steal the focus again.
+    useChanges.setState({ focus: null });
   }, [focus]);
 
   const staged = changes.filter((c) => c.staged).length;

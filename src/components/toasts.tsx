@@ -95,6 +95,12 @@ export function notify(content: Content, id?: string | number) {
         )}
       </div>
     ),
-    { id, duration: DURATION[kind] },
+    {
+      id,
+      duration: DURATION[kind],
+      // The card above is the whole notification; drop Sonner's own frame.
+      unstyled: true,
+      style: { background: "transparent", border: "none", padding: 0 },
+    },
   );
 }

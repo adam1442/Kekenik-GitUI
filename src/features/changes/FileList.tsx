@@ -259,10 +259,14 @@ export function FileList({
     overscan: 8,
   });
   useEffect(() => {
-    if (focus?.target === "files") scroller.current?.focus();
+    if (focus?.target !== "files") return;
+    scroller.current?.focus();
+    useChanges.setState({ focus: null });
   }, [focus]);
 
   function onKeyDown(event: KeyboardEvent) {
+    // Keys pressed in a row's menu bubble here through the React portal.
+    if (!event.currentTarget.contains(event.target as Node)) return;
     const index = changes.findIndex((c) => c.path === selected);
     const step = event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? -1 : 0;
     if (step) {

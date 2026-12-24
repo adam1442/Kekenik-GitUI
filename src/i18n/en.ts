@@ -346,7 +346,7 @@ export const en = {
     sides: "Which part of the changes",
     loading: "Reading changes…",
     tooLarge: (n: number) =>
-      `This change is too large to show (${n.toLocaleString("en")} lines). Open the file in your editor instead.`,
+      `This change is too large to show${n ? ` (${n.toLocaleString("en")} lines)` : ""}. Open the file in your editor instead.`,
     binary: "This is a binary file, so its lines cannot be compared.",
     conflicted:
       "This file has conflicting edits. Open it in your editor, keep the lines you want, remove the <<<<<<< markers, then check the file.",

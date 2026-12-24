@@ -58,9 +58,11 @@ export function DiffView({
   actions: DiffActions | null;
 }) {
   const [highlight, setHighlight] = useState<{ run: Highlighter } | null>(null);
-  const [picked, setPicked] = useState({ file, keys: new Set<string>() });
-  // A new diff has other line numbers, so an old selection would be wrong.
-  const selected = picked.file === file ? picked.keys : new Set<string>();
+  // Every refresh reads the diff again. A selection stays valid as long as
+  // the lines are the same.
+  const signature = useMemo(() => JSON.stringify(file.hunks), [file]);
+  const [picked, setPicked] = useState({ signature, keys: new Set<string>() });
+  const selected = picked.signature === signature ? picked.keys : new Set<string>();
   const rows = useMemo(() => diffRows(file, split), [file, split]);
   const scroller = useRef<HTMLDivElement>(null);
   // eslint-disable-next-line react-hooks/incompatible-library
@@ -86,7 +88,7 @@ export function DiffView({
   function toggle(key: string) {
     const keys = new Set(selected);
     if (!keys.delete(key)) keys.add(key);
-    setPicked({ file, keys });
+    setPicked({ signature, keys });
   }
 
   function selection(): Selection[] {
@@ -208,7 +210,10 @@ export function DiffView({
               {t.diff.discardLines(selected.size)}
             </Button>
           )}
-          <Button variant="ghost" onClick={() => setPicked({ file, keys: new Set() })}>
+          <Button
+            variant="ghost"
+            onClick={() => setPicked({ signature, keys: new Set() })}
+          >
             {t.diff.clear}
           </Button>
         </div>
