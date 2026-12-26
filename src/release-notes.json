@@ -1,6 +1,9 @@
 {
   "notes": [
-    "Portable packages for Windows, Linux and macOS.",
-    "Signed updates from inside the app, with rollback."
+    "Commit details count new, modified and deleted files and filter by them",
+    "Each branch keeps its own colour in the graph",
+    "Merge commits show a merge icon",
+    "Trust a folder owned by another account from inside the app",
+    "Project protection status is always shown in Settings"
   ]
 }
