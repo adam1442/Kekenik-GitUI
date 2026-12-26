@@ -88,7 +88,6 @@ describe("history screen", () => {
     expect([lane(WORKING), lane(tip), lane(base), lane(side)]).toEqual([0, 0, 0, 1]);
     expect(row(/Working changes/).textContent).toContain("1 file not committed");
     expect(row(/side work/).textContent).toContain("feature/x");
-    expect(screen.getByText("3 commits")).toBeTruthy();
 
     expect(inCurrentBranch(rows, tip, base)).toBe(true);
     expect(inCurrentBranch(rows, tip, side)).toBe(false);
@@ -130,7 +129,6 @@ describe("history screen", () => {
     const { side } = await openHistory();
     await useHistory.getState().search("side.txt");
     expect(useHistory.getState().results!.hits.map((h) => h.commit.oid)).toEqual([side]);
-    await waitFor(() => screen.getByRole("button", { name: "Show in graph" }));
     await useHistory.getState().search("");
 
     useHistory.getState().setFilter("refs/heads/feature/x");

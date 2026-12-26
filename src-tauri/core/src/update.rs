@@ -18,6 +18,7 @@ use minisign_verify::{PublicKey, Signature};
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
 
+use crate::net;
 use crate::paths::{Os, DATA_DIR_NAME};
 
 /// Releases are read from here and nowhere else.
@@ -128,45 +129,155 @@ pub fn select(manifest: &Manifest, current: &str, platform: &str) -> Option<Rele
     })
 }
 
-fn agent(timeout: Duration) -> ureq::Agent {
-    ureq::Agent::config_builder()
+/// A download is fetched in pieces, so a dropped or stalled connection costs
+/// one piece and not the whole file.
+const CHUNK: u64 = 1024 * 1024;
+const CHUNK_TIMEOUT: Duration = Duration::from_secs(90);
+/// Failures in a row, without a single byte, before giving up.
+const ATTEMPTS: u32 = 8;
+
+fn agent(timeout: Duration, proxy: Option<ureq::Proxy>) -> ureq::Agent {
+    let builder = ureq::Agent::config_builder()
         .https_only(true)
         // GitHub redirects release downloads to its file host.
         .max_redirects(5)
         .http_status_as_error(false)
-        .timeout_connect(Some(Duration::from_secs(30)))
+        .timeout_connect(Some(Duration::from_secs(20)))
         .timeout_global(Some(timeout))
         .tls_config(
             ureq::tls::TlsConfig::builder()
                 .root_certs(ureq::tls::RootCerts::PlatformVerifier)
                 .build(),
-        )
-        .build()
-        .into()
+        );
+    match proxy {
+        Some(proxy) => builder.proxy(Some(proxy)),
+        None => builder,
+    }
+    .build()
+    .into()
 }
 
-fn get(url: &str, timeout: Duration) -> Result<Option<ureq::Body>, Error> {
-    let response = agent(timeout)
+fn agents(timeout: Duration) -> Vec<ureq::Agent> {
+    net::routes()
+        .into_iter()
+        .map(|proxy| agent(timeout, proxy))
+        .collect()
+}
+
+fn get_once(agent: &ureq::Agent, url: &str) -> Result<Option<Vec<u8>>, Error> {
+    let response = agent
         .get(url)
         .header("User-Agent", "Kekenik")
         .call()
         .map_err(|e| Error::Network(e.to_string()))?;
     match response.status().as_u16() {
-        200 => Ok(Some(response.into_body())),
+        200 => response
+            .into_body()
+            .with_config()
+            .limit(MAX_MANIFEST)
+            .read_to_vec()
+            .map(Some)
+            .map_err(|e| Error::Network(e.to_string())),
         404 => Ok(None),
         status => Err(Error::Network(format!("HTTP {status} from {url}"))),
     }
 }
 
 fn get_text(url: &str) -> Result<Option<Vec<u8>>, Error> {
-    let Some(mut body) = get(url, Duration::from_secs(30))? else {
-        return Ok(None);
-    };
-    body.with_config()
-        .limit(MAX_MANIFEST)
-        .read_to_vec()
-        .map(Some)
-        .map_err(|e| Error::Network(e.to_string()))
+    let agents = agents(Duration::from_secs(20));
+    let mut attempt = 0;
+    loop {
+        match get_once(&agents[attempt % agents.len()], url) {
+            Err(_) if attempt < 3 => attempt += 1,
+            result => return result,
+        }
+        std::thread::sleep(Duration::from_millis(500));
+    }
+}
+
+type Source = Box<dyn Read>;
+
+/// Reads a file of `size` bytes through as many connections as it takes.
+/// `open(offset, route)` starts a connection at `offset`.
+struct Resuming<'a, F> {
+    open: F,
+    source: Option<Source>,
+    offset: u64,
+    size: u64,
+    /// Changes after a failure, to try another way out.
+    route: usize,
+    failures: u32,
+    /// The open connection has delivered something.
+    delivered: bool,
+    pause: Duration,
+    cancel: &'a AtomicBool,
+}
+
+impl<F: FnMut(u64, usize) -> Result<Source, Error>> Resuming<'_, F> {
+    fn failed(&mut self, detail: String) -> io::Result<()> {
+        self.source = None;
+        self.route += 1;
+        self.failures += 1;
+        if self.failures >= ATTEMPTS {
+            return Err(io::Error::other(detail));
+        }
+        std::thread::sleep(self.pause * self.failures.min(4));
+        Ok(())
+    }
+}
+
+impl<F: FnMut(u64, usize) -> Result<Source, Error>> Read for Resuming<'_, F> {
+    fn read(&mut self, buffer: &mut [u8]) -> io::Result<usize> {
+        while self.offset < self.size && !self.cancel.load(Ordering::Relaxed) {
+            let Some(source) = &mut self.source else {
+                match (self.open)(self.offset, self.route) {
+                    Ok(source) => {
+                        self.source = Some(source);
+                        self.delivered = false;
+                    }
+                    Err(Error::Network(detail)) => self.failed(detail)?,
+                    Err(other) => return Err(io::Error::other(format!("{other:?}"))),
+                }
+                continue;
+            };
+            match source.read(buffer) {
+                // The end of a piece, unless nothing came at all.
+                Ok(0) if self.delivered => self.source = None,
+                Ok(0) => self.failed("the server sent nothing".into())?,
+                Ok(count) => {
+                    self.offset += count as u64;
+                    self.delivered = true;
+                    self.failures = 0;
+                    return Ok(count);
+                }
+                Err(error) => self.failed(error.to_string())?,
+            }
+        }
+        Ok(0)
+    }
+}
+
+/// One piece of the file, from `offset` on.
+fn open_range(agent: &ureq::Agent, url: &str, offset: u64, size: u64) -> Result<Source, Error> {
+    let last = (offset + CHUNK).min(size) - 1;
+    let response = agent
+        .get(url)
+        .header("User-Agent", "Kekenik")
+        .header("Range", &format!("bytes={offset}-{last}"))
+        .call()
+        .map_err(|e| Error::Network(e.to_string()))?;
+    let status = response.status().as_u16();
+    let mut reader = response.into_body().into_reader();
+    match status {
+        206 => {}
+        // The range was ignored: pass over what is already here.
+        200 => {
+            io::copy(&mut (&mut reader).take(offset), &mut io::sink())
+                .map_err(|e| Error::Network(e.to_string()))?;
+        }
+        status => return Err(Error::Network(format!("HTTP {status} from {url}"))),
+    }
+    Ok(Box::new(reader))
 }
 
 /// The newest published release that is newer than `current`. `None` also when
@@ -208,6 +319,9 @@ pub fn receive(
                 .read(&mut buffer)
                 .map_err(|e| Error::Network(e.to_string()))?;
             if count == 0 {
+                if cancel.load(Ordering::Relaxed) {
+                    return Err(Error::Cancelled);
+                }
                 break;
             }
             data.extend_from_slice(&buffer[..count]);
@@ -265,9 +379,19 @@ pub fn download(
     }
     fs::create_dir_all(updates)?;
     let destination = updates.join("download.bin");
-    let body = get(url, Duration::from_secs(60 * 60))?
-        .ok_or_else(|| Error::Network(format!("not found: {url}")))?;
-    let mut reader = body.into_reader();
+    let agents = agents(CHUNK_TIMEOUT);
+    let size = release.artifact.size;
+    let mut reader = Resuming {
+        open: |offset, route: usize| open_range(&agents[route % agents.len()], url, offset, size),
+        source: None,
+        offset: 0,
+        size,
+        route: 0,
+        failures: 0,
+        delivered: false,
+        pause: Duration::from_secs(1),
+        cancel,
+    };
     receive(
         &mut reader,
         &release.artifact,

@@ -146,6 +146,16 @@
     -webkit-font-smoothing: antialiased;
     user-select: none;
   }
+  /* The transparent window of Windows: the page is the window's shape. */
+  html[data-rounded] body {
+    background: transparent;
+    clip-path: inset(0 round 12px);
+  }
+  html[data-rounded] #root {
+    background: var(--surface);
+    border: 1px solid var(--outline-variant);
+    border-radius: 12px;
+  }
   * {
     scrollbar-width: thin;
     scrollbar-color: var(--outline-variant) transparent;

@@ -103,16 +103,11 @@ export function CommitBox({ repository }: { repository: RepositorySnapshot }) {
 
   return (
     <form
+      aria-label={t.commit.title}
       onSubmit={(e) => void submit(e)}
       onKeyDown={onKeyDown}
-      className="island flex max-h-[65%] min-h-52 flex-initial flex-col gap-2 p-4 short:p-2 tiny:max-h-none tiny:min-h-44 tiny:gap-1"
+      className="island flex max-h-[65%] min-h-44 flex-initial flex-col gap-2 p-4 short:p-2 tiny:max-h-none tiny:min-h-44 tiny:gap-1"
     >
-      <div>
-        <h2 className="text-title-md tiny:sr-only">{t.commit.title}</h2>
-        <p className="text-body-sm text-on-surface-variant short:hidden">
-          {t.commit.subtitle}
-        </p>
-      </div>
       {/* Only the fields scroll, so the Commit button is always in view. */}
       <div className="-mx-1 flex min-h-0 flex-col gap-2 overflow-y-auto px-1">
         <label className="flex flex-col gap-1 text-label-md">
@@ -219,14 +214,6 @@ export function CommitBox({ repository }: { repository: RepositorySnapshot }) {
           {amend ? t.commit.amendSubmit : t.commit.submit(staged, branch ?? "HEAD")}
         </span>
       </Button>
-      <p
-        className={cn(
-          "text-center text-body-sm text-on-surface-variant tiny:hidden",
-          (staged > 0 || amend) && "short:hidden",
-        )}
-      >
-        {!amend && staged === 0 ? t.commit.nothing : t.commit.footer}
-      </p>
     </form>
   );
 }

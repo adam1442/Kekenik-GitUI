@@ -18,6 +18,12 @@ pub fn create(app: &AppHandle, label: &str) -> tauri::Result<WebviewWindow> {
         .cloned()
         .ok_or(tauri::Error::WindowNotFound)?;
     config.label = label.to_string();
+    // Windows 10 has square corners: the page rounds them on a clear window,
+    // which must then have no shadow or frame around it.
+    if cfg!(windows) {
+        config.transparent = true;
+        config.shadow = false;
+    }
     let data_dir = &app.state::<AppState>().data_dir;
     // WKWebView (macOS) ignores the data directory; see docs/PORTABILITY.md.
     let window = tauri::WebviewWindowBuilder::from_config(app, &config)?

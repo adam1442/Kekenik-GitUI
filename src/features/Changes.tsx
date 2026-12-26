@@ -45,12 +45,6 @@ export function Changes() {
               />
               <div className="min-w-0 flex-1">
                 <h1 className="text-title-md">{t.changes.title(changes.length)}</h1>
-                <p
-                  className="text-body-sm text-on-surface-variant short:truncate tiny:sr-only"
-                  title={t.work.stageHint}
-                >
-                  {t.work.stageHint}
-                </p>
               </div>
               <span className="shrink-0 rounded-full bg-secondary-container px-2 text-label-sm leading-5 text-on-secondary-container">
                 {t.work.staged(staged)}

@@ -325,3 +325,33 @@ fn replaces_a_running_program_and_rolls_back_around_a_locked_file() {
     running.wait().unwrap();
     assert!(clean_up(dir.path(), &updates).is_empty());
 }
+
+/// Hands out `data` five bytes at a time and fails every other connection.
+#[test]
+fn a_broken_connection_is_resumed_where_it_stopped() {
+    let data: Vec<u8> = (0..23).collect();
+    let cancel = AtomicBool::new(false);
+    let mut calls = 0;
+    let mut reader = super::Resuming {
+        open: |offset: u64, _| {
+            calls += 1;
+            if calls % 2 == 0 {
+                return Err(Error::Network("reset".into()));
+            }
+            let start = offset as usize;
+            let piece = data[start..(start + 5).min(data.len())].to_vec();
+            Ok(Box::new(std::io::Cursor::new(piece)) as super::Source)
+        },
+        source: None,
+        offset: 0,
+        size: 23,
+        route: 0,
+        failures: 0,
+        delivered: false,
+        pause: std::time::Duration::ZERO,
+        cancel: &cancel,
+    };
+    let mut received = Vec::new();
+    std::io::Read::read_to_end(&mut reader, &mut received).unwrap();
+    assert_eq!(received, data);
+}

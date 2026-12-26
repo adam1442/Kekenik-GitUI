@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Group, Panel, Separator } from "react-resizable-panels";
 import { toast, Toaster } from "sonner";
 import { useAutoRefresh } from "@/app/auto-refresh";
+import { useRoundedWindow } from "@/app/rounded-window";
 import { applyTheme } from "@/app/theme";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { CommandPalette } from "@/components/CommandPalette";
@@ -37,6 +38,8 @@ export function App({ platform }: { platform: Platform }) {
   const screen = useApp((s) => s.screen);
   const theme = useSettings((s) => s.theme);
   const density = useSettings((s) => s.density);
+  const accent = useSettings((s) => s.accent);
+  const collapsed = useSettings((s) => s.sidebarCollapsed);
   const info = useApp((s) => s.info);
   const [ready, setReady] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -58,7 +61,8 @@ export function App({ platform }: { platform: Platform }) {
     })();
   }, [platform]);
 
-  useEffect(() => applyTheme(theme), [theme]);
+  useEffect(() => applyTheme(theme, accent), [theme, accent]);
+  useRoundedWindow(platform);
   useEffect(() => {
     document.documentElement.dataset.density = density;
   }, [density]);
@@ -129,35 +133,46 @@ export function App({ platform }: { platform: Platform }) {
           <CloneScreen platform={platform} />
         </>
       ) : (
-        <Group
-          orientation="horizontal"
-          className="min-h-0 flex-1"
-          onLayoutChanged={saveSidebarWidth}
-        >
-          <Panel
-            id="sidebar"
-            defaultSize={useSettings.getState().sidebarWidth}
-            minSize={SIDEBAR.min}
-            maxSize={SIDEBAR.max}
-            groupResizeBehavior="preserve-pixel-size"
+        <div className="flex min-h-0 flex-1">
+          {collapsed && (
+            <div className="me-2 w-14 shrink-0">
+              <Sidebar />
+            </div>
+          )}
+          <Group
+            orientation="horizontal"
+            className="min-h-0 min-w-0 flex-1"
+            onLayoutChanged={saveSidebarWidth}
           >
-            <Sidebar />
-          </Panel>
-          <Separator
-            aria-label={t.sidebar.resize}
-            className="w-2 rounded-full transition-colors hover:bg-primary/40"
-          />
-          <Panel id="workspace">
-            <main className="flex h-full min-w-0 flex-col gap-2">
-              <ErrorNotice />
-              <ProtectionBanner />
-              <NextStepCard />
-              <div className="min-h-0 flex-1">
-                <Workspace />
-              </div>
-            </main>
-          </Panel>
-        </Group>
+            {!collapsed && (
+              <>
+                <Panel
+                  id="sidebar"
+                  defaultSize={useSettings.getState().sidebarWidth}
+                  minSize={SIDEBAR.min}
+                  maxSize={SIDEBAR.max}
+                  groupResizeBehavior="preserve-pixel-size"
+                >
+                  <Sidebar />
+                </Panel>
+                <Separator
+                  aria-label={t.sidebar.resize}
+                  className="w-2 rounded-full transition-colors hover:bg-primary/40"
+                />
+              </>
+            )}
+            <Panel id="workspace">
+              <main className="flex h-full min-w-0 flex-col gap-2">
+                <ErrorNotice />
+                <ProtectionBanner />
+                <NextStepCard />
+                <div className="min-h-0 flex-1">
+                  <Workspace />
+                </div>
+              </main>
+            </Panel>
+          </Group>
+        </div>
       )}
       <Dialogs platform={platform} />
       <ChangesDialogs />

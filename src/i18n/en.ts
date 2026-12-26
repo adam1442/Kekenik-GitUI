@@ -53,6 +53,8 @@ export const en = {
     guidesTitle: "Beginner guides",
     guidesBody: "Plain-language labels and next-step hints are turned on.",
     resize: "Resize sidebar",
+    collapse: "Collapse menu",
+    expand: "Expand menu",
   },
   nextStep: {
     badge: "Suggested next step",
@@ -303,7 +305,6 @@ export const en = {
     refreshHint: "Read the folder again",
   },
   work: {
-    stageHint: "Stage: check files to include in your snapshot",
     staged: (n: number) => `${n} staged`,
     includeAll: "Include all files",
     include: (path: string) => `Include ${path} in the snapshot`,
@@ -400,7 +401,6 @@ export const en = {
     submit: (n: number, branch: string) =>
       n ? `Commit ${plural(n, "file")} to ${branch}` : `Commit to ${branch}`,
     amendSubmit: "Replace last commit",
-    footer: "Commit: save a permanent snapshot on this computer (Ctrl+Enter)",
     nothing: "Check at least one file to include.",
   },
   discard: {
@@ -954,7 +954,7 @@ export const en = {
     errors: {
       network: {
         what: "Kekenik could not reach GitHub.",
-        fix: "Check your internet connection, then try again.",
+        fix: "Check your internet connection, then try again. If you use a proxy or VPN, turn on its system proxy (or TUN mode).",
       },
       untrusted: {
         what: "The update failed its security check, so it was not installed.",
@@ -992,6 +992,20 @@ export const en = {
     notesTitle: (v: string) => `Release notes — v${v}`,
     autosave: "Changes save automatically",
     themeTitle: "Theme",
+    accent: {
+      title: "Primary color",
+      body: "Used for buttons, selections and highlights.",
+      custom: "Custom color",
+      names: {
+        blue: "Blue",
+        purple: "Purple",
+        pink: "Pink",
+        red: "Red",
+        orange: "Orange",
+        green: "Green",
+        teal: "Teal",
+      },
+    },
     themeBody: "Choose the appearance that feels easiest on your eyes.",
     themes: { dark: "Islands Dark", light: "Islands Light", system: "Match OS" },
     densityTitle: "Interface size",

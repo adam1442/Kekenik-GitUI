@@ -79,7 +79,7 @@ function Resizer({
   );
 }
 
-export function GraphTable({ highlight }: { highlight: number | null }) {
+export function GraphTable() {
   const layout = useHistory((s) => s.layout)!;
   const hasMore = useHistory((s) => s.hasMore);
   const selected = useHistory((s) => s.selected);
@@ -111,7 +111,7 @@ export function GraphTable({ highlight }: { highlight: number | null }) {
   const last = items.at(-1)?.index ?? 0;
   const picked = useHistory((s) => s.picked);
   const selectedRow = picked ? rows.find((r) => r.commit.oid === selected) : undefined;
-  const active = hovered ?? highlight ?? selectedRow?.line ?? null;
+  const active = hovered ?? selectedRow?.line ?? null;
 
   // Older commits are read before the end is reached.
   useEffect(() => {

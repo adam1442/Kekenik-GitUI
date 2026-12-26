@@ -15,6 +15,7 @@ import { useSettings } from "@/stores/settings";
 import { cn } from "@/utils/cn";
 import { GitHubAccount } from "./onboarding/GitHubAccount";
 import { AboutCard } from "./settings/AboutCard";
+import { AccentCard } from "./settings/AccentCard";
 import { card } from "./settings/card";
 import { EditorCard } from "./settings/EditorCard";
 import { IdentityCard } from "./settings/IdentityCard";
@@ -137,6 +138,7 @@ export function Settings() {
               ))}
             </div>
           </section>
+          <AccentCard />
           {system && isDesktop && (
             <section className={card}>
               <h2 className="mb-3 text-headline-md">{t.account.title}</h2>

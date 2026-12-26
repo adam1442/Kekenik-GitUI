@@ -4,6 +4,8 @@ import {
   FilePen,
   GitBranch,
   GraduationCap,
+  PanelLeftClose,
+  PanelLeftOpen,
   SlidersHorizontal,
   Wrench,
   type LucideIcon,
@@ -27,6 +29,9 @@ export function Sidebar() {
   const view = useApp((s) => s.view);
   const repository = useApp((s) => s.repository);
   const guides = useSettings((s) => s.guides);
+  const collapsed = useSettings((s) => s.sidebarCollapsed);
+  const toggle = collapsed ? t.sidebar.expand : t.sidebar.collapse;
+  const Toggle = collapsed ? PanelLeftOpen : PanelLeftClose;
   const stashes = useRepoState((s) =>
     s.path === repository?.path ? s.stashes.length : 0,
   );
@@ -47,9 +52,12 @@ export function Sidebar() {
               key={id}
               type="button"
               aria-current={active ? "page" : undefined}
+              aria-label={collapsed ? t.views[id].label : undefined}
+              title={collapsed ? t.views[id].label : undefined}
               onClick={() => useApp.getState().setView(id)}
               className={cn(
-                "flex items-center gap-2 rounded-sm border px-3 py-2 text-start transition-colors tiny:py-1",
+                "relative flex items-center gap-2 rounded-sm border py-2 text-start transition-colors tiny:py-1",
+                collapsed ? "justify-center px-0" : "px-3",
                 active
                   ? "border-primary/40 bg-secondary-container text-on-secondary-container"
                   : "border-transparent text-on-surface-variant hover:bg-surface-high",
@@ -59,7 +67,7 @@ export function Sidebar() {
                 className={cn("size-4.5 shrink-0", active && "text-primary")}
                 aria-hidden
               />
-              <span className="flex min-w-0 flex-1 flex-col">
+              <span className={cn("flex min-w-0 flex-1 flex-col", collapsed && "hidden")}>
                 <span className="text-label-lg">{t.views[id].label}</span>
                 <span className="truncate text-body-sm tiny:sr-only">
                   {id === "changes" && conflicts
@@ -68,7 +76,12 @@ export function Sidebar() {
                 </span>
               </span>
               {!!counts[id] && (
-                <span className="min-w-6 rounded-full bg-surface-highest px-2 text-center text-label-sm leading-5 text-on-surface tabular-nums">
+                <span
+                  className={cn(
+                    "min-w-6 rounded-full bg-surface-highest px-2 text-center text-label-sm leading-5 text-on-surface tabular-nums",
+                    collapsed && "absolute -end-1 -top-1 min-w-4 px-1 leading-4",
+                  )}
+                >
                   {counts[id]}
                 </span>
               )}
@@ -76,17 +89,34 @@ export function Sidebar() {
           );
         })}
       </nav>
-      {guides && (
-        <div className="rounded-sm border border-outline-variant bg-surface-container p-3 tiny:hidden">
-          <p className="flex items-center gap-2 text-label-md">
-            <GraduationCap className="size-4 text-primary" aria-hidden />
-            {t.sidebar.guidesTitle}
-          </p>
-          <p className="mt-1 text-body-sm text-on-surface-variant">
-            {t.sidebar.guidesBody}
-          </p>
-        </div>
-      )}
+      <div className="flex flex-col gap-2">
+        {guides && !collapsed && (
+          <div className="rounded-sm border border-outline-variant bg-surface-container p-3 tiny:hidden">
+            <p className="flex items-center gap-2 text-label-md">
+              <GraduationCap className="size-4 text-primary" aria-hidden />
+              {t.sidebar.guidesTitle}
+            </p>
+            <p className="mt-1 text-body-sm text-on-surface-variant">
+              {t.sidebar.guidesBody}
+            </p>
+          </div>
+        )}
+        <button
+          type="button"
+          aria-label={toggle}
+          title={toggle}
+          onClick={() =>
+            void useSettings.getState().update({ sidebarCollapsed: !collapsed })
+          }
+          className={cn(
+            "flex items-center gap-2 rounded-sm py-2 text-on-surface-variant hover:bg-surface-high tiny:py-1",
+            collapsed ? "justify-center" : "px-3",
+          )}
+        >
+          <Toggle className="size-4.5 shrink-0" aria-hidden />
+          {!collapsed && <span className="text-label-md">{toggle}</span>}
+        </button>
+      </div>
     </aside>
   );
 }

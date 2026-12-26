@@ -18,6 +18,10 @@ export interface Settings {
   theme: ThemePreference;
   density: Density;
   sidebarWidth: number;
+  /** Only the icons of the side menu are shown. */
+  sidebarCollapsed: boolean;
+  /** A `#rrggbb` colour replacing the theme's blue; "" keeps the theme's. */
+  accent: string;
   diffSplit: boolean;
   pullMode: PullMode;
   /** The next-step card and beginner tips. */
@@ -40,6 +44,8 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: "system",
   density: "comfortable",
   sidebarWidth: SIDEBAR.default,
+  sidebarCollapsed: false,
+  accent: "",
   diffSplit: false,
   pullMode: "ff-only",
   guides: true,
@@ -68,6 +74,9 @@ export function migrate(document: Document): Document {
   }
   return { ...next, version };
 }
+
+const isColor = (value: unknown): value is string =>
+  typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value);
 
 /** Tolerates missing, old or damaged files: bad values fall back to defaults. */
 export function parseSettings(text: string | null): Settings {
@@ -101,6 +110,8 @@ export function parseSettings(text: string | null): Settings {
         ? Math.min(GRAPH_COLUMN.max, Math.max(GRAPH_COLUMN.min, graphWidth))
         : 0,
     diffSplit: raw.diffSplit === true,
+    sidebarCollapsed: raw.sidebarCollapsed === true,
+    accent: isColor(raw.accent) ? raw.accent : "",
     density: raw.density === "compact" ? "compact" : "comfortable",
     pullMode:
       raw.pullMode === "merge" || raw.pullMode === "rebase" ? raw.pullMode : "ff-only",
@@ -142,12 +153,14 @@ export const useSettings = create<SettingsState>()((set, get) => ({
     set(patch);
     const { storage, theme, sidebarWidth, diffSplit, pullMode, drafts } = get();
     const { historyRefsWidth, historyGraphWidth, guides, recentActions } = get();
-    const { density } = get();
+    const { density, sidebarCollapsed, accent } = get();
     const contents = JSON.stringify({
       version: SETTINGS_VERSION,
       theme,
       density,
       sidebarWidth,
+      sidebarCollapsed,
+      accent,
       diffSplit,
       pullMode,
       drafts,

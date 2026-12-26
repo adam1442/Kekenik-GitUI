@@ -102,7 +102,9 @@ pub fn request(
     if !allowed(method, path, body) {
         return Err(Error::NotAllowed(format!("{method} {path}")));
     }
-    let agent: ureq::Agent = ureq::Agent::config_builder()
+    // The system's proxy, when there is one.
+    let proxy = crate::net::routes().into_iter().next().flatten();
+    let builder = ureq::Agent::config_builder()
         .https_only(true)
         // A redirect must never carry the token somewhere else.
         .max_redirects(0)
@@ -113,9 +115,13 @@ pub fn request(
             ureq::tls::TlsConfig::builder()
                 .root_certs(ureq::tls::RootCerts::PlatformVerifier)
                 .build(),
-        )
-        .build()
-        .into();
+        );
+    let agent: ureq::Agent = match proxy {
+        Some(proxy) => builder.proxy(Some(proxy)),
+        None => builder,
+    }
+    .build()
+    .into();
     let url = format!("{HOST}{path}");
     let authorization = format!("Bearer {token}");
     let headers = [
