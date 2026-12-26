@@ -28,6 +28,7 @@ import { t } from "@/i18n/en";
 import { useApp } from "@/stores/app";
 import { useChanges } from "@/stores/changes";
 import { cn } from "@/utils/cn";
+import { useDensity } from "@/utils/density";
 import { errorToast, ignore, saveForLater, stageFiles, unstageFiles } from "./operations";
 
 export const BADGES: Record<ChangeKind, string> = {
@@ -255,14 +256,16 @@ export function FileList({
 }) {
   const scroller = useRef<HTMLDivElement>(null);
   const focus = useChanges((s) => s.focus);
+  const rowHeight = useDensity(ROW_HEIGHT, 46);
   // TanStack Virtual returns unstable functions; this component is not memoised.
   // eslint-disable-next-line react-hooks/incompatible-library
   const rows = useVirtualizer({
     count: changes.length,
     getScrollElement: () => scroller.current,
-    estimateSize: () => ROW_HEIGHT,
+    estimateSize: () => rowHeight,
     overscan: 8,
   });
+  useEffect(() => rows.measure(), [rowHeight, rows]);
   useEffect(() => {
     if (focus?.target !== "files") return;
     scroller.current?.focus();
@@ -303,7 +306,7 @@ export function FileList({
             <li
               key={change.path}
               className="absolute inset-x-0 top-0 pb-1"
-              style={{ height: ROW_HEIGHT, transform: `translateY(${row.start}px)` }}
+              style={{ height: rowHeight, transform: `translateY(${row.start}px)` }}
             >
               <Row
                 change={change}

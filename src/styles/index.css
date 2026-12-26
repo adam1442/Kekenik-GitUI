@@ -44,6 +44,20 @@
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 14px;
+  --default-transition-duration: var(--motion-state);
+  --default-transition-timing-function: ease-out;
+  --animate-enter: enter var(--motion-enter) cubic-bezier(0.2, 0, 0, 1);
+
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+}
+
+/* Not inline, so that the compact size can replace these at run time. */
+@theme {
   --text-headline-lg: 20px;
   --text-headline-lg--line-height: 28px;
   --text-headline-lg--font-weight: 600;
@@ -84,16 +98,36 @@
   --text-mono-sm--line-height: 16px;
   --text-mono-sm--font-weight: 500;
   --text-mono-sm--letter-spacing: 0px;
-  --default-transition-duration: var(--motion-state);
-  --default-transition-timing-function: ease-out;
-  --animate-enter: enter var(--motion-enter) cubic-bezier(0.2, 0, 0, 1);
+}
 
-  @keyframes enter {
-    from {
-      opacity: 0;
-      transform: translateY(4px);
-    }
-  }
+/* Smaller text, and every padding, gap, icon and control with it. */
+:root[data-density="compact"] {
+  --spacing: 0.2rem;
+  --text-headline-lg: 17px;
+  --text-headline-lg--line-height: 24px;
+  --text-headline-md: 14px;
+  --text-headline-md--line-height: 20px;
+  --text-title-md: 13px;
+  --text-title-md--line-height: 18px;
+  --text-body-md: 12px;
+  --text-body-md--line-height: 17px;
+  --text-body-sm: 11px;
+  --text-body-sm--line-height: 15px;
+  --text-label-lg: 12px;
+  --text-label-lg--line-height: 16px;
+  --text-label-md: 11px;
+  --text-label-md--line-height: 14px;
+  --text-label-sm: 11px;
+  --text-label-sm--line-height: 13px;
+  --text-mono-md: 11px;
+  --text-mono-md--line-height: 16px;
+  --text-mono-sm: 11px;
+  --text-mono-sm--line-height: 14px;
+}
+
+:root[data-density="compact"] body {
+  font-size: 12px;
+  line-height: 17px;
 }
 
 @layer base {

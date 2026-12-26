@@ -51,6 +51,7 @@ describe("settings", () => {
   it("survives damaged files and clamps the sidebar", () => {
     expect(parseSettings("{oops")).toEqual(DEFAULT_SETTINGS);
     expect(parseSettings("null")).toEqual(DEFAULT_SETTINGS);
+    expect(parseSettings('{"density":"compact"}').density).toBe("compact");
     expect(parseSettings('{"theme":"pink","sidebarWidth":9999}')).toEqual({
       ...DEFAULT_SETTINGS,
       theme: "system",

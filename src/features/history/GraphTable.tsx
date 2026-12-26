@@ -16,8 +16,9 @@ import { useApp } from "@/stores/app";
 import { useHistory, WORKING } from "@/stores/history";
 import { GRAPH_COLUMN, REFS_COLUMN, useSettings } from "@/stores/settings";
 import { cn } from "@/utils/cn";
+import { useDensity } from "@/utils/density";
 import { fullDate, initials, relativeTime, shortHash } from "./format";
-import { graphContentWidth, GraphCell, ROW_HEIGHT } from "./GraphCell";
+import { COMPACT_SCALE, graphContentWidth, GraphCell, ROW_HEIGHT } from "./GraphCell";
 import { commitMenu, inCurrentBranch } from "./menu";
 import { hasPills, Pills } from "./Pills";
 
@@ -88,7 +89,9 @@ export function GraphTable({ highlight }: { highlight: number | null }) {
   const chosenGraph = useSettings((s) => s.historyGraphWidth);
   const rows = layout.rows;
 
-  const content = graphContentWidth(layout.width);
+  const scale = useDensity(1, COMPACT_SCALE);
+  const rowHeight = ROW_HEIGHT * scale;
+  const content = graphContentWidth(layout.width) * scale;
   const graphWidth = chosenGraph || clamp(content, { min: 90, max: AUTO_GRAPH });
   const [scrolled, setScrolled] = useState(0);
   const offset = Math.min(scrolled, Math.max(0, content - graphWidth));
@@ -100,9 +103,10 @@ export function GraphTable({ highlight }: { highlight: number | null }) {
   const virtual = useVirtualizer({
     count: rows.length,
     getScrollElement: () => scroller.current,
-    estimateSize: () => ROW_HEIGHT,
+    estimateSize: () => rowHeight,
     overscan: 12,
   });
+  useEffect(() => virtual.measure(), [rowHeight, virtual]);
   const items = virtual.getVirtualItems();
   const last = items.at(-1)?.index ?? 0;
   const picked = useHistory((s) => s.picked);
@@ -126,7 +130,7 @@ export function GraphTable({ highlight }: { highlight: number | null }) {
     const index = rows.findIndex((r) => r.commit.oid === selected);
     const page = Math.max(
       1,
-      Math.floor((scroller.current?.clientHeight ?? 0) / ROW_HEIGHT) - 1,
+      Math.floor((scroller.current?.clientHeight ?? 0) / rowHeight) - 1,
     );
     const targets: Record<string, number> = {
       ArrowDown: index + 1,
@@ -249,7 +253,7 @@ export function GraphTable({ highlight }: { highlight: number | null }) {
                           ? "bg-secondary-container text-on-secondary-container"
                           : "hover:bg-surface-high",
                       )}
-                      style={{ top: item.start, height: ROW_HEIGHT }}
+                      style={{ top: item.start, height: rowHeight }}
                     >
                       {isSelected && (
                         <span className="absolute inset-y-0 start-0 w-0.5 bg-primary" />
@@ -277,6 +281,7 @@ export function GraphTable({ highlight }: { highlight: number | null }) {
                         working={working}
                         shallow={commit.refs.includes("grafted")}
                         connected={pills}
+                        scale={scale}
                       />
                       <div className="min-w-0 flex-1 truncate ps-3" dir="auto">
                         {working ? (

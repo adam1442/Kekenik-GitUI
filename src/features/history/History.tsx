@@ -9,7 +9,9 @@ import { laneVar } from "@/git/graph";
 import { t } from "@/i18n/en";
 import { useApp } from "@/stores/app";
 import { useHistory, WORKING } from "@/stores/history";
+import { cn } from "@/utils/cn";
 import { CommitDialogs } from "./CommitDialogs";
+import { FileChanges } from "./FileChanges";
 import { GraphTable } from "./GraphTable";
 import { Inspector } from "./Inspector";
 import { SearchResults } from "./SearchResults";
@@ -106,6 +108,7 @@ export function History() {
   const loading = useHistory((s) => s.loading);
   const error = useHistory((s) => s.error);
   const results = useHistory((s) => s.results);
+  const opened = useHistory((s) => s.opened);
   const [highlight, setHighlight] = useState<number | null>(null);
 
   // Every refresh of the project looks for new commits and moved branches.
@@ -126,7 +129,15 @@ export function History() {
   const count = (rows?.length ?? 0) - (rows?.[0]?.commit.oid === WORKING ? 1 : 0);
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-2">
+    <div
+      className="flex h-full min-h-0 flex-col gap-2"
+      onKeyDown={(e) => {
+        // Dialogs and menus use Escape for themselves.
+        if (e.key !== "Escape" || e.defaultPrevented || !opened) return;
+        if ((e.target as Element).closest("[role=dialog], [role=menu]")) return;
+        useHistory.getState().closeFile();
+      }}
+    >
       <header className="flex shrink-0 flex-col gap-2 rounded-md border border-outline-variant bg-surface-low p-4 short:py-2">
         <div className="flex flex-wrap items-center gap-3">
           <div className="min-w-60 flex-1">
@@ -206,22 +217,36 @@ export function History() {
 
       <Group orientation="horizontal" className="min-h-0 flex-1">
         <Panel id="graph" minSize={320}>
-          {results ? (
-            <SearchResults />
-          ) : rows?.length ? (
-            <GraphTable key={repository.path} highlight={highlight} />
-          ) : (
-            <div className="grid h-full place-items-center rounded-md border border-outline-variant bg-surface-lowest p-6 text-center">
-              {loading || (!rows && !error) ? (
-                <p className="text-on-surface-variant">{words.loading}</p>
-              ) : error ? null : (
-                <div>
-                  <h2 className="text-title-md">{words.empty}</h2>
-                  <p className="text-on-surface-variant">{words.emptyBody}</p>
+          <div className="relative h-full">
+            {/* Only hidden, so the graph keeps its scroll position. */}
+            <div className={cn("h-full", opened && "invisible")} inert={!!opened}>
+              {results ? (
+                <SearchResults />
+              ) : rows?.length ? (
+                <GraphTable key={repository.path} highlight={highlight} />
+              ) : (
+                <div className="grid h-full place-items-center rounded-md border border-outline-variant bg-surface-lowest p-6 text-center">
+                  {loading || (!rows && !error) ? (
+                    <p className="text-on-surface-variant">{words.loading}</p>
+                  ) : error ? null : (
+                    <div>
+                      <h2 className="text-title-md">{words.empty}</h2>
+                      <p className="text-on-surface-variant">{words.emptyBody}</p>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
-          )}
+            {opened && (
+              <div className="absolute inset-0">
+                <FileChanges
+                  key={`${opened.commit.oid}:${opened.file.path}`}
+                  commit={opened.commit}
+                  file={opened.file}
+                />
+              </div>
+            )}
+          </div>
         </Panel>
         <Separator
           aria-label={t.sidebar.resize}

@@ -4,6 +4,7 @@ import type { Storage } from "@/platform/types";
 import { toPlatformError, useApp } from "./app";
 
 export type ThemePreference = "dark" | "light" | "system";
+export type Density = "comfortable" | "compact";
 
 /** An unfinished commit message. */
 export interface Draft {
@@ -15,6 +16,7 @@ export interface Draft {
 
 export interface Settings {
   theme: ThemePreference;
+  density: Density;
   sidebarWidth: number;
   diffSplit: boolean;
   pullMode: PullMode;
@@ -36,6 +38,7 @@ export const REFS_COLUMN = { default: 200, min: 90, max: 480 } as const;
 export const GRAPH_COLUMN = { min: 60, max: 900 } as const;
 export const DEFAULT_SETTINGS: Settings = {
   theme: "system",
+  density: "comfortable",
   sidebarWidth: SIDEBAR.default,
   diffSplit: false,
   pullMode: "ff-only",
@@ -98,6 +101,7 @@ export function parseSettings(text: string | null): Settings {
         ? Math.min(GRAPH_COLUMN.max, Math.max(GRAPH_COLUMN.min, graphWidth))
         : 0,
     diffSplit: raw.diffSplit === true,
+    density: raw.density === "compact" ? "compact" : "comfortable",
     pullMode:
       raw.pullMode === "merge" || raw.pullMode === "rebase" ? raw.pullMode : "ff-only",
     drafts: Object.fromEntries(drafts),
@@ -138,9 +142,11 @@ export const useSettings = create<SettingsState>()((set, get) => ({
     set(patch);
     const { storage, theme, sidebarWidth, diffSplit, pullMode, drafts } = get();
     const { historyRefsWidth, historyGraphWidth, guides, recentActions } = get();
+    const { density } = get();
     const contents = JSON.stringify({
       version: SETTINGS_VERSION,
       theme,
+      density,
       sidebarWidth,
       diffSplit,
       pullMode,

@@ -98,7 +98,13 @@ describe("history screen", () => {
     const { tip } = await openHistory();
     fireEvent.click(row(/main work/));
     await waitFor(() => expect(screen.getAllByText("a.txt").length).toBeGreaterThan(0));
+    // Only the list is on the right; changes open over the graph.
+    expect(screen.queryByText("two")).toBeNull();
+    fireEvent.click(await screen.findByRole("button", { name: /a\.txt/ }));
     await waitFor(() => expect(screen.getByText("two")).toBeTruthy(), { timeout: 5000 });
+    expect(screen.getByRole("listbox").closest("[inert]")).not.toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    expect(screen.queryByText("two")).toBeNull();
     expect(screen.getByRole("button", { name: "Revert commit" })).toBeTruthy();
     const list = screen.getByRole("listbox");
     fireEvent.keyDown(list, { key: "ArrowDown" });

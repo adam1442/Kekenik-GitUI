@@ -36,6 +36,7 @@ function saveSidebarWidth() {
 export function App({ platform }: { platform: Platform }) {
   const screen = useApp((s) => s.screen);
   const theme = useSettings((s) => s.theme);
+  const density = useSettings((s) => s.density);
   const info = useApp((s) => s.info);
   const [ready, setReady] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -58,6 +59,9 @@ export function App({ platform }: { platform: Platform }) {
   }, [platform]);
 
   useEffect(() => applyTheme(theme), [theme]);
+  useEffect(() => {
+    document.documentElement.dataset.density = density;
+  }, [density]);
   useAutoRefresh(platform);
   const repository = useApp((s) => s.repository);
   // Every new snapshot may start or end a merge, or change the saved work.

@@ -1,19 +1,12 @@
-/** Everything about the selected commit: message, parents, files and diff. */
+/** Everything about the selected commit: message, parents and files. */
 import { revealHidden } from "@/git/bytes";
 import { ChevronRight, Copy, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { errorCopy } from "@/components/ErrorNotice";
-import {
-  commitFiles,
-  diffCommit,
-  type Commit,
-  type CommitFile,
-  type DiffResult,
-} from "@/git";
+import { commitFiles, type Commit, type CommitFile } from "@/git";
 import { displayPath } from "@/git/bytes";
 import { branchName, laneVar, type GraphRow } from "@/git/graph";
-import { DiffView } from "@/features/changes/DiffView";
 import { StatusBadge } from "@/features/changes/FileList";
 import { currentRepo } from "@/features/changes/operations";
 import { t } from "@/i18n/en";
@@ -55,10 +48,10 @@ function Working() {
 
 function Files({ commit }: { commit: Commit }) {
   const [files, setFiles] = useState<CommitFile[] | null>(null);
-  const [picked, setPicked] = useState<CommitFile | null>(null);
-  const [diff, setDiff] = useState<{ path: string; result: DiffResult } | null>(null);
   const [error, setError] = useState("");
-  const file = picked ?? files?.[0] ?? null;
+  const opened = useHistory((s) =>
+    s.opened?.commit.oid === commit.oid ? s.opened.file.path : null,
+  );
 
   useEffect(() => {
     let current = true;
@@ -71,32 +64,8 @@ function Files({ commit }: { commit: Commit }) {
     };
   }, [commit]);
 
-  useEffect(() => {
-    if (!file) return;
-    let current = true;
-    const paths = file.originalPath ? [file.originalPath, file.path] : [file.path];
-    void diffCommit(currentRepo()!, commit, paths).then(
-      (result) => current && setDiff({ path: file.path, result }),
-      (e) => current && setError(failure(e)),
-    );
-    return () => {
-      current = false;
-    };
-  }, [commit, file]);
-
   if (error) return <p className="p-4 text-error">{error}</p>;
   if (!files) return <p className="p-4 text-on-surface-variant">{words.loadingFiles}</p>;
-
-  const shown = diff && file && diff.path === file.path ? diff.result : null;
-  const patch = shown?.files[0];
-  const big = shown?.tooLarge[0];
-  const note = !shown
-    ? words.loadingFiles
-    : big
-      ? t.diff.tooLarge(big.added + big.deleted)
-      : patch?.binary
-        ? t.diff.binary
-        : null;
 
   return (
     <>
@@ -111,16 +80,16 @@ function Files({ commit }: { commit: Commit }) {
           {words.mergeFiles}
         </p>
       )}
-      <ul className="max-h-40 shrink-0 overflow-y-auto px-3 pb-2">
+      <ul className="shrink-0 px-3 pb-2">
         {files.map((item) => (
           <li key={item.path}>
             <button
               type="button"
-              aria-pressed={item === file}
-              onClick={() => setPicked(item)}
+              aria-pressed={item.path === opened}
+              onClick={() => useHistory.getState().openFile(commit, item)}
               className={cn(
                 "flex w-full items-center gap-2 rounded-sm border px-3 py-1.5 text-start",
-                item === file
+                item.path === opened
                   ? "border-primary/50 bg-secondary-container text-on-secondary-container"
                   : "border-transparent hover:bg-surface-high",
               )}
@@ -133,20 +102,6 @@ function Files({ commit }: { commit: Commit }) {
           </li>
         ))}
       </ul>
-      {file && (
-        <div className="m-3 mt-0 flex min-h-72 flex-1 flex-col overflow-hidden rounded-sm border border-outline-variant">
-          {note || !patch ? (
-            <p className="p-3 text-on-surface-variant">{note}</p>
-          ) : (
-            <DiffView
-              key={`${commit.oid}:${file.path}`}
-              file={patch}
-              split={false}
-              actions={null}
-            />
-          )}
-        </div>
-      )}
     </>
   );
 }

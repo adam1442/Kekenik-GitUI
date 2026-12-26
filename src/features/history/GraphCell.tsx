@@ -7,6 +7,8 @@ import { initials } from "./format";
 
 export const ROW_HEIGHT = 48;
 export const LANE_WIDTH = 26;
+/** The compact graph is the same drawing, made smaller. */
+export const COMPACT_SCALE = 0.75;
 const PADDING = 20;
 const MIDDLE = ROW_HEIGHT / 2;
 
@@ -36,18 +38,21 @@ interface Props {
   shallow: boolean;
   /** A pill on this row is joined to the node. */
   connected: boolean;
+  scale: number;
 }
 
 export const GraphCell = memo(function GraphCell({
   row,
   previous,
   width,
-  offset,
+  offset: scrolled,
   highlight,
   working,
   shallow,
   connected,
+  scale,
 }: Props) {
+  const offset = scrolled / scale;
   const { commit, lane } = row;
   const x = laneX(lane);
   const color = laneVar(row.color);
@@ -68,8 +73,12 @@ export const GraphCell = memo(function GraphCell({
     ));
 
   return (
-    <svg width={width} height={ROW_HEIGHT} className="block shrink-0" aria-hidden>
-      <g transform={`translate(${-offset} 0)`} fill="none" strokeLinecap="round">
+    <svg width={width} height={ROW_HEIGHT * scale} className="block shrink-0" aria-hidden>
+      <g
+        transform={`scale(${scale}) translate(${-offset} 0)`}
+        fill="none"
+        strokeLinecap="round"
+      >
         {connected && (
           <path
             d={`M${offset} ${MIDDLE}H${x}`}

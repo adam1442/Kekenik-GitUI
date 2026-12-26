@@ -42,6 +42,7 @@ function moveChoice(event: KeyboardEvent<HTMLElement>) {
 
 export function Settings() {
   const theme = useSettings((s) => s.theme);
+  const density = useSettings((s) => s.density);
   const guides = useSettings((s) => s.guides);
   const pullMode = useSettings((s) => s.pullMode);
   const info = useApp((s) => s.info);
@@ -106,6 +107,32 @@ export function Settings() {
                     )}
                   </span>
                   {t.settings.themes[id]}
+                </button>
+              ))}
+            </div>
+            <h3 className="mt-4 text-label-lg">{t.settings.densityTitle}</h3>
+            <div
+              role="radiogroup"
+              aria-label={t.settings.densityTitle}
+              className="mt-2 grid grid-cols-2 gap-2"
+              onKeyDown={moveChoice}
+            >
+              {(["comfortable", "compact"] as const).map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="radio"
+                  aria-checked={density === id}
+                  tabIndex={density === id ? 0 : -1}
+                  onClick={() => void useSettings.getState().update({ density: id })}
+                  className={cn(
+                    "rounded-sm border p-2 text-label-md transition-colors",
+                    density === id
+                      ? "border-primary bg-secondary-container text-on-secondary-container"
+                      : "border-outline-variant bg-surface-high hover:bg-surface-highest",
+                  )}
+                >
+                  {t.settings.densities[id]}
                 </button>
               ))}
             </div>

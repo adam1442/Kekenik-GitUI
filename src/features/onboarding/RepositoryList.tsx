@@ -8,6 +8,7 @@ import { t } from "@/i18n/en";
 import type { Platform } from "@/platform/types";
 import { useGitHub } from "@/stores/github";
 import { cn } from "@/utils/cn";
+import { useDensity } from "@/utils/density";
 
 const ROW = 60;
 const date = new Intl.DateTimeFormat("en", { dateStyle: "medium" });
@@ -42,14 +43,16 @@ export function RepositoryList({
   const items = (list?.items ?? []).filter((r) =>
     r.fullName.toLowerCase().includes(needle),
   );
+  const rowHeight = useDensity(ROW, 48);
   // eslint-disable-next-line react-hooks/incompatible-library
   const rows = useVirtualizer({
     count: items.length,
     getScrollElement: () => scroller.current,
-    estimateSize: () => ROW,
+    estimateSize: () => rowHeight,
     initialRect: { width: 600, height: 400 },
     overscan: 8,
   });
+  useEffect(() => rows.measure(), [rowHeight, rows]);
 
   return (
     <>
@@ -90,7 +93,7 @@ export function RepositoryList({
                   "absolute inset-x-0 flex items-center gap-3 border-b border-outline-variant px-4 text-start hover:bg-surface-high",
                   checked && "bg-secondary-container hover:bg-secondary-container",
                 )}
-                style={{ top: row.start, height: ROW }}
+                style={{ top: row.start, height: rowHeight }}
                 onClick={() => onSelect(repository)}
               >
                 <span

@@ -4,6 +4,7 @@ import {
   log,
   searchHistory,
   type Commit,
+  type CommitFile,
   type Ref,
   type RepositorySnapshot,
   type SearchHit,
@@ -40,6 +41,10 @@ interface HistoryState {
   reveal: { oid: string; request: number } | null;
   results: Results | null;
   searching: boolean;
+  /** The file whose changes cover the graph. */
+  opened: { commit: Commit; file: CommitFile } | null;
+  openFile(commit: Commit, file: CommitFile): void;
+  closeFile(): void;
   load(repository: RepositorySnapshot, force?: boolean): Promise<void>;
   loadMore(): Promise<void>;
   setFilter(filter: string | null): void;
@@ -91,6 +96,10 @@ export const useHistory = create<HistoryState>()((set, get) => ({
   reveal: null,
   results: null,
   searching: false,
+  opened: null,
+
+  openFile: (commit, file) => set({ opened: { commit, file } }),
+  closeFile: () => set({ opened: null }),
 
   async load(repository, force = false) {
     const repo = context();
@@ -105,6 +114,7 @@ export const useHistory = create<HistoryState>()((set, get) => ({
         selected: null,
         picked: false,
         results: null,
+        opened: null,
         signature: "",
         error: null,
       });
@@ -196,12 +206,18 @@ export const useHistory = create<HistoryState>()((set, get) => ({
   },
 
   setFilter(filter) {
-    set({ filter, layout: null, selected: null, results: null });
+    set({ filter, layout: null, selected: null, results: null, opened: null });
     const { repository } = useApp.getState();
     if (repository) void get().load(repository);
   },
 
-  select: (selected) => set({ selected, picked: selected !== null }),
+  select: (selected) =>
+    set((state) => ({
+      selected,
+      picked: selected !== null,
+      // The open changes belong to one commit.
+      opened: state.opened?.commit.oid === selected ? state.opened : null,
+    })),
 
   async show(oid) {
     const { path } = get();
@@ -223,6 +239,7 @@ export const useHistory = create<HistoryState>()((set, get) => ({
       selected: oid,
       picked: true,
       results: null,
+      opened: null,
       reveal: { oid, request: (get().reveal?.request ?? 0) + 1 },
     });
     return true;
