@@ -1800,7 +1800,7 @@ dependencies = [
 
 [[package]]
 name = "kekenik"
-version = "0.1.0"
+version = "0.0.2"
 dependencies = [
  "kekenik-core",
  "rfd",
@@ -1812,7 +1812,7 @@ dependencies = [
 
 [[package]]
 name = "kekenik-core"
-version = "0.1.0"
+version = "0.0.2"
 dependencies = [
  "aes-gcm",
  "argon2",

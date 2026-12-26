@@ -1,6 +1,6 @@
 {
   "notes": [
-    "Portable packages for Windows, Linux and macOS.",
-    "Signed updates from inside the app, with rollback."
+    "File changes from History now open over the graph, with a Close button.",
+    "New compact interface size in Settings."
   ]
 }
