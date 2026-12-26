@@ -40,6 +40,8 @@ interface AppState {
   /** Makes a picked folder a Git project and opens it. */
   initialize(folder: string): Promise<void>;
   forgetRepository(path: string): Promise<void>;
+  /** Accepts a folder Git refused because another account owns it. */
+  trustFolder(): Promise<void>;
   platform: Platform | null;
   view: View;
   info: AppInfo | null;
@@ -141,6 +143,13 @@ export const useApp = create<AppState>()((set, get) => {
         if (get().repository?.path === path) set({ repository: null, security: null });
       });
     },
+    trustFolder: () =>
+      exclusively(() =>
+        guard(async (platform) => {
+          const path = await platform.system.trustFolder();
+          if (path) await reveal(platform, path, true);
+        }),
+      ),
     info: null,
     recent: [],
     repository: null,

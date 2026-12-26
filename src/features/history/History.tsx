@@ -1,5 +1,5 @@
 /** The History screen: header, legend, search, graph and inspector. */
-import { Compass, Search, X } from "lucide-react";
+import { Compass, GitMerge, Search, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Group, Panel, Separator } from "react-resizable-panels";
 import { ErrorText } from "@/components/ErrorNotice";
@@ -186,7 +186,7 @@ export function History() {
               </span>
             )}
             <span className="flex items-center gap-1.5 border-s border-outline-variant ps-3 text-on-surface-variant">
-              <span className="size-3 rounded-full border-2 border-primary" />
+              <GitMerge className="size-4 text-primary" aria-hidden />
               {words.mergePoint}
             </span>
           </div>

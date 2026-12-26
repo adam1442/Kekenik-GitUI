@@ -34,6 +34,9 @@ pub struct AppState {
     opened: Mutex<HashSet<String>>,
     /// Folders picked for creating or downloading a project.
     picked: Mutex<HashSet<String>>,
+    /// The folder Git last refused because another account owns it, and the
+    /// `safe.directory` value Git asked for.
+    refused: Mutex<Option<(PathBuf, String)>>,
     queue: Queue,
     /// Destinations of downloads in progress.
     cloning: Mutex<HashSet<PathBuf>>,
@@ -63,6 +66,7 @@ impl AppState {
             git: RwLock::new(find_git(&paths.program_dir)),
             opened: Mutex::default(),
             picked: Mutex::default(),
+            refused: Mutex::default(),
             queue: Queue::default(),
             cloning: Mutex::default(),
             drop: Mutex::default(),
@@ -230,7 +234,7 @@ pub async fn settings_save(app: AppHandle, contents: String) -> Result<(), Comma
 /// Resolves the work tree root of `folder` and marks it as opened.
 fn register(state: &AppState, folder: PathBuf) -> Result<String, CommandError> {
     let request = Request {
-        repository: folder,
+        repository: folder.clone(),
         args: vec!["rev-parse".into(), "--show-toplevel".into()],
         ..Request::default()
     };
@@ -244,6 +248,8 @@ fn register(state: &AppState, folder: PathBuf) -> Result<String, CommandError> {
         })?;
     if output.code != 0 {
         let code = if output.stderr.contains("dubious ownership") {
+            *lock(&state.refused) =
+                identity::safe_directory(&output.stderr).map(|value| (folder, value));
             "unsafe-directory"
         } else {
             "not-a-repository"
@@ -277,6 +283,34 @@ pub async fn repo_open(app: AppHandle, path: String) -> Result<String, CommandEr
             return Err(CommandError::new("not-allowed", path));
         }
         register(state, PathBuf::from(bytes::to_os(&path)))
+    })
+    .await
+}
+
+/// Trusts the folder Git last refused. The page passes no path, and a native
+/// dialog asks first, so the page cannot do this on its own.
+#[tauri::command]
+pub async fn folder_trust(app: AppHandle) -> Result<Option<String>, CommandError> {
+    let dialog = app.clone();
+    blocking(app, move |state| {
+        let Some((folder, value)) = lock(&state.refused).clone() else {
+            return Ok(None);
+        };
+        let allowed = dialog
+            .dialog()
+            .message(messages::folder_question(&value))
+            .title(messages::FOLDER_TITLE)
+            .buttons(MessageDialogButtons::OkCancelCustom(
+                messages::FOLDER_CONFIRM.into(),
+                messages::FOLDER_CANCEL.into(),
+            ))
+            .blocking_show();
+        if !allowed {
+            return Ok(None);
+        }
+        identity::add_safe_directory(&state.runner()?.git, &state.data_dir, &value)?;
+        lock(&state.refused).take();
+        register(state, folder).map(Some)
     })
     .await
 }

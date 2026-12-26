@@ -90,6 +90,7 @@ export function createMemoryPlatform(options: MemoryOptions = {}): Platform {
       }),
       detectGit: async () => gitInfo(),
       pickFolder: async () => options.pick ?? null,
+      trustFolder: async () => null,
       adoptRepository: async (folder, name) =>
         remember(name ? `${folder}/${name}` : folder),
       security: async () => security,

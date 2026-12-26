@@ -1,4 +1,5 @@
 /** The part of the graph that belongs to one row, drawn as SVG. */
+import { GitMerge } from "lucide-react";
 import { memo } from "react";
 import { laneVar, type GraphRow } from "@/git/graph";
 import type { Commit } from "@/git";
@@ -99,7 +100,7 @@ export const GraphCell = memo(function GraphCell({
           />
         )}
         <g opacity={dim(row.line) ? 0.45 : 1} className={cn("transition-opacity")}>
-          {/* Halo, then the rings that mark merges and the current position. */}
+          {/* Halo, then the ring that marks the current position. */}
           <circle cx={x} cy={MIDDLE} r={13} fill={color} opacity={0.18} />
           {head && (
             <circle
@@ -111,38 +112,38 @@ export const GraphCell = memo(function GraphCell({
               data-ring="head"
             />
           )}
-          {merge && (
-            <circle
-              cx={x}
-              cy={MIDDLE}
-              r={11.5}
-              stroke={color}
-              strokeWidth={2}
-              fill="var(--surface-lowest)"
-              data-ring="merge"
-            />
-          )}
           <circle
             cx={x}
             cy={MIDDLE}
-            r={merge ? 8.5 : 10}
+            r={10}
             fill={working ? "var(--surface-lowest)" : color}
             stroke={working ? color : "var(--surface-lowest)"}
             strokeWidth={working ? 2.5 : 1.5}
             strokeDasharray={working ? "3 3" : undefined}
           />
-          {!working && (
-            <text
-              x={x}
-              y={MIDDLE}
-              textAnchor="middle"
-              dominantBaseline="central"
-              fill="var(--on-lane)"
-              className={cn("font-sans font-bold", merge ? "text-[7px]" : "text-[8px]")}
-            >
-              {initials(commit.authorName)}
-            </text>
-          )}
+          {!working &&
+            (merge ? (
+              <GitMerge
+                x={x - 7}
+                y={MIDDLE - 7}
+                width={14}
+                height={14}
+                color="var(--on-lane)"
+                strokeWidth={2.5}
+                data-icon="merge"
+              />
+            ) : (
+              <text
+                x={x}
+                y={MIDDLE}
+                textAnchor="middle"
+                dominantBaseline="central"
+                fill="var(--on-lane)"
+                className="font-sans text-[8px] font-bold"
+              >
+                {initials(commit.authorName)}
+              </text>
+            ))}
         </g>
       </g>
     </svg>

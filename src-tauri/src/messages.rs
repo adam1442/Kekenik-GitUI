@@ -43,3 +43,14 @@ pub fn trust_question(path: &str, keys: &[String]) -> String {
          if you know where it came from.\n\nSettings it would turn on:\n{list}"
     )
 }
+
+pub const FOLDER_TITLE: &str = "Trust this folder?";
+pub const FOLDER_CONFIRM: &str = "Trust folder";
+pub const FOLDER_CANCEL: &str = "Cancel";
+
+pub fn folder_question(path: &str) -> String {
+    format!(
+        "{path}\n\nThis folder belongs to another user account, so Git refuses to open it. \
+         Trust it only if you know who made it."
+    )
+}

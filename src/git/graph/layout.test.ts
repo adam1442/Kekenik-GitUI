@@ -233,3 +233,29 @@ describe("real history", () => {
     ]);
   });
 });
+
+describe("branches stacked on each other", () => {
+  const stacked = () => {
+    const list = commits("c:b", "b:a", "a:base", "base");
+    list[0]!.refs = ["refs/heads/third"];
+    list[1]!.refs = ["refs/heads/second"];
+    list[2]!.refs = ["refs/heads/first", "refs/remotes/origin/first"];
+    list[3]!.refs = ["refs/heads/main"];
+    return layoutCommits(list, ["base"]).rows;
+  };
+
+  it("gives each branch its own name and colour", () => {
+    const rows = stacked();
+    expect(rows.map((r) => r.branch)).toEqual(["third", "second", "first", "main"]);
+    expect(new Set(rows.map((r) => r.color)).size).toBe(4);
+    expect(rows.at(-1)!.color).toBe(MAIN_COLOR);
+  });
+
+  it("keeps one line for a branch and its copy on the server", () => {
+    const list = commits("b:a", "a");
+    list[0]!.refs = ["refs/heads/work"];
+    list[1]!.refs = ["refs/remotes/origin/work"];
+    const [b, a] = layoutCommits(list).rows;
+    expect(a!.line).toBe(b!.line);
+  });
+});

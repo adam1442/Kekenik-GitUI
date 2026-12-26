@@ -23,6 +23,11 @@ export function ErrorText({ error }: { error: PlatformError }) {
       <p className="text-body-md">
         <strong>{t.errors.howToFix}:</strong> {copy.fix}
       </p>
+      {error.code === "unsafe-directory" && (
+        <Button className="mt-2" onClick={() => void useApp.getState().trustFolder()}>
+          {t.protection.trustFolder}
+        </Button>
+      )}
       {error.detail && (
         <details className="mt-1 text-body-sm">
           <summary className="cursor-pointer">{t.errors.details}</summary>

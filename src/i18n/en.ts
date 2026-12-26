@@ -748,7 +748,14 @@ export const en = {
     goToParent: (hash: string) => `Go to parent ${hash}`,
     committer: (name: string) => `Committed by ${name}`,
     files: (n: number) => `Changed files (${n})`,
-    filesHint: "Click to open diff",
+    filterFiles: "Filter files by kind of change",
+    filters: {
+      added: "New",
+      modified: "Modified",
+      deleted: "Deleted",
+      renamed: "Renamed",
+      conflicted: "Conflicts",
+    },
     fileChanges: (path: string) => `Changes in ${path}`,
     closeFile: "Close",
     mergeFiles: "For a merge, these are the changes it brought into the first parent.",
@@ -876,6 +883,9 @@ export const en = {
     trust: "Trust this project…",
     trusted: "You trust this project, so its own tools may run.",
     revoke: "Stop trusting",
+    nothingBlocked:
+      "This project has no settings that run programs, so nothing is blocked.",
+    trustFolder: "Trust this folder…",
     title2: "Project protection",
   },
   identity: {
@@ -1290,7 +1300,7 @@ export const en = {
     },
     "unsafe-directory": {
       title: "Git does not trust this folder",
-      fix: "The folder belongs to another user account, which is common on USB drives. If you trust it, run in a terminal: git config --file <Kekenik data folder>/gitconfig --add safe.directory <project folder>. Settings shows the data folder. (The --global command in the details does not affect Kekenik.)",
+      fix: "The folder belongs to another user account, which is common on USB drives. If you trust it, press “Trust this folder”. (The --global command in the details does not affect Kekenik.)",
     },
     "folder-exists": {
       title: "That folder already exists",

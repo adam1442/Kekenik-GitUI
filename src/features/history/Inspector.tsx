@@ -14,6 +14,7 @@ import { toPlatformError, useApp } from "@/stores/app";
 import { useHistory, WORKING } from "@/stores/history";
 import { cn } from "@/utils/cn";
 import { fullDate, initials, relativeTime, shortHash } from "./format";
+import { FileFilter, groupOf, type FileGroup } from "./FileFilter";
 import { commitMenu, inCurrentBranch } from "./menu";
 
 const words = t.inspector;
@@ -21,6 +22,10 @@ const failure = (error: unknown) => errorCopy(toPlatformError(error).code).title
 
 function Working() {
   const changes = useApp((s) => s.repository?.changes) ?? [];
+  const [group, setGroup] = useState<FileGroup | null>(null);
+  // A refresh can empty the chosen group; then every file is shown again.
+  const filtered = changes.filter((c) => groupOf(c.kind) === group);
+  const listed = filtered.length ? filtered : changes;
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3 p-4">
       <h2 className="text-title-md">{t.history.working}</h2>
@@ -32,8 +37,13 @@ function Working() {
       >
         {t.history.review}
       </Button>
+      <FileFilter
+        kinds={changes.map((c) => c.kind)}
+        value={filtered.length ? group : null}
+        onChange={setGroup}
+      />
       <ul className="min-h-0 overflow-y-auto">
-        {changes.slice(0, 200).map((change) => (
+        {listed.slice(0, 200).map((change) => (
           <li key={change.path} className="flex items-center gap-2 py-1">
             <span className="min-w-0 flex-1 truncate font-mono text-mono-md" dir="ltr">
               {displayPath(change.path)}
@@ -49,6 +59,7 @@ function Working() {
 function Files({ commit }: { commit: Commit }) {
   const [files, setFiles] = useState<CommitFile[] | null>(null);
   const [error, setError] = useState("");
+  const [group, setGroup] = useState<FileGroup | null>(null);
   const opened = useHistory((s) =>
     s.opened?.commit.oid === commit.oid ? s.opened.file.path : null,
   );
@@ -69,11 +80,17 @@ function Files({ commit }: { commit: Commit }) {
 
   return (
     <>
-      <div className="flex items-baseline justify-between gap-2 border-t border-outline-variant px-4 pt-3 pb-1">
+      <div className="flex flex-col gap-2 border-t border-outline-variant px-4 pt-3 pb-2">
         <h3 className="text-label-md">{words.files(files.length)}</h3>
-        <span className="text-body-sm text-on-surface-variant">
-          {files.length ? words.filesHint : words.noFiles}
-        </span>
+        {files.length ? (
+          <FileFilter
+            kinds={files.map((f) => f.kind)}
+            value={group}
+            onChange={setGroup}
+          />
+        ) : (
+          <p className="text-body-sm text-on-surface-variant">{words.noFiles}</p>
+        )}
       </div>
       {commit.parents.length > 1 && (
         <p className="px-4 pb-1 text-body-sm text-on-surface-variant">
@@ -81,26 +98,31 @@ function Files({ commit }: { commit: Commit }) {
         </p>
       )}
       <ul className="shrink-0 px-3 pb-2">
-        {files.map((item) => (
-          <li key={item.path}>
-            <button
-              type="button"
-              aria-pressed={item.path === opened}
-              onClick={() => useHistory.getState().openFile(commit, item)}
-              className={cn(
-                "flex w-full items-center gap-2 rounded-sm border px-3 py-1.5 text-start",
-                item.path === opened
-                  ? "border-primary/50 bg-secondary-container text-on-secondary-container"
-                  : "border-transparent hover:bg-surface-high",
-              )}
-            >
-              <span className="min-w-0 flex-1 truncate font-mono text-mono-md" dir="ltr">
-                {displayPath(item.path)}
-              </span>
-              <StatusBadge kind={item.kind} />
-            </button>
-          </li>
-        ))}
+        {files
+          .filter((item) => !group || groupOf(item.kind) === group)
+          .map((item) => (
+            <li key={item.path}>
+              <button
+                type="button"
+                aria-pressed={item.path === opened}
+                onClick={() => useHistory.getState().openFile(commit, item)}
+                className={cn(
+                  "flex w-full items-center gap-2 rounded-sm border px-3 py-1.5 text-start",
+                  item.path === opened
+                    ? "border-primary/50 bg-secondary-container text-on-secondary-container"
+                    : "border-transparent hover:bg-surface-high",
+                )}
+              >
+                <span
+                  className="min-w-0 flex-1 truncate font-mono text-mono-md"
+                  dir="ltr"
+                >
+                  {displayPath(item.path)}
+                </span>
+                <StatusBadge kind={item.kind} />
+              </button>
+            </li>
+          ))}
       </ul>
     </>
   );

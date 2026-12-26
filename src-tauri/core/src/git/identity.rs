@@ -80,3 +80,56 @@ pub fn save(git: &Path, data_dir: &Path, identity: &Identity) -> Result<(), GitE
     }
     Ok(())
 }
+
+/// The value Git asks to add when it refuses a folder of another account. It
+/// can differ from the folder itself (network shares get a `%(prefix)`).
+pub fn safe_directory(stderr: &str) -> Option<String> {
+    let line = stderr
+        .lines()
+        .find_map(|l| l.split_once("--add safe.directory "))?
+        .1
+        .trim();
+    let value = match line.strip_prefix('\'').and_then(|l| l.strip_suffix('\'')) {
+        Some(quoted) => quoted.replace("'\\''", "'"),
+        None => line.to_string(),
+    };
+    // `*` would switch the check off for every folder.
+    (!value.is_empty() && value != "*").then_some(value)
+}
+
+/// Remembers a folder in Kekenik's own config, not the computer's.
+pub fn add_safe_directory(git: &Path, data_dir: &Path, value: &str) -> Result<(), GitError> {
+    let mut command = portable(git, data_dir);
+    command.args(["--add", "safe.directory", value]);
+    hide_console(&mut command);
+    let output = command.output().map_err(|e| GitError::Io(e.to_string()))?;
+    if output.status.success() {
+        Ok(())
+    } else {
+        Err(GitError::Io(
+            String::from_utf8_lossy(&output.stderr).into_owned(),
+        ))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::safe_directory;
+
+    #[test]
+    fn reads_the_folder_git_asks_to_trust() {
+        let message = |value: &str| {
+            format!("fatal: detected dubious ownership\n\tgit config --global --add safe.directory {value}\n")
+        };
+        assert_eq!(
+            safe_directory(&message("E:/work")).as_deref(),
+            Some("E:/work")
+        );
+        assert_eq!(
+            safe_directory(&message("'E:/my work'")).as_deref(),
+            Some("E:/my work")
+        );
+        assert_eq!(safe_directory(&message("'*'")), None);
+        assert_eq!(safe_directory("fatal: not a git repository"), None);
+    }
+}

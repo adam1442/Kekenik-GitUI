@@ -141,6 +141,11 @@ export interface System {
   onFolderDrop(handler: (folder: string) => void): void;
   recentRepositories(): Promise<string[]>;
   openRepository(path: string): Promise<string>;
+  /**
+   * Adds the folder Git last refused (owned by another account) to Kekenik's
+   * safe folders and opens it. Confirmed by a native dialog; `null` if declined.
+   */
+  trustFolder(): Promise<string | null>;
   /** Native picker for the folder to create or download a project into. */
   pickFolder(): Promise<string | null>;
   /** Opens a project just created in (or directly below) a picked folder. */

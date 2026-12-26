@@ -94,6 +94,19 @@ describe("history screen", () => {
     expect(inCurrentBranch(rows, tip, side)).toBe(false);
   });
 
+  it("counts the files of a commit and filters by kind", async () => {
+    await openHistory();
+    fireEvent.click(row(/main work/));
+    const modified = await screen.findByRole("button", { name: /^Modified\s*1/ });
+    expect(screen.getByRole("button", { name: /^New\s*0/ })).toHaveProperty(
+      "disabled",
+      true,
+    );
+    fireEvent.click(modified);
+    expect(modified.getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("button", { name: /a\.txt/ })).toBeTruthy();
+  });
+
   it("inspects a commit and moves with the keyboard", async () => {
     const { tip } = await openHistory();
     fireEvent.click(row(/main work/));

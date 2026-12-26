@@ -8,6 +8,7 @@ const COMMANDS: &[&str] = &[
     "repo_open",
     "repo_security",
     "repo_trust",
+    "folder_trust",
     "folder_pick",
     "repo_adopt",
     "file_read",

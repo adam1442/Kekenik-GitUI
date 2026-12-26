@@ -55,6 +55,7 @@ pub fn run() {
             commands::repo_open,
             commands::repo_security,
             commands::repo_trust,
+            commands::folder_trust,
             commands::folder_pick,
             commands::repo_adopt,
             commands::file_read,

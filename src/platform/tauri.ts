@@ -63,6 +63,7 @@ export function createTauriPlatform(): Platform {
       recentRepositories: () => invoke("repo_recent"),
       openRepository: (path) => invoke("repo_open", { path }),
       pickFolder: () => invoke("folder_pick"),
+      trustFolder: () => invoke("folder_trust"),
       adoptRepository: (folder, name) => invoke("repo_adopt", { folder, name }),
       security: (repository) => invoke("repo_security", { repository }),
       setTrust: (repository, trusted) => invoke("repo_trust", { repository, trusted }),

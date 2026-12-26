@@ -49,7 +49,7 @@ export function Settings() {
   const platform = useApp((s) => s.platform);
   const system = platform?.system;
   const isDesktop = system?.isDesktop ?? false;
-  const trusted = useApp((s) => s.security?.trusted ?? false);
+  const security = useApp((s) => s.security);
   return (
     <div className="island h-full overflow-y-auto p-6 tiny:p-3">
       <div className="mx-auto flex max-w-4xl flex-col gap-6">
@@ -188,17 +188,23 @@ export function Settings() {
             {t.settings.guidesLabel}
           </label>
         </section>
-        {trusted && (
+        {security && (
           <section className={cn(card, "flex items-center justify-between gap-3")}>
             <div>
               <h2 className="text-headline-md">{t.protection.title2}</h2>
               <p className="text-body-sm text-on-surface-variant">
-                {t.protection.trusted}
+                {security.trusted
+                  ? t.protection.trusted
+                  : security.blocked.length
+                    ? t.protection.body
+                    : t.protection.nothingBlocked}
               </p>
             </div>
-            <Button onClick={() => void useApp.getState().setTrust(false)}>
-              {t.protection.revoke}
-            </Button>
+            {(security.trusted || security.blocked.length > 0) && (
+              <Button onClick={() => void useApp.getState().setTrust(!security.trusted)}>
+                {security.trusted ? t.protection.revoke : t.protection.trust}
+              </Button>
+            )}
           </section>
         )}
         <section className={card}>

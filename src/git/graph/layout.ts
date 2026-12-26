@@ -10,8 +10,10 @@
  * - The first parent continues in the commit's own lane; further parents join
  *   the lane that already waits for them, or open a new one.
  * - Lines that wait for the same commit meet in the leftmost of their lanes.
+ * - A line changes colour where it reaches the tip of another branch, so each
+ *   branch keeps its own colour. The main branch is never recoloured.
  */
-import { branchName, mergedBranchName } from "./names";
+import { branchName, decorations, mergedBranchName } from "./names";
 import { laneColor, MAIN_COLOR } from "./colors";
 
 export interface GraphCommit {
@@ -119,6 +121,15 @@ export function appendCommits<C extends GraphCommit>(
     if (!own || own.oid !== commit.oid) {
       // A new line starts here; on column 0 it is always the main branch.
       own = open(branchName(refs), commit.oid, main && lane === 0);
+    } else if (!main && own.color !== MAIN_COLOR) {
+      // The tip of another branch: from here down the line is that branch's.
+      const name = branchName(refs);
+      const still = decorations(refs).some(
+        (d) =>
+          (d.kind === "branch" && d.name === own!.branch) ||
+          (d.kind === "remote" && d.name.slice(d.name.indexOf("/") + 1) === own!.branch),
+      );
+      if (name && !still) own = open(name, commit.oid, false);
     }
 
     // The lines drawn below the previous row now know where they arrive.

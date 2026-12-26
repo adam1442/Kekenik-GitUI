@@ -19,6 +19,7 @@
     "allow-repo-open",
     "allow-repo-security",
     "allow-repo-trust",
+    "allow-folder-trust",
     "allow-folder-pick",
     "allow-repo-adopt",
     "allow-file-read",
