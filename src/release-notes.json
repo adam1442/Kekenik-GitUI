@@ -1,6 +1,9 @@
 {
   "notes": [
-    "Portable packages for Windows, Linux and macOS.",
-    "Signed updates from inside the app, with rollback."
+    "Updates use the Windows system proxy and resume after a dropped connection",
+    "Leaner Changes and History screens",
+    "Rounded window corners on Windows 10",
+    "Choose the primary color in Settings",
+    "Collapse the side menu to icons"
   ]
 }
