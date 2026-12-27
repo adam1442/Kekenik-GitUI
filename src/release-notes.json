@@ -1,6 +1,9 @@
 {
   "notes": [
-    "Portable packages for Windows and Linux.",
-    "Signed updates from inside the app, with rollback."
+    "Graph labels show only the last part of a branch name",
+    "The commit graph stays fully coloured on hover and selection",
+    "The details panel in History can be folded away and shown again",
+    "Wider Quick actions button",
+    "Settings moved below Advanced in the sidebar"
   ]
 }
