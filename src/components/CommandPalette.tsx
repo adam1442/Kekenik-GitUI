@@ -2,7 +2,6 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { Command } from "cmdk";
 import { Search } from "lucide-react";
 import { runAction, useActions, type AppAction } from "@/app/actions";
-import { useApp } from "@/stores/app";
 import { useSettings } from "@/stores/settings";
 import { cn } from "@/utils/cn";
 import { Keys } from "./Keys";
@@ -17,7 +16,6 @@ export function CommandPalette({
 }) {
   const actions = useActions();
   const recent = useSettings((s) => s.recentActions);
-  const isMac = useApp((s) => s.platform?.system.isMac ?? false);
   const ORDER = Object.keys(t.palette.groups) as AppAction["group"][];
   const recentActions = recent.flatMap((id) => actions.filter((a) => a.id === id));
   // A recently used action is listed once, at the top.
@@ -85,9 +83,7 @@ export function CommandPalette({
                           {t.palette.destructive}
                         </span>
                       )}
-                      {action.shortcut && (
-                        <Keys shortcut={action.shortcut} isMac={isMac} />
-                      )}
+                      {action.shortcut && <Keys shortcut={action.shortcut} />}
                     </Command.Item>
                   ))}
                 </Command.Group>

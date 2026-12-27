@@ -160,8 +160,11 @@ jsdom moved to 29.1.1 (tests only) to clear a `parse5` advisory.
 minimum of 1024×640. The minimum is now 860×460, the window is maximized when
 it does not fit the screen, and the `tiny` CSS variant tightens the layout.
 
-## macOS builds run on `macos-15-intel`
+## Windows and Linux only, with the system's git
+macOS support was removed, and no package ships git any more: Kekenik uses the
+installed one (2.35+). Earlier notes about macOS or MinGit are history. A `git/`
+folder left by an older release is ignored and can be deleted.
 
-Jobs on `macos-latest` (arm64) were cancelled repeatedly because GitHub had no free runner.
-The release still builds a universal app; its smoke test now exercises the x86_64 slice.
-GitHub will retire Intel runners, so move back to an arm64 label before then.
+## The graph is ordered by date
+`--date-order` keeps children before parents but interleaves branches that
+advanced together. Other log readers keep `--topo-order`.

@@ -10,14 +10,11 @@ pub const DATA_DIR_NAME: &str = "kekenik-data";
 pub enum Os {
     Windows,
     Linux,
-    MacOs,
 }
 
 impl Os {
     pub const CURRENT: Os = if cfg!(windows) {
         Os::Windows
-    } else if cfg!(target_os = "macos") {
-        Os::MacOs
     } else {
         Os::Linux
     };
@@ -37,8 +34,6 @@ pub struct Launch<'a> {
 pub enum RootError {
     /// The program has no parent folder.
     Unknown,
-    /// macOS runs a quarantined app from a random read-only copy.
-    Translocated(PathBuf),
     NotWritable {
         data_dir: PathBuf,
         reason: String,
@@ -61,22 +56,6 @@ pub fn program_dir(os: Os, launch: &Launch) -> Result<PathBuf, RootError> {
             }
             _ => launch.executable,
         },
-        Os::MacOs => {
-            if launch
-                .executable
-                .components()
-                .any(|c| c.as_os_str() == "AppTranslocation")
-            {
-                return Err(RootError::Translocated(launch.executable.to_path_buf()));
-            }
-            // Beside the bundle, never inside it: that would break its signature.
-            launch
-                .executable
-                .ancestors()
-                .filter(|p| p.extension().is_some_and(|e| e == "app"))
-                .last()
-                .unwrap_or(launch.executable)
-        }
         Os::Windows => launch.executable,
     };
     program
@@ -152,25 +131,6 @@ mod tests {
             program_dir(Os::Linux, &l),
             Ok(PathBuf::from("/opt/kekenik"))
         );
-    }
-
-    #[test]
-    fn mac_uses_the_folder_containing_the_bundle() {
-        let l = launch("/x/Tools/Kekenik.app/Contents/MacOS/kekenik", None, None);
-        assert_eq!(program_dir(Os::MacOs, &l), Ok(PathBuf::from("/x/Tools")));
-    }
-
-    #[test]
-    fn mac_detects_translocation() {
-        let l = launch(
-            "/private/var/folders/a/T/AppTranslocation/1B/d/Kekenik.app/Contents/MacOS/kekenik",
-            None,
-            None,
-        );
-        assert!(matches!(
-            program_dir(Os::MacOs, &l),
-            Err(RootError::Translocated(_))
-        ));
     }
 
     #[test]

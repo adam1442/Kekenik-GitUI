@@ -20,10 +20,7 @@ fn args(list: &[&str]) -> Vec<String> {
 }
 
 fn installed() -> GitInfo {
-    let info = discover(
-        Path::new("/kekenik/none"),
-        std::env::var_os("PATH").as_deref(),
-    );
+    let info = discover(std::env::var_os("PATH").as_deref());
     assert!(info.usable, "tests need git 2.35 or newer: {info:?}");
     info
 }
@@ -331,32 +328,26 @@ fn keeps_the_identity_in_the_data_folder() {
 #[test]
 fn reads_versions() {
     assert_eq!(parse_version("git version 2.45.1.windows.1"), Some((2, 45)));
-    assert_eq!(
-        parse_version("git version 2.39.5 (Apple Git-154)"),
-        Some((2, 39))
-    );
     assert_eq!(parse_version("nonsense"), None);
 }
 
 #[test]
 #[cfg(unix)]
-fn prefers_the_bundled_git_and_reports_old_ones() {
+fn skips_an_old_git_for_a_newer_one() {
     use std::os::unix::fs::PermissionsExt;
     let temp = TempDir::new();
-    let fake = |folder: &Path, version: &str| {
-        fs::create_dir_all(folder).unwrap();
+    let fake = |name: &str, version: &str| {
+        let folder = temp.path().join(name);
+        fs::create_dir_all(&folder).unwrap();
         let path = folder.join("git");
         fs::write(&path, format!("#!/bin/sh\necho git version {version}\n")).unwrap();
         fs::set_permissions(&path, fs::Permissions::from_mode(0o755)).unwrap();
+        folder
     };
-    fake(&temp.path().join("git/bin"), "2.50.0");
-    let info = discover(temp.path(), std::env::var_os("PATH").as_deref());
-    assert!(info.bundled && info.usable);
-
-    // An old bundled copy loses to a current system git.
-    fake(&temp.path().join("git/bin"), "2.20.0");
-    let info = discover(temp.path(), std::env::var_os("PATH").as_deref());
-    assert!(!info.bundled && info.usable);
+    let path = std::env::join_paths([fake("old", "2.20.0"), fake("new", "2.50.0")]).unwrap();
+    let info = discover(Some(&path));
+    assert!(info.usable);
+    assert_eq!(info.path, Some(temp.path().join("new/git")));
 }
 
 /// Written by `src/git/tests/args.test.ts`: one of every command the engine builds.

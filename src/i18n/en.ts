@@ -866,11 +866,7 @@ export const en = {
     howTitle: "How to fix",
     windows: [
       "Download Git for Windows from https://git-scm.com/download/win and install it.",
-      "No install rights? Unpack MinGit into a folder named git next to Kekenik.",
-    ],
-    mac: [
-      "Open Terminal and run: xcode-select --install",
-      "Or, with Homebrew, run: brew install git",
+      "No administrator rights? Choose to install it for your own account only.",
     ],
     linux: ["Install the git package with your system's software manager."],
     retry: "Check again",
@@ -1015,7 +1011,6 @@ export const en = {
     dataPreview: "Nothing is saved in a web preview.",
     dataMove: "To move your data, close Kekenik and move its whole folder.",
     openData: "Open folder",
-    bundledGit: "included with Kekenik",
     recovered:
       "Your settings file was damaged. Kekenik kept a copy and restored what it could.",
     aboutTitle: "About Kekenik",
@@ -1060,7 +1055,7 @@ export const en = {
   },
   shortcuts: {
     title: "Keyboard shortcuts",
-    body: "Mod is Ctrl, or ⌘ on a Mac.",
+    body: "Mod is Ctrl.",
     palette: "Open quick actions",
     commit: "Commit (in the message box)",
     find: "Search history (on History)",

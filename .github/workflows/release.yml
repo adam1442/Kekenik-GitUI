@@ -75,7 +75,7 @@ jobs:
         run: |
           probe="$RUNNER_TEMP/probe"
           mkdir "$probe"
-          for name in windows-x64-portable.zip linux-x64.AppImage macos-universal.zip; do
+          for name in windows-x64-portable.zip linux-x64.AppImage; do
             echo probe > "$probe/Kekenik-$RELEASE_VERSION-$name"
           done
           node scripts/release/manifest.mjs "$probe"
@@ -89,7 +89,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-22.04, macos-15-intel]
+        os: [windows-latest, ubuntu-22.04]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
@@ -105,9 +105,6 @@ jobs:
           cache: npm
       - name: Install the pinned Rust toolchain
         run: rustup toolchain install
-      - name: Add both macOS targets
-        if: runner.os == 'macOS'
-        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: src-tauri
@@ -132,9 +129,6 @@ jobs:
       - name: Build the AppImage
         if: runner.os == 'Linux'
         run: npx tauri build --bundles appimage --config '{"bundle":{"active":true}}' -- --locked
-      - name: Build the universal app (ad-hoc signed)
-        if: runner.os == 'macOS'
-        run: npx tauri build --target universal-apple-darwin --bundles app --config '{"bundle":{"active":true,"macOS":{"signingIdentity":"-"}}}' -- --locked
       - name: Package
         run: node scripts/release/package.mjs
 
@@ -150,9 +144,9 @@ jobs:
           Stop-Process -Id $app.Id
           $log = Get-Content "$dir/Kekenik/kekenik-data/logs/kekenik.log" -Raw
           Write-Output $log
-          $version = (Get-Content scripts/release/mingit.json | ConvertFrom-Json).version
-          if ($log -notmatch [regex]::Escape($version.Substring(0, 6))) { throw 'The bundled git was not used' }
-          & "$dir/Kekenik/git/cmd/git.exe" --version
+          if (Test-Path "$dir/Kekenik/git") { throw 'The package must not ship git' }
+          $version = (git --version) -replace '^git version ', ''
+          if ($log -notmatch [regex]::Escape($version)) { throw 'The installed git was not used' }
       - name: Smoke test the AppImage
         if: runner.os == 'Linux'
         run: |
@@ -165,17 +159,6 @@ jobs:
           # 124: still running when the time was up.
           [ "$status" = 124 ] || { echo "::error::The AppImage exited with $status"; exit 1; }
           cat "$dir/kekenik-data/logs/kekenik.log"
-      - name: Smoke test the macOS app
-        if: runner.os == 'macOS'
-        run: |
-          dir="$RUNNER_TEMP/smoke"
-          ditto -x -k release-assets/*.zip "$dir"
-          "$dir/Kekenik.app/Contents/MacOS/kekenik" &
-          sleep 25
-          kill -0 $! || { echo "::error::Kekenik.app exited"; exit 1; }
-          kill $!
-          cat "$dir/kekenik-data/logs/kekenik.log"
-
       - uses: actions/upload-artifact@v7
         with:
           name: package-${{ matrix.os }}
@@ -236,7 +219,7 @@ jobs:
         run: |
           {
             printf '%s\n' "$RELEASE_NOTES" | tr '|' '\n' | sed -E 's/^[[:space:]]*[-*]?[[:space:]]*/- /'
-            printf '\nThe builds are not signed by Microsoft or Apple. How to open them: docs/RELEASING.md.\n'
+            printf '\nThe builds are not signed by Microsoft. How to open them: docs/RELEASING.md.\n'
           } > "$RUNNER_TEMP/notes.md"
           flags=()
           # A version such as 1.0.0-beta.1 is never offered as a normal update.

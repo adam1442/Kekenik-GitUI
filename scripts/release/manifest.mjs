@@ -13,7 +13,6 @@ export const REPOSITORY = "adam1442/Kekenik-GitUI";
 export const packageNames = (version) => ({
   "windows-x86_64": `Kekenik-${version}-windows-x64-portable.zip`,
   "linux-x86_64": `Kekenik-${version}-linux-x64.AppImage`,
-  "darwin-universal": `Kekenik-${version}-macos-universal.zip`,
 });
 
 const sha256 = (file) => createHash("sha256").update(readFileSync(file)).digest("hex");

@@ -116,11 +116,10 @@ describe("shortcuts", () => {
   });
 
   it("tells combinations apart", () => {
-    expect(matchesShortcut("Mod+P", press("KeyP"), false)).toBe(true);
-    expect(matchesShortcut("Mod+P", press("KeyP", true), false)).toBe(false);
-    expect(matchesShortcut("Mod+Shift+P", press("KeyP", true), false)).toBe(true);
-    expect(matchesShortcut("Mod+,", press("Comma"), false)).toBe(true);
-    expect(matchesShortcut("Mod+P", press("KeyP"), true)).toBe(false);
+    expect(matchesShortcut("Mod+P", press("KeyP"))).toBe(true);
+    expect(matchesShortcut("Mod+P", press("KeyP", true))).toBe(false);
+    expect(matchesShortcut("Mod+Shift+P", press("KeyP", true))).toBe(true);
+    expect(matchesShortcut("Mod+,", press("Comma"))).toBe(true);
   });
 
   it("run actions and open the help overlay", async () => {

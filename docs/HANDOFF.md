@@ -1,5 +1,9 @@
 # Handoff
 
+## Latest change (0.0.23)
+Graph ordered by date; macOS support removed; system git only (no MinGit).
+Sections below are history and may still mention macOS or MinGit.
+
 ## State: stage 10 (QA) done as far as CI can check; no release published yet
 Next: **a person runs `docs/QA.md` on Windows 10**, adds the signing secrets and
 tries two releases. The Release run started on `c8e016e` failed only because

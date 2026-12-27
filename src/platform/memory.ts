@@ -13,7 +13,6 @@ export interface MemoryOptions {
   git?: GitRunner;
   settings?: string | null;
   isDesktop?: boolean;
-  isMac?: boolean;
   gitVersion?: string | null;
   /** Folder the fake picker returns. */
   pick?: string | null;
@@ -41,7 +40,6 @@ export function createMemoryPlatform(options: MemoryOptions = {}): Platform {
   const gitInfo = (): GitInfo => ({
     path: null,
     version: options.gitVersion ?? null,
-    bundled: false,
     usable: Boolean(options.gitVersion),
     minimum: "2.35",
   });
@@ -82,7 +80,6 @@ export function createMemoryPlatform(options: MemoryOptions = {}): Platform {
     },
     system: {
       isDesktop: options.isDesktop ?? false,
-      isMac: options.isMac ?? false,
       info: async () => ({
         version: "0.1.0",
         dataDir: null,

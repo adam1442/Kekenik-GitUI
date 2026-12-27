@@ -56,7 +56,6 @@ export function AboutCard() {
             <p className="text-body-sm text-on-surface-variant">
               {info && t.settings.version(info.version)}
               {info?.git.version && ` · ${info.git.version}`}
-              {info?.git.bundled && ` (${t.settings.bundledGit})`}
               {info && updater && !info.git.version && ` · ${t.settings.gitMissing}`}
             </p>
             <p className="text-body-sm text-on-surface-variant" role="status">

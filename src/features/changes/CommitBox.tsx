@@ -95,7 +95,7 @@ export function CommitBox({ repository }: { repository: RepositorySnapshot }) {
   }
 
   function onKeyDown(event: KeyboardEvent) {
-    if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+    if (event.key === "Enter" && event.ctrlKey) {
       event.preventDefault();
       void submit();
     }

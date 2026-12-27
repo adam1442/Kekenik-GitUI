@@ -9,11 +9,9 @@ fix and Kekenik exits.
 | --- | --- |
 | Windows | the folder of `kekenik.exe` |
 | Linux | the folder of the `$APPIMAGE` file, else of the executable |
-| macOS | the folder **containing** `Kekenik.app` |
 
 `$APPIMAGE` is ignored when `$APPDIR` shows it was inherited from another
-AppImage. macOS App Translocation (quarantined app run from a random read-only
-copy) is detected and explained.
+AppImage.
 
 ## Contents
 | Entry | Purpose |
@@ -33,16 +31,11 @@ Projects stored on the same drive as Kekenik are also remembered relative to it,
 so they are found again after the drive letter changes.
 
 ## Git
-1. `git/` beside the program (the Windows package ships MinGit:
-   `git/cmd/git.exe`), then 2. the system Git. Minimum 2.35.
+Only the git installed on the system is used. Minimum 2.35.
 
 ## What can still be written outside the folder
 This list comes from how the platforms work; it has not been audited with a file
 monitor on a real machine.
-- **macOS:** WKWebView ignores the data directory. Expect files under
-  `~/Library/WebKit/dev.kekenik.app`, `~/Library/Caches/dev.kekenik.app`, and
-  possibly `~/Library/Preferences/dev.kekenik.app.plist` and
-  `~/Library/Saved Application State`. Kekenik stores no app state there.
 - **Windows:** the system may record the program and picked folders (registry
   dialog history, Prefetch, recent items); WebView2 is a system component with
   its own crash reporting.

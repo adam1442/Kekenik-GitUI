@@ -1,7 +1,7 @@
 /**
  * Lane layout of the commit graph. Pure and incremental: feed commits in
- * topological order (children before parents, as `git log --topo-order` prints
- * them), one page at a time, and get one row per commit.
+ * an order where children come before parents (the graph uses `git log
+ * --date-order`, so branches that advanced together stay interleaved), one page at a time, and get one row per commit.
  *
  * Rules:
  * - A lane is a column reserved for the commit it waits for. It never moves,

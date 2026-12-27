@@ -22,7 +22,7 @@ const entry = (name, version, licence, folder) =>
     "\n\n",
   );
 
-export function writeLicenses(root, output, mingit) {
+export function writeLicenses(root, output) {
   mkdirSync(output, { recursive: true });
   copyFileSync(path.join(root, "LICENSE"), path.join(output, "Kekenik-LICENSE.txt"));
   const lock = JSON.parse(readFileSync(path.join(root, "package-lock.json"), "utf8"));
@@ -49,11 +49,5 @@ export function writeLicenses(root, output, mingit) {
   writeFileSync(
     path.join(output, "THIRD-PARTY-LICENSES.txt"),
     [...npm, ...crates].join("\n"),
-  );
-  writeFileSync(
-    path.join(output, "GIT-NOTICE.txt"),
-    `The git folder is MinGit ${mingit.version}, an unmodified part of Git for Windows,\n` +
-      `licensed under the GNU GPL version 2 (see git/LICENSE.txt).\n` +
-      `Source code: ${mingit.source}\n`,
   );
 }

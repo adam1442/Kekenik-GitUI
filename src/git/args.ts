@@ -205,6 +205,8 @@ export interface LogOptions {
   /** Every branch, remote branch and tag. */
   all?: boolean;
   revisions?: string[];
+  /** Interleave branches by commit date (still children before parents). */
+  byDate?: boolean;
   /** History of one file, following renames. */
   follow?: string;
   /** Plain text to find in commit messages, ignoring case. */
@@ -219,7 +221,7 @@ export const logArgs = (o: LogOptions) => [
   LOG_FORMAT,
   "--decorate=full",
   "--no-show-signature",
-  "--topo-order",
+  o.byDate ? "--date-order" : "--topo-order",
   `--max-count=${o.limit ?? 200}`,
   ...(o.skip ? [`--skip=${o.skip}`] : []),
   ...(o.follow !== undefined

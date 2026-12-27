@@ -30,8 +30,6 @@ const MAX_MANIFEST: u64 = 256 * 1024;
 const MAX_ARTIFACT: u64 = 1024 * 1024 * 1024;
 /// Top-level folder of the Windows package.
 const PACKAGE_DIR: &str = "Kekenik";
-/// Marks a `git` folder as the one Kekenik shipped.
-const GIT_MARKER: &str = "git/KEKENIK-MINGIT.txt";
 const LICENSE_MARKER: &str = "licenses/Kekenik-LICENSE.txt";
 const README: &str = "READ ME - Kekenik.txt";
 const RECORD: &str = "replaced.json";
@@ -79,7 +77,6 @@ pub fn platform_key(os: Os) -> &'static str {
     match os {
         Os::Windows => "windows-x86_64",
         Os::Linux => "linux-x86_64",
-        Os::MacOs => "darwin-universal",
     }
 }
 
@@ -408,7 +405,7 @@ pub fn download(
 pub struct Install {
     pub os: Os,
     pub program_dir: PathBuf,
-    /// The executable (Windows), image (Linux) or bundle (macOS), by name.
+    /// The executable (Windows) or image (Linux), by name.
     pub name: std::ffi::OsString,
     /// What to start after the update, relative to `program_dir`.
     pub launch: PathBuf,
@@ -416,21 +413,12 @@ pub struct Install {
 
 /// `None` for copies that are not a release package, such as development builds.
 pub fn detect(os: Os, executable: &Path, appimage: Option<&Path>) -> Option<Install> {
-    let (target, inside) = match os {
-        Os::Windows => (executable, None),
-        Os::Linux => (appimage?, None),
-        Os::MacOs => {
-            let bundle = executable
-                .ancestors()
-                .find(|path| path.extension().is_some_and(|e| e == "app"))?;
-            (bundle, executable.strip_prefix(bundle).ok())
-        }
+    let target = match os {
+        Os::Windows => executable,
+        Os::Linux => appimage?,
     };
     let name = target.file_name()?.to_os_string();
-    let launch = match inside {
-        Some(inside) => Path::new(&name).join(inside),
-        None => PathBuf::from(&name),
-    };
+    let launch = PathBuf::from(&name);
     Some(Install {
         os,
         program_dir: target.parent()?.to_path_buf(),
@@ -479,15 +467,14 @@ fn windows_moves(install: &Install, root: &Path) -> Result<Vec<Move>, Error> {
     }
     let mut moves = Vec::new();
     // A folder of the same name that Kekenik did not ship is left alone.
-    for (name, marker) in [("git", GIT_MARKER), ("licenses", LICENSE_MARKER)] {
-        let target = program.join(name);
-        let ours = !target.exists() || program.join(marker).is_file();
-        if ours && root.join(name).is_dir() {
-            moves.push(Move {
-                staged: root.join(name),
-                target,
-            });
-        }
+    let licenses = program.join("licenses");
+    if (!licenses.exists() || program.join(LICENSE_MARKER).is_file())
+        && root.join("licenses").is_dir()
+    {
+        moves.push(Move {
+            staged: root.join("licenses"),
+            target: licenses,
+        });
     }
     if root.join(README).is_file() {
         moves.push(Move {
@@ -520,20 +507,6 @@ pub fn stage(install: &Install, download: &Path, staging: &Path) -> Result<Vec<M
             {
                 use std::os::unix::fs::PermissionsExt;
                 fs::set_permissions(&staged, fs::Permissions::from_mode(0o755))?;
-            }
-            Ok(vec![Move { staged, target }])
-        }
-        Os::MacOs => {
-            // `ditto` keeps permissions, links and the code signature.
-            let status = std::process::Command::new("/usr/bin/ditto")
-                .args(["-x", "-k"])
-                .arg(download)
-                .arg(staging)
-                .status()?;
-            let staged = staging.join("Kekenik.app");
-            let inside = install.launch.strip_prefix(&install.name);
-            if !status.success() || !inside.is_ok_and(|path| staged.join(path).is_file()) {
-                return Err(Error::Install("the package could not be unpacked".into()));
             }
             Ok(vec![Move { staged, target }])
         }

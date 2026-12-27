@@ -53,20 +53,6 @@ describe("app shell", () => {
     expect(screen.queryByRole("button", { name: "Browse folder" })).toBeNull();
   });
 
-  it("keeps native window buttons on macOS", async () => {
-    render(
-      <App
-        platform={createMemoryPlatform({
-          isDesktop: true,
-          gitVersion: "git 2",
-          isMac: true,
-        })}
-      />,
-    );
-    await screen.findByText("Welcome to Kekenik");
-    expect(screen.queryByRole("button", { name: "Close window" })).toBeNull();
-  });
-
   it("explains how to get Git when it is missing", async () => {
     render(<App platform={createMemoryPlatform({ isDesktop: true })} />);
     expect(await screen.findByText("Git is needed")).toBeTruthy();

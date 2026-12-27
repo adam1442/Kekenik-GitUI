@@ -91,7 +91,7 @@ pub fn run() {
         .build(tauri::generate_context!());
     match app {
         Ok(app) => app.run(|app, event| {
-            // macOS "Quit" does not ask the window to close first.
+            // Exiting without closing the window must still keep its place.
             if matches!(event, RunEvent::ExitRequested { .. }) {
                 window::remember(app, window::MAIN);
             }

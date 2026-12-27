@@ -6,11 +6,11 @@
 - [x] App shell: title bar, switchers, palette, resizable sidebar, empty states
 - [x] Platform interfaces (Tauri and in-memory)
 - [x] ESLint, Prettier, Vitest
-- [x] CI green on Windows, Linux and macOS
+- [x] CI green on Windows and Linux
 ## 2. Portable core
 - [x] Data folder per system, blocking screen when read-only, no profile fallback
 - [x] Versioned JSON with atomic writes, recovery, migrations; rotating logs; tmp
-- [x] Git discovery (`git/` beside the program, then system; 2.35+) and setup screen
+- [x] Git discovery (system git, 2.35+) and setup screen
 - [x] Git identity and config in the data folder; encrypted or in-memory token
 - [x] Hardened runner: allowlist, untrusted config, cancel, timeout, queue, progress
 - [x] Restrictive capabilities and CSP; portability and security docs
@@ -18,7 +18,7 @@
 ## 3. Git engine
 - [x] Log, diff, show, stash, branch builders and parsers; allowlist extensions
 - [x] All workflows, error classifier, recovery points
-- [x] Real-git tests on Windows, Linux and macOS
+- [x] Real-git tests on Windows and Linux
 - [x] Cancellation, timeouts, progress, one-operation-per-repository queue
 ## 4. Onboarding
 - [x] Sign in, clone, open, create, publish, Git identity, full welcome screen
@@ -45,7 +45,7 @@
 - [x] GitHub pull requests with checks
 - [ ] Stage 8 checked by hand on Windows 10 with a real GitHub account
 ## 9. Release and updater
-- [x] Add MinGit as `git/` to the Windows package
+- [x] Use the installed git instead of a bundled one
 - [x] Portable packages, signing, in-app updater (release dry run green)
 - [ ] First real release and an update between two releases checked by hand
 ## 10. QA

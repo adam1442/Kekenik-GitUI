@@ -1,5 +1,5 @@
 //! Showing a project file in another program. Nothing is ever "opened" with its
-//! default handler on Windows or macOS, because that would run scripts and
+//! default handler on Windows, because that would run scripts and
 //! executables that came with a project.
 
 use std::ffi::{OsStr, OsString};
@@ -36,22 +36,15 @@ fn native(path: &Path) -> OsString {
 
 #[cfg(not(windows))]
 pub fn editor(file: &Path, _path_env: Option<&OsStr>) -> Command {
-    if cfg!(target_os = "macos") {
-        // `-t` is the default text editor, whatever the file type.
-        let mut command = Command::new("open");
-        command.arg("-t").arg(file);
-        command
-    } else {
-        let mut command = Command::new("xdg-open");
-        // A desktop entry could be launched, so its folder is shown instead.
-        match (file.extension(), file.parent()) {
-            (Some(extension), Some(parent)) if extension == OsStr::new("desktop") => {
-                command.arg(parent)
-            }
-            _ => command.arg(file),
-        };
-        command
-    }
+    let mut command = Command::new("xdg-open");
+    // A desktop entry could be launched, so its folder is shown instead.
+    match (file.extension(), file.parent()) {
+        (Some(extension), Some(parent)) if extension == OsStr::new("desktop") => {
+            command.arg(parent)
+        }
+        _ => command.arg(file),
+    };
+    command
 }
 
 /// The nearest folder that still exists, for files that were deleted.
@@ -82,19 +75,13 @@ pub fn reveal(file: &Path) -> Command {
     }
     #[cfg(not(windows))]
     {
-        if cfg!(target_os = "macos") {
-            let mut command = Command::new("open");
-            command.arg("-R").arg(target);
-            command
-        } else {
-            let folder: OsString = match target.parent() {
-                Some(parent) if target.is_file() => parent.into(),
-                _ => target.into(),
-            };
-            let mut command = Command::new("xdg-open");
-            command.arg(folder);
-            command
-        }
+        let folder: OsString = match target.parent() {
+            Some(parent) if target.is_file() => parent.into(),
+            _ => target.into(),
+        };
+        let mut command = Command::new("xdg-open");
+        command.arg(folder);
+        command
     }
 }
 
@@ -120,21 +107,15 @@ pub fn terminal(folder: &Path) -> Command {
     }
     #[cfg(not(windows))]
     {
-        let mut command = if cfg!(target_os = "macos") {
-            let mut command = Command::new("/usr/bin/open");
-            command.args(["-a", "Terminal"]).arg(folder);
-            command
-        } else {
-            let known = [
-                "/usr/bin/x-terminal-emulator",
-                "/usr/bin/gnome-terminal",
-                "/usr/bin/konsole",
-                "/usr/bin/xfce4-terminal",
-                "/usr/bin/xterm",
-            ];
-            let program = known.iter().find(|path| Path::new(path).is_file());
-            Command::new(program.unwrap_or(&known[0]))
-        };
+        let known = [
+            "/usr/bin/x-terminal-emulator",
+            "/usr/bin/gnome-terminal",
+            "/usr/bin/konsole",
+            "/usr/bin/xfce4-terminal",
+            "/usr/bin/xterm",
+        ];
+        let program = known.iter().find(|path| Path::new(path).is_file());
+        let mut command = Command::new(program.unwrap_or(&known[0]));
         command.current_dir(folder);
         command
     }
@@ -147,8 +128,6 @@ pub fn is_editor(program: &Path) -> bool {
             && program
                 .extension()
                 .is_some_and(|e| e.eq_ignore_ascii_case("exe"))
-    } else if cfg!(target_os = "macos") {
-        program.extension() == Some(OsStr::new("app")) || program.is_file()
     } else {
         program.is_file()
     }
@@ -156,14 +135,7 @@ pub fn is_editor(program: &Path) -> bool {
 
 /// Opens `file` with the editor the user chose.
 pub fn with_editor(program: &Path, file: &Path) -> Command {
-    let bundle = cfg!(target_os = "macos") && program.extension() == Some(OsStr::new("app"));
-    let mut command = if bundle {
-        let mut command = Command::new("/usr/bin/open");
-        command.arg("-a").arg(program);
-        command
-    } else {
-        Command::new(program)
-    };
+    let mut command = Command::new(program);
     #[cfg(windows)]
     command.arg(native(file));
     #[cfg(not(windows))]
@@ -183,8 +155,6 @@ pub fn is_web_address(url: &str) -> bool {
 pub fn browser(url: &str) -> Command {
     let program = if cfg!(windows) {
         "explorer.exe"
-    } else if cfg!(target_os = "macos") {
-        "/usr/bin/open"
     } else {
         "xdg-open"
     };

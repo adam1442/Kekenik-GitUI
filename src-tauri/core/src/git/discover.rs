@@ -1,4 +1,4 @@
-//! Finds git: the `git/` folder beside the program first, then the system.
+//! Finds the git installed on this system. None is shipped with Kekenik.
 
 use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
@@ -14,7 +14,6 @@ pub struct GitInfo {
     /// `None` when no git could be started.
     pub path: Option<PathBuf>,
     pub version: Option<String>,
-    pub bundled: bool,
     /// Found and new enough.
     pub usable: bool,
     pub minimum: String,
@@ -23,15 +22,6 @@ pub struct GitInfo {
 pub fn parse_version(text: &str) -> Option<(u32, u32)> {
     let mut parts = text.trim().strip_prefix("git version ")?.split('.');
     Some((parts.next()?.parse().ok()?, parts.next()?.parse().ok()?))
-}
-
-fn bundled_candidates(program_dir: &Path) -> Vec<PathBuf> {
-    let git = program_dir.join("git");
-    if cfg!(windows) {
-        vec![git.join("cmd/git.exe"), git.join("bin/git.exe")]
-    } else {
-        vec![git.join("bin/git")]
-    }
 }
 
 fn system_candidates(path_variable: Option<&OsStr>) -> Vec<PathBuf> {
@@ -46,8 +36,12 @@ fn system_candidates(path_variable: Option<&OsStr>) -> Vec<PathBuf> {
                 folders.push(PathBuf::from(root).join("Git/cmd"));
             }
         }
+        // "Install for me only" puts git in the user's own profile.
+        if let Some(root) = std::env::var_os("LOCALAPPDATA") {
+            folders.push(PathBuf::from(root).join("Programs/Git/cmd"));
+        }
     } else {
-        folders.extend(["/opt/homebrew/bin", "/usr/local/bin", "/usr/bin"].map(PathBuf::from));
+        folders.extend(["/usr/local/bin", "/usr/bin"].map(PathBuf::from));
     }
     folders
         .into_iter()
@@ -70,15 +64,9 @@ fn probe(path: &Path) -> Option<String> {
     (output.status.success() && parse_version(&text).is_some()).then_some(text)
 }
 
-pub fn discover(program_dir: &Path, path_variable: Option<&OsStr>) -> GitInfo {
-    let bundled = bundled_candidates(program_dir)
-        .into_iter()
-        .map(|p| (p, true));
-    let system = system_candidates(path_variable)
-        .into_iter()
-        .map(|p| (p, false));
+pub fn discover(path_variable: Option<&OsStr>) -> GitInfo {
     let mut outdated = None;
-    for (path, bundled) in bundled.chain(system) {
+    for path in system_candidates(path_variable) {
         let Some(version) = probe(&path) else {
             continue;
         };
@@ -86,7 +74,6 @@ pub fn discover(program_dir: &Path, path_variable: Option<&OsStr>) -> GitInfo {
         let info = GitInfo {
             path: Some(path),
             version: Some(version),
-            bundled,
             usable,
             minimum: format!("{}.{}", MINIMUM.0, MINIMUM.1),
         };
@@ -98,7 +85,6 @@ pub fn discover(program_dir: &Path, path_variable: Option<&OsStr>) -> GitInfo {
     outdated.unwrap_or(GitInfo {
         path: None,
         version: None,
-        bundled: false,
         usable: false,
         minimum: format!("{}.{}", MINIMUM.0, MINIMUM.1),
     })

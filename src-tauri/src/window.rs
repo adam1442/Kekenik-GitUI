@@ -25,7 +25,6 @@ pub fn create(app: &AppHandle, label: &str) -> tauri::Result<WebviewWindow> {
         config.shadow = false;
     }
     let data_dir = &app.state::<AppState>().data_dir;
-    // WKWebView (macOS) ignores the data directory; see docs/PORTABILITY.md.
     let window = tauri::WebviewWindowBuilder::from_config(app, &config)?
         .data_directory(data_dir.join("webview"))
         .build()?;

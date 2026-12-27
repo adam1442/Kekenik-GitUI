@@ -355,7 +355,6 @@ const KEYS: Record<string, string> = { ",": "Comma", "`": "Backquote" };
 export function matchesShortcut(
   shortcut: string,
   event: Pick<KeyboardEvent, "code" | "ctrlKey" | "metaKey" | "shiftKey" | "altKey">,
-  isMac: boolean,
 ) {
   const parts = shortcut.split("+");
   const key = parts.pop()!;
@@ -365,7 +364,7 @@ export function matchesShortcut(
   return (
     event.code === code &&
     !event.altKey &&
-    (isMac ? event.metaKey : event.ctrlKey) === parts.includes("Mod") &&
+    event.ctrlKey === parts.includes("Mod") &&
     event.shiftKey === parts.includes("Shift")
   );
 }

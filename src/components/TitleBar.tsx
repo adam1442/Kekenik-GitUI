@@ -108,15 +108,10 @@ export function TitleBar({
 }) {
   const onClone = useApp((s) => s.screen === "clone");
   const repository = useApp((s) => s.repository);
-  const overlayTrafficLights = system.isDesktop && system.isMac;
   return (
     <header
       {...drag}
-      className={cn(
-        "island flex h-12 shrink-0 items-center gap-2 px-3 tiny:h-11",
-        // Room for the native macOS buttons drawn over the window.
-        overlayTrafficLights && "ps-20",
-      )}
+      className="island flex h-12 shrink-0 items-center gap-2 px-3 tiny:h-11"
     >
       {onClone && (
         <Button
@@ -153,17 +148,17 @@ export function TitleBar({
       )}
       <Button
         className="bg-surface-lowest text-on-surface-variant"
-        aria-keyshortcuts={system.isMac ? "Meta+K" : "Control+K"}
+        aria-keyshortcuts="Control+K"
         onClick={onOpenPalette}
       >
         <Search className="size-4" aria-hidden />
         <span className="hidden text-body-sm xl:inline">{t.titleBar.quickActions}</span>
         <span className="sr-only xl:hidden">{t.titleBar.quickActions}</span>
         <kbd className="rounded-sm bg-surface-high px-1.5 font-mono text-mono-sm">
-          {system.isMac ? "⌘K" : "Ctrl+K"}
+          Ctrl+K
         </kbd>
       </Button>
-      {system.isDesktop && !system.isMac && <WindowControls system={system} />}
+      {system.isDesktop && <WindowControls system={system} />}
     </header>
   );
 }

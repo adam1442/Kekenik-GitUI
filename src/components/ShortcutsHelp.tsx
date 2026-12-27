@@ -10,7 +10,7 @@ const FIXED = [
   { label: t.shortcuts.escape, shortcut: "Esc" },
 ];
 
-export function ShortcutsHelp({ isMac }: { isMac: boolean }) {
+export function ShortcutsHelp() {
   const open = useShortcutsHelp((s) => s.open);
   const actions = useActions().filter((action) => action.shortcut);
   if (!open) return null;
@@ -24,7 +24,7 @@ export function ShortcutsHelp({ isMac }: { isMac: boolean }) {
         {[...FIXED, ...actions].map((item) => (
           <li key={item.label} className="flex items-center justify-between gap-3 py-1">
             <span>{item.label}</span>
-            <Keys shortcut={item.shortcut!} isMac={isMac} />
+            <Keys shortcut={item.shortcut!} />
           </li>
         ))}
       </ul>

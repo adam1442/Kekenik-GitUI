@@ -63,7 +63,6 @@ pub fn show_blocking_error(error: &StartupError) {
         StartupError::Root(RootError::NotWritable { data_dir, reason }) => {
             messages::not_writable(&data_dir.display().to_string(), reason)
         }
-        StartupError::Root(RootError::Translocated(_)) => messages::TRANSLOCATED.to_string(),
         StartupError::Root(RootError::Unknown) => messages::NO_PROGRAM_FOLDER.to_string(),
         StartupError::Window(reason) => messages::window_failed(reason),
         StartupError::WebViewMissing => messages::WEBVIEW_MISSING.to_string(),

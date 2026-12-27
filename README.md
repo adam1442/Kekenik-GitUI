@@ -30,22 +30,19 @@ with the advanced tools still there when needed. Tauri 2, React, TypeScript.
 
 ### Download and run
 Packages are made by the **Release** workflow and appear under
-[Releases](https://github.com/adam1442/Kekenik-GitUI/releases) once published
-(none has been published yet). Unpack into a folder you can write to and start
+[Releases](https://github.com/adam1442/Kekenik-GitUI/releases) once published Unpack into a folder you can write to and start
 Kekenik. Nothing is installed.
 
 | System | Needs | Git |
 |---|---|---|
-| Windows 10/11 x64 | WebView2 (usually present) | included |
+| Windows 10/11 x64 | WebView2 (usually present) | install Git 2.35+ |
 | Linux x64 | AppImage support | install Git 2.35+ |
-| macOS | | install Git 2.35+ |
 
-Builds are not code-signed, so SmartScreen or Gatekeeper may warn.
+Builds are not code-signed, so SmartScreen may warn.
 
 ### Your data
 Everything the app saves is in `kekenik-data/` beside the program. Move the
-folder to move the app; delete it to remove every trace. On macOS the web view
-keeps a little data elsewhere; see [docs/PORTABILITY.md](docs/PORTABILITY.md).
+folder to move the app; delete it to remove every trace.
 
 ### Development
 ```bash
@@ -74,10 +71,10 @@ Documentation: [architecture](docs/ARCHITECTURE.md), [security](docs/SECURITY.md
 - پالت فرمان (`Ctrl+K`)، فهرست میان‌برها (`F1`)، پوستهٔ تیره و روشن.
 
 ### اجرا
-بسته‌ها پس از انتشار در بخش Releases قرار می‌گیرند (هنوز نسخه‌ای منتشر نشده است).
+بسته‌ها پس از انتشار در بخش Releases قرار می‌گیرند.
 بسته را در پوشه‌ای که اجازهٔ نوشتن دارید باز کنید و برنامه را اجرا کنید؛ نصب لازم نیست.
-بستهٔ ویندوز Git را همراه خود دارد. در Linux و macOS باید Git نسخهٔ 2.35 یا بالاتر نصب باشد.
-چون برنامه امضای دیجیتال ندارد، ممکن است SmartScreen یا Gatekeeper هشدار بدهد.
+برنامه Git همراه خود ندارد؛ در Windows و Linux باید Git نسخهٔ 2.35 یا بالاتر نصب باشد.
+چون برنامه امضای دیجیتال ندارد، ممکن است SmartScreen هشدار بدهد.
 
 ### داده‌های شما
 همهٔ داده‌ها در پوشهٔ `kekenik-data/` کنار برنامه ذخیره می‌شوند.

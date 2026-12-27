@@ -1,17 +1,13 @@
 import { TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n/en";
-import type { GitInfo, System } from "@/platform/types";
+import type { GitInfo } from "@/platform/types";
 import { useApp } from "@/stores/app";
 
-export function GitMissing({ git, system }: { git: GitInfo; system: System }) {
+export function GitMissing({ git }: { git: GitInfo }) {
   const busy = useApp((s) => s.busy);
   const windows = navigator.userAgent.includes("Windows");
-  const steps = system.isMac
-    ? t.gitSetup.mac
-    : windows
-      ? t.gitSetup.windows
-      : t.gitSetup.linux;
+  const steps = windows ? t.gitSetup.windows : t.gitSetup.linux;
   return (
     <main className="island flex min-h-0 flex-1 items-center justify-center overflow-y-auto p-6">
       <section className="flex max-w-xl flex-col gap-4 rounded-lg border border-outline-variant bg-surface-container p-6">

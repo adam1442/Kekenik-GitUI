@@ -13,10 +13,6 @@ pub fn not_writable(data_dir: &str, reason: &str) -> String {
     )
 }
 
-pub const TRANSLOCATED: &str = "macOS is running Kekenik from a temporary read-only copy, so it \
-     cannot keep its data beside the app.\n\nHow to fix: in Finder, move Kekenik.app to another \
-     folder (for example Applications/Kekenik) using drag and drop, then open it again.";
-
 pub const NO_PROGRAM_FOLDER: &str = "Kekenik could not find the folder it was started from.\n\n\
      How to fix: copy Kekenik to a normal folder and start it from there.";
 

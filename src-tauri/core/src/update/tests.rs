@@ -134,18 +134,6 @@ fn keeps_only_an_intact_download() {
 
 #[test]
 fn finds_what_to_replace() {
-    let mac = detect(
-        Os::MacOs,
-        Path::new("/a/My Kekenik.app/Contents/MacOS/kekenik"),
-        None,
-    )
-    .unwrap();
-    assert_eq!(mac.program_dir, Path::new("/a"));
-    assert_eq!(mac.name, "My Kekenik.app");
-    assert_eq!(
-        mac.launch,
-        Path::new("My Kekenik.app/Contents/MacOS/kekenik")
-    );
     let linux = detect(
         Os::Linux,
         Path::new("/tmp/.mount/usr/bin/kekenik"),
@@ -154,7 +142,6 @@ fn finds_what_to_replace() {
     .unwrap();
     assert_eq!(linux.launch, Path::new("K.AppImage"));
     assert_eq!(detect(Os::Linux, Path::new("/usr/bin/kekenik"), None), None);
-    assert_eq!(detect(Os::MacOs, Path::new("/x/kekenik"), None), None);
 }
 
 fn package(path: &Path, entries: &[(&str, &str)]) {
@@ -170,13 +157,12 @@ fn package(path: &Path, entries: &[(&str, &str)]) {
 fn windows_install(dir: &Path) -> Install {
     write(&dir.join("app/kekenik.exe"), "old program");
     write(&dir.join("app/git/cmd/git.exe"), "old git");
-    write(&dir.join("app/git/KEKENIK-MINGIT.txt"), "1");
     write(&dir.join("app/kekenik-data/settings.json"), "mine");
     detect(Os::Windows, &dir.join("app/kekenik.exe"), None).unwrap()
 }
 
 #[test]
-fn updates_the_program_and_bundled_git_and_keeps_the_data() {
+fn updates_the_program_and_keeps_an_old_git_and_the_data() {
     let dir = TempDir::new();
     let install = windows_install(dir.path());
     let zip = dir.path().join("u.zip");
@@ -184,7 +170,6 @@ fn updates_the_program_and_bundled_git_and_keeps_the_data() {
         &zip,
         &[
             ("Kekenik/Kekenik.exe", "new program"),
-            ("Kekenik/git/cmd/git.exe", "new git"),
             ("Kekenik/licenses/Kekenik-LICENSE.txt", "MIT"),
             ("Kekenik/kekenik-data/settings.json", "theirs"),
         ],
@@ -194,30 +179,13 @@ fn updates_the_program_and_bundled_git_and_keeps_the_data() {
     let moves = stage(&install, &zip, &updates.join("staging")).unwrap();
     let swapped = swap(&moves).unwrap();
     assert_eq!(read(&app.join("kekenik.exe")), "new program");
-    assert_eq!(read(&app.join("git/cmd/git.exe")), "new git");
+    assert_eq!(read(&app.join("git/cmd/git.exe")), "old git");
     assert_eq!(read(&app.join("kekenik.exe.old")), "old program");
     record(&updates, &swapped).unwrap();
     assert!(clean_up(&app, &updates).is_empty());
     assert!(!app.join("kekenik.exe.old").exists() && !app.join("git.old").exists());
     assert!(!updates.exists());
     assert_eq!(read(&app.join("kekenik-data/settings.json")), "mine");
-}
-
-#[test]
-fn leaves_a_git_folder_it_did_not_ship() {
-    let dir = TempDir::new();
-    let install = windows_install(dir.path());
-    fs::remove_file(dir.path().join("app/git/KEKENIK-MINGIT.txt")).unwrap();
-    let zip = dir.path().join("u.zip");
-    package(
-        &zip,
-        &[
-            ("Kekenik/Kekenik.exe", "new"),
-            ("Kekenik/git/cmd/git.exe", "new git"),
-        ],
-    );
-    let moves = stage(&install, &zip, &dir.path().join("staging")).unwrap();
-    assert_eq!(moves.len(), 1);
 }
 
 #[test]

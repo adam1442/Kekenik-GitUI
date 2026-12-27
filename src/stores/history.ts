@@ -145,6 +145,7 @@ export const useHistory = create<HistoryState>()((set, get) => ({
         all: !filter,
         revisions: revisionsOf(filter),
         limit,
+        byDate: true,
       });
       if (request !== generation) return;
 
@@ -189,6 +190,7 @@ export const useHistory = create<HistoryState>()((set, get) => ({
       revisions: revisionsOf(filter),
       skip,
       limit: PAGE,
+      byDate: true,
     })
       .then((page) => {
         if (request !== generation) return;

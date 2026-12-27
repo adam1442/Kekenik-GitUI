@@ -77,7 +77,7 @@ export function App({ platform }: { platform: Platform }) {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      const modifier = platform.system.isMac ? event.metaKey : event.ctrlKey;
+      const modifier = event.ctrlKey;
       // Physical key, so it also works on Persian and other layouts.
       if (modifier && event.code === "KeyK") {
         event.preventDefault();
@@ -92,7 +92,7 @@ export function App({ platform }: { platform: Platform }) {
       // Dialogs handle their own keys.
       if (event.defaultPrevented || document.querySelector('[role="dialog"]')) return;
       const action = listActions().find(
-        (a) => a.shortcut && matchesShortcut(a.shortcut, event, platform.system.isMac),
+        (a) => a.shortcut && matchesShortcut(a.shortcut, event),
       );
       if (action) {
         event.preventDefault();
@@ -126,7 +126,7 @@ export function App({ platform }: { platform: Platform }) {
     <div className="flex h-full flex-col gap-2 p-2">
       <TitleBar system={platform.system} onOpenPalette={() => setPaletteOpen(true)} />
       {gitMissing ? (
-        <GitMissing git={info.git} system={platform.system} />
+        <GitMissing git={info.git} />
       ) : screen === "clone" ? (
         <>
           <ErrorNotice />
@@ -177,7 +177,7 @@ export function App({ platform }: { platform: Platform }) {
       <Dialogs platform={platform} />
       <ChangesDialogs />
       <ConfirmDialog />
-      <ShortcutsHelp isMac={platform.system.isMac} />
+      <ShortcutsHelp />
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
       <Toaster
         theme={theme}

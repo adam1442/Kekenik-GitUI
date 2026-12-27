@@ -52,6 +52,7 @@ it("matches the commands the Rust allowlist is tested against", async () => {
     args.nameStatusArgs({ from: oid, to: oid }),
     args.emptyTreeArgs(),
     args.logArgs({}),
+    args.logArgs({ byDate: true }),
     args.logArgs({ all: true, skip: 200, revisions: ["main..other"] }),
     args.logArgs({ follow: NAME }),
     args.logArgs({ all: true, grep: "-x y", author: "--exec=a" }),

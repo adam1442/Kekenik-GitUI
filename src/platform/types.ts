@@ -64,7 +64,6 @@ export interface GitInfo {
   path: string | null;
   version: string | null;
   /** The copy in the `git/` folder beside the program. */
-  bundled: boolean;
   /** Found and new enough. */
   usable: boolean;
   minimum: string;
@@ -129,7 +128,6 @@ export interface Updater {
 export interface System {
   /** True inside the desktop shell, where window controls and Git exist. */
   isDesktop: boolean;
-  isMac: boolean;
   info(): Promise<AppInfo>;
   /** Looks for Git again, after the user installed it. */
   detectGit(): Promise<GitInfo>;

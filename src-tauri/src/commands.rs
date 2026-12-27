@@ -55,15 +55,15 @@ pub fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(|e| e.into_inner())
 }
 
-fn find_git(program_dir: &Path) -> GitInfo {
-    discover(program_dir, std::env::var_os("PATH").as_deref())
+fn find_git() -> GitInfo {
+    discover(std::env::var_os("PATH").as_deref())
 }
 
 impl AppState {
     pub fn new(paths: Paths) -> Self {
         Self {
             log: Arc::new(Logger::new(&paths.data_dir)),
-            git: RwLock::new(find_git(&paths.program_dir)),
+            git: RwLock::new(find_git()),
             opened: Mutex::default(),
             picked: Mutex::default(),
             refused: Mutex::default(),
@@ -198,7 +198,7 @@ pub async fn app_info(state: State<'_, AppState>) -> Result<AppInfo, CommandErro
 #[tauri::command]
 pub async fn git_detect(app: AppHandle) -> Result<GitInfo, CommandError> {
     blocking(app, |state| {
-        let info = find_git(&state.program_dir);
+        let info = find_git();
         *state.git.write().unwrap_or_else(|e| e.into_inner()) = info.clone();
         Ok(info)
     })
@@ -797,8 +797,6 @@ pub async fn open_data_folder(app: AppHandle) -> Result<(), CommandError> {
     blocking(app, |state| {
         let program = if cfg!(windows) {
             "explorer.exe"
-        } else if cfg!(target_os = "macos") {
-            "open"
         } else {
             "xdg-open"
         };

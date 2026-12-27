@@ -37,7 +37,6 @@ const files: RepoFiles = {
 };
 
 export function createTauriPlatform(): Platform {
-  const isMac = navigator.userAgent.includes("Mac");
   return {
     git,
     files,
@@ -50,7 +49,6 @@ export function createTauriPlatform(): Platform {
     },
     system: {
       isDesktop: true,
-      isMac,
       info: () => invoke("app_info"),
       detectGit: () => invoke("git_detect"),
       forgetRepository: (path) => invoke("repo_forget", { path }),

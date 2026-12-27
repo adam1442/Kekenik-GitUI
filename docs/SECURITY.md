@@ -35,10 +35,9 @@ Git's global and system config are trusted.
 ## Files shown to other programs and the page
 - `file_read_base64` follows the rules of `file_read` (5 MB limit) for image
   previews; `cat-file blob` reads the committed or staged version.
-- `file_show` never opens a file with its default handler on Windows or macOS,
+- `file_show` never opens a file with its default handler on Windows,
   because that would run scripts that came with a project: Windows uses VS Code
-  (`Code.exe` beside an absolute `PATH` entry holding `code.cmd`) or Notepad,
-  macOS `open -t`, Linux `xdg-open` (a `.desktop` file shows its folder).
+  (`Code.exe` beside an absolute `PATH` entry holding `code.cmd`) or Notepad, Linux `xdg-open` (a `.desktop` file shows its folder).
 - `repo_watch` only reports that something changed, for an opened project.
 
 ## GitHub API (`core/src/github.rs`)
