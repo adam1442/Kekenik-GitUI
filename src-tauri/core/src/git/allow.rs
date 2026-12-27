@@ -169,6 +169,7 @@ fn rule(subcommand: &str) -> Option<Rule> {
                 "--decorate=full",
                 "--no-show-signature",
                 "--topo-order",
+                "--date-order",
                 "--follow",
                 "--name-status",
                 "-z",
