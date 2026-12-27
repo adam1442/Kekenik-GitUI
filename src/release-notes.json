@@ -1,6 +1,6 @@
 {
   "notes": [
-    "Portable packages for Windows and Linux.",
-    "Signed updates from inside the app, with rollback."
+    "Switch branches from a drop-down in the title bar, with a filter and server branches",
+    "Long drop-down menus now scroll instead of running off the screen"
   ]
 }
