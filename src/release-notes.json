@@ -1,6 +1,8 @@
 {
   "notes": [
-    "Portable packages for Windows and Linux.",
-    "Signed updates from inside the app, with rollback."
+    "History graph now lists commits by date, so branches that advanced together appear interleaved",
+    "Kekenik now uses the Git installed on your system (2.35 or newer); install Git before updating on Windows",
+    "The git folder left by an older Windows package is no longer used and can be deleted",
+    "macOS support has been removed"
   ]
 }
