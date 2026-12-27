@@ -1,5 +1,12 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { App } from "@/App";
 import { branchFrom, resetTo, revertCommit } from "@/features/history/actions";
@@ -87,7 +94,10 @@ describe("history screen", () => {
     const lane = (oid: string) => rows.find((r) => r.commit.oid === oid)!.lane;
     expect([lane(WORKING), lane(tip), lane(base), lane(side)]).toEqual([0, 0, 0, 1]);
     expect(row(/Working changes/).textContent).toContain("1 file not committed");
-    expect(row(/side work/).textContent).toContain("feature/x");
+    // Only the last part of a branch name is shown.
+    const sideRow = row(/side work/);
+    expect(sideRow.textContent).not.toContain("feature/");
+    expect(within(sideRow).getByTitle("feature/x").textContent).toBe("x");
 
     expect(inCurrentBranch(rows, tip, base)).toBe(true);
     expect(inCurrentBranch(rows, tip, side)).toBe(false);
@@ -123,6 +133,18 @@ describe("history screen", () => {
     expect(useHistory.getState().selected).not.toBe(tip);
     fireEvent.keyDown(list, { key: "Home" });
     expect(useHistory.getState().selected).toBe(WORKING);
+  });
+
+  it("folds the details away and brings them back", async () => {
+    await openHistory();
+    fireEvent.click(row(/main work/));
+    await screen.findByRole("button", { name: "Revert commit" });
+    fireEvent.click(screen.getByRole("button", { name: "Hide details" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Show details" })));
+    expect(screen.queryByRole("button", { name: "Revert commit" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Show details" }));
+    await screen.findByRole("button", { name: "Revert commit" });
+    expect(useHistory.getState().selected).not.toBeNull();
   });
 
   it("searches by file name and filters by branch", async () => {

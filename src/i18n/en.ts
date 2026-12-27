@@ -745,7 +745,8 @@ export const en = {
   inspector: {
     label: "Commit details",
     empty: "Select a commit to see what changed.",
-    close: "Close details",
+    close: "Hide details",
+    show: "Show details",
     parents: "Parents",
     noParents: "None (the first commit)",
     goToParent: (hash: string) => `Go to parent ${hash}`,

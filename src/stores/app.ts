@@ -10,8 +10,8 @@ export const VIEWS: View[] = [
   "history",
   "branches",
   "stashes",
-  "settings",
   "tools",
+  "settings",
 ];
 
 export function toPlatformError(error: unknown): PlatformError {

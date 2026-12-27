@@ -8,6 +8,12 @@ import { cn } from "@/utils/cn";
 const PILL =
   "inline-flex min-w-0 items-center gap-1 rounded-sm border px-2 font-mono text-[11px] leading-5 whitespace-nowrap";
 
+/** Only the last part of a branch name: `origin/doc/add-data` becomes `add-data`. */
+export const shortRefName = (pill: Decoration) =>
+  pill.kind === "branch" || pill.kind === "remote"
+    ? (pill.name.split("/").at(-1) ?? pill.name)
+    : pill.name;
+
 export function RefPill({ pill, color }: { pill: Decoration; color: number }) {
   const tag = pill.kind === "tag";
   const Icon = tag ? Tag : pill.current ? Check : pill.kind === "remote" ? Cloud : null;
@@ -25,7 +31,7 @@ export function RefPill({ pill, color }: { pill: Decoration; color: number }) {
     >
       {Icon && <Icon className="size-3 shrink-0" aria-hidden />}
       <span className="truncate" dir="ltr">
-        {pill.name}
+        {shortRefName(pill)}
       </span>
     </span>
   );

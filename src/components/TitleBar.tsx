@@ -126,14 +126,16 @@ export function TitleBar({
         </>
       )}
       <Button
-        className="bg-surface-lowest text-on-surface-variant"
+        className="bg-surface-lowest text-on-surface-variant xl:w-80"
         aria-keyshortcuts="Control+K"
         onClick={onOpenPalette}
       >
         <Search className="size-4" aria-hidden />
-        <span className="hidden text-body-sm xl:inline">{t.titleBar.quickActions}</span>
+        <span className="hidden flex-1 text-start text-body-sm xl:inline">
+          {t.titleBar.quickActions}
+        </span>
         <span className="sr-only xl:hidden">{t.titleBar.quickActions}</span>
-        <kbd className="rounded-sm bg-surface-high px-1.5 font-mono text-mono-sm">
+        <kbd className="ms-auto rounded-sm bg-surface-high px-1.5 font-mono text-mono-sm">
           Ctrl+K
         </kbd>
       </Button>

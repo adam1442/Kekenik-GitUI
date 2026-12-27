@@ -1,6 +1,6 @@
 /** Everything about the selected commit: message, parents and files. */
 import { revealHidden } from "@/git/bytes";
-import { ChevronRight, Copy, X } from "lucide-react";
+import { ChevronRight, Copy, PanelRightClose, PanelRightOpen } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { errorCopy } from "@/components/ErrorNotice";
@@ -257,7 +257,14 @@ function Details({ row }: { row: GraphRow<Commit> }) {
   );
 }
 
-export function Inspector() {
+export function Inspector({
+  collapsed,
+  onToggle,
+}: {
+  /** The panel is folded to a narrow strip. */
+  collapsed: boolean;
+  onToggle: () => void;
+}) {
   const selected = useHistory((s) => s.selected);
   const row = useHistory((s) => s.layout?.rows.find((r) => r.commit.oid === s.selected));
   const hit = useHistory((s) => s.results?.hits.find((h) => h.commit.oid === s.selected));
@@ -280,24 +287,43 @@ export function Inspector() {
       id="commit-inspector"
       className="flex h-full min-h-0 flex-col overflow-hidden rounded-md border border-outline-variant bg-surface-low"
     >
-      {selected === WORKING ? (
-        <Working />
-      ) : shown ? (
+      {collapsed ? (
+        <div className="flex justify-center p-1.5">
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={words.show}
+            title={words.show}
+            aria-expanded={false}
+            onClick={onToggle}
+          >
+            <PanelRightOpen className="size-4 rtl:rotate-180" aria-hidden />
+          </Button>
+        </div>
+      ) : (
         <>
-          <div className="flex justify-end px-2 pt-2 -mb-3">
+          <div className="-mb-3 flex shrink-0 justify-end px-2 pt-2">
             <Button
               variant="ghost"
               size="icon"
               aria-label={words.close}
-              onClick={() => useHistory.getState().select(null)}
+              title={words.close}
+              aria-expanded
+              onClick={onToggle}
             >
-              <X className="size-4" aria-hidden />
+              <PanelRightClose className="size-4 rtl:rotate-180" aria-hidden />
             </Button>
           </div>
-          <Details row={shown} />
+          {selected === WORKING ? (
+            <Working />
+          ) : shown ? (
+            <Details row={shown} />
+          ) : (
+            <p className="m-auto p-6 text-center text-on-surface-variant">
+              {words.empty}
+            </p>
+          )}
         </>
-      ) : (
-        <p className="m-auto p-6 text-center text-on-surface-variant">{words.empty}</p>
       )}
     </section>
   );

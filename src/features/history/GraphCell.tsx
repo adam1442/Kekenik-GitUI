@@ -3,7 +3,6 @@ import { GitMerge } from "lucide-react";
 import { memo } from "react";
 import { laneVar, type GraphRow } from "@/git/graph";
 import type { Commit } from "@/git";
-import { cn } from "@/utils/cn";
 import { initials } from "./format";
 
 export const ROW_HEIGHT = 48;
@@ -33,8 +32,6 @@ interface Props {
   width: number;
   /** How far the graph is scrolled sideways. */
   offset: number;
-  /** The line to emphasise; others fade. */
-  highlight: number | null;
   working: boolean;
   shallow: boolean;
   /** A pill on this row is joined to the node. */
@@ -47,7 +44,6 @@ export const GraphCell = memo(function GraphCell({
   previous,
   width,
   offset: scrolled,
-  highlight,
   working,
   shallow,
   connected,
@@ -59,7 +55,6 @@ export const GraphCell = memo(function GraphCell({
   const color = laneVar(row.color);
   const merge = commit.parents.length > 1;
   const head = commit.refs.includes("HEAD");
-  const dim = (line: number) => highlight !== null && line !== highlight;
 
   const paths = (from: GraphRow<Commit>, top: number, dashed: boolean) =>
     from.edges.map((edge) => (
@@ -67,9 +62,8 @@ export const GraphCell = memo(function GraphCell({
         key={`${top}:${edge.from}:${edge.to}:${edge.line}`}
         d={curve(edge.from, edge.to, top)}
         stroke={laneVar(edge.color)}
-        strokeWidth={highlight === edge.line ? 3.5 : 2.75}
+        strokeWidth={2.75}
         strokeDasharray={dashed && edge.from === from.lane ? "4 5" : undefined}
-        opacity={dim(edge.line) ? 0.3 : 1}
       />
     ));
 
@@ -85,7 +79,7 @@ export const GraphCell = memo(function GraphCell({
             d={`M${offset} ${MIDDLE}H${x}`}
             stroke={color}
             strokeWidth={1.5}
-            opacity={dim(row.line) ? 0.2 : 0.7}
+            opacity={0.7}
           />
         )}
         {previous &&
@@ -99,7 +93,7 @@ export const GraphCell = memo(function GraphCell({
             strokeDasharray="1 6"
           />
         )}
-        <g opacity={dim(row.line) ? 0.45 : 1} className={cn("transition-opacity")}>
+        <g>
           {/* Halo, then the ring that marks the current position. */}
           <circle cx={x} cy={MIDDLE} r={13} fill={color} opacity={0.18} />
           {head && (

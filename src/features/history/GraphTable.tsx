@@ -95,7 +95,6 @@ export function GraphTable() {
   const graphWidth = chosenGraph || clamp(content, { min: 90, max: AUTO_GRAPH });
   const [scrolled, setScrolled] = useState(0);
   const offset = Math.min(scrolled, Math.max(0, content - graphWidth));
-  const [hovered, setHovered] = useState<number | null>(null);
   const [menuRow, setMenuRow] = useState<GraphRow<Commit> | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
@@ -109,9 +108,6 @@ export function GraphTable() {
   useEffect(() => virtual.measure(), [rowHeight, virtual]);
   const items = virtual.getVirtualItems();
   const last = items.at(-1)?.index ?? 0;
-  const picked = useHistory((s) => s.picked);
-  const selectedRow = picked ? rows.find((r) => r.commit.oid === selected) : undefined;
-  const active = hovered ?? selectedRow?.line ?? null;
 
   // Older commits are read before the end is reached.
   useEffect(() => {
@@ -220,7 +216,6 @@ export function GraphTable() {
                 if (e.target !== e.currentTarget) return;
                 setMenuRow(rows.find((r) => r.commit.oid === selected) ?? null);
               }}
-              onMouseLeave={() => setHovered(null)}
               onWheel={(e) => {
                 if (e.shiftKey && bar.current)
                   bar.current.scrollLeft += e.deltaY || e.deltaX;
@@ -246,7 +241,6 @@ export function GraphTable() {
                         useHistory.getState().select(commit.oid);
                         setMenuRow(row);
                       }}
-                      onMouseEnter={() => setHovered(row.line)}
                       className={cn(
                         "absolute inset-x-0 flex cursor-pointer items-center border-b border-outline-variant/40",
                         isSelected
@@ -277,7 +271,6 @@ export function GraphTable() {
                         previous={rows[item.index - 1]}
                         width={graphWidth}
                         offset={offset}
-                        highlight={active}
                         working={working}
                         shallow={commit.refs.includes("grafted")}
                         connected={pills}

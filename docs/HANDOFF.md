@@ -1,6 +1,13 @@
 # Handoff
 
-## Latest change (0.0.23)
+## Latest change (0.0.25)
+History: graph labels show only the last part of a branch name; the graph is
+never dimmed on hover or selection; the details panel folds to a strip and
+back. Wider Quick actions button; Settings sits below Advanced in the sidebar.
+Manual check needed (agents cannot see the UI): fold/unfold the details panel,
+then resize the window.
+
+## Earlier change (0.0.23)
 Graph ordered by date; macOS support removed; system git only (no MinGit).
 Sections below are history and may still mention macOS or MinGit.
 
