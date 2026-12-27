@@ -240,3 +240,8 @@ changing the UI or adding a command.**
 ## Known limitations
 - MinGit is not bundled yet (release stage).
 - `npm audit` advisories were not reviewed.
+
+## Title bar branch drop-down
+`features/branches/BranchSwitcher.tsx`: filter, local branches, server branches
+without a local copy, and "Manage branches". Switching is disabled while a merge
+or rebase is paused. Not visually verified; check keyboard use and a long list.

@@ -8,10 +8,10 @@ import {
   Square,
   X,
 } from "lucide-react";
+import { BranchSwitcher } from "@/features/branches/BranchSwitcher";
 import { SyncButton } from "@/features/sync/SyncButton";
 import { t } from "@/i18n/en";
 import type { System } from "@/platform/types";
-import { useRepoState } from "@/stores/repo-state";
 import { useApp } from "@/stores/app";
 import { useGitHub } from "@/stores/github";
 import { cn } from "@/utils/cn";
@@ -46,27 +46,6 @@ function GitHubButton() {
       <CircleUser className="size-4 text-primary" aria-hidden />
       <span className="max-w-32 truncate max-lg:sr-only">
         {user ? `@${user.login}` : stored ? "GitHub" : t.titleBar.signIn}
-      </span>
-    </Button>
-  );
-}
-
-function BranchSwitcher() {
-  const repository = useApp((s) => s.repository);
-  const operation = useRepoState((s) =>
-    s.path === repository?.path ? s.operation : null,
-  );
-  if (!repository) return null;
-  return (
-    <Button
-      title={t.titleBar.branch}
-      className="min-w-0"
-      onClick={() => useApp.getState().setView("branches")}
-    >
-      <span className="size-2.5 shrink-0 rounded-full bg-branch-feat-a" aria-hidden />
-      <span className="max-w-44 truncate font-mono text-mono-sm max-lg:max-w-28">
-        {repository.branch ?? t.titleBar.detached}
-        {operation && ` (${t.titleBar.operation[operation]})`}
       </span>
     </Button>
   );

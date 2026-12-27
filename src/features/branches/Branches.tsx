@@ -1,6 +1,5 @@
 import { GitBranch } from "lucide-react";
 import { useEffect, useState } from "react";
-import { create } from "zustand";
 import { INPUT } from "@/components/ConfirmDialog";
 import { EmptyState } from "@/components/EmptyState";
 import { Button } from "@/components/ui/button";
@@ -13,16 +12,14 @@ import { t } from "@/i18n/en";
 import { useApp } from "@/stores/app";
 import { cn } from "@/utils/cn";
 import { lookAt, rename } from "./actions";
-import { BranchList, dotColor } from "./BranchList";
+import { BranchList } from "./BranchList";
 import { BranchMenu, type MenuTarget } from "./BranchMenu";
 import { Cards } from "./Cards";
 import { Tags } from "./Tags";
+import { dotColor } from "./dots";
+import { useBranchesView } from "./view";
 
 const words = t.branches;
-
-export const useBranchesView = create<{ tab: "branches" | "tags" }>()(() => ({
-  tab: "branches",
-}));
 
 function RenameDialog({ branch, onClose }: { branch: string; onClose: () => void }) {
   const [name, setName] = useState(branch);

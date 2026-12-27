@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { App } from "@/App";
-import { useBranchesView } from "@/features/branches/Branches";
+import { useBranchesView } from "@/features/branches/view";
 import { temporaryRepositories } from "@/git/tests/helpers";
 import { createMemoryPlatform } from "@/platform/memory";
 import type { GitRunner } from "@/platform/types";
@@ -175,5 +175,33 @@ describe("branches, conflicts and saved work", () => {
     fireEvent.pointerUp(from);
     expect(await screen.findByText("Merge “feature” into “main”?")).toBeTruthy();
     expect(project.git("status", "--porcelain")).toBe("");
+  }, 90_000);
+
+  it("switches branch from the title bar drop-down", async () => {
+    const project = await openProject();
+    project.git("update-ref", "refs/remotes/origin/server-only", "main");
+    project.git("remote", "add", "origin", "https://example.invalid/demo.git");
+    await useApp.getState().refresh();
+    const openMenu = async () =>
+      fireEvent.keyDown(await screen.findByTitle("Switch branch", {}, slow), {
+        key: "Enter",
+      });
+
+    await openMenu();
+    fireEvent.click(await screen.findByRole("menuitem", { name: /^feature/ }, slow));
+    await waitFor(
+      () => expect(project.git("branch", "--show-current")).toBe("feature\n"),
+      slow,
+    );
+
+    // A server branch gets a local copy that follows it.
+    await openMenu();
+    fireEvent.click(
+      await screen.findByRole("menuitem", { name: /^origin\/server-only/ }, slow),
+    );
+    await waitFor(
+      () => expect(project.git("branch", "--show-current")).toBe("server-only\n"),
+      slow,
+    );
   }, 90_000);
 });

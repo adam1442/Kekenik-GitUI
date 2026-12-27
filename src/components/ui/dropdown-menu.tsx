@@ -10,7 +10,7 @@ export function DropdownMenuContent(props: ComponentProps<typeof Menu.Content>) 
       <Menu.Content
         sideOffset={6}
         collisionPadding={8}
-        className="z-50 w-72 animate-enter rounded-md border border-outline-variant bg-surface-high p-1 shadow-2xl"
+        className="z-50 max-h-(--radix-dropdown-menu-content-available-height) w-72 animate-enter overflow-y-auto rounded-md border border-outline-variant bg-surface-high p-1 shadow-2xl"
         {...props}
       />
     </Menu.Portal>
@@ -29,7 +29,7 @@ export function DropdownMenuItem({
 }) {
   return (
     <Menu.Item
-      className="flex items-start gap-2 rounded-sm px-3 py-2 outline-none data-highlighted:bg-secondary-container data-highlighted:text-on-secondary-container"
+      className="flex items-start gap-2 rounded-sm px-3 py-2 outline-none data-disabled:opacity-50 data-highlighted:bg-secondary-container data-highlighted:text-on-secondary-container"
       {...props}
     >
       {icon}

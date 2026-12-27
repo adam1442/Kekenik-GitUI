@@ -37,7 +37,7 @@ import { create } from "zustand";
 import { VIEW_ICONS } from "@/components/Sidebar";
 import { commitMenu, inCurrentBranch } from "@/features/history/menu";
 import { useHistory } from "@/stores/history";
-import { useBranchesView } from "@/features/branches/Branches";
+import { useBranchesView } from "@/features/branches/view";
 import { saveForLater, stageFiles, unstageFiles } from "@/features/changes/operations";
 import {
   fetchUpdates,

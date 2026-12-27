@@ -7,18 +7,9 @@ import { relativeTime } from "@/features/history/format";
 import { t } from "@/i18n/en";
 import { cn } from "@/utils/cn";
 import { confirmMerge } from "./actions";
+import { dotColor } from "./dots";
 
 const words = t.branches;
-const DOTS = [
-  "bg-branch-main",
-  "bg-branch-develop",
-  "bg-branch-feat-a",
-  "bg-branch-feat-b",
-  "bg-branch-feat-c",
-];
-export const dotColor = (name: string) =>
-  DOTS[[...name].reduce((n, c) => n + c.codePointAt(0)!, 0) % DOTS.length];
-
 const Badge = ({
   text,
   title,
